@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" style="color-scheme:light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>學習航線導覽｜無人機初學者入門</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#f4f8fb;color:#13212f;font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px) 8px}
+h1{margin:0;font-size:clamp(20px,3vw,28px);font-weight:900;letter-spacing:.02em}h1 small{display:block;font:600 11px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.24em;color:#0a8fc4;opacity:.8}
+.back{color:#fff;background:#0a8fc4;border-radius:999px;padding:8px 18px;font-weight:700;text-decoration:none;white-space:nowrap}
+.back:focus-visible{outline:3px solid #13212f;outline-offset:2px}
+.map{position:relative;flex:1;min-height:560px;margin:0 max(2vw,8px) 8px;background:radial-gradient(ellipse at 36% 50%,#ffffff 0%,#f7fbfe 55%,#e9f2f9 100%);box-shadow:0 10px 30px rgba(19,33,47,.08);border-radius:22px;overflow:hidden;border:1px solid rgba(10,143,196,.35)}
+.map::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(10,143,196,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(10,143,196,.09) 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
+.map::after{content:"FLIGHT ROUTE // NAV";position:absolute;left:16px;top:12px;font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;color:#0a8fc4;opacity:.7}
+#ms{position:relative;width:100%;height:100%;display:block}
+#ms text{font-family:"Noto Sans TC",sans-serif}
+#ms .lab{font-size:15px;fill:#13212f}#ms .num{font:700 15px ui-monospace,Menlo,Consolas,monospace;fill:var(--hc)}
+#ms .hudk{font-size:17px;font-weight:700;fill:#0e2233}#ms .hudm{font:700 14px ui-monospace,Menlo,Consolas,monospace;fill:#0a8fc4;letter-spacing:.08em}#ms .huds{font-size:12px;fill:#5b7186}
+#ms .wp{cursor:pointer;outline:none}#ms .wp .d{transition:stroke-width .2s}
+#ms .wp:hover .halo,#ms .wp:focus .halo,#ms .wp.on .halo{opacity:.25}#ms .wp.on .d{stroke-width:4}#ms .wp:focus-visible .d{stroke:#13212f}
+#ms .halo{transform-box:fill-box;transform-origin:center;transition:opacity .25s;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+#ms .hudspin{transform-box:view-box;animation:rot 30s linear infinite}#ms .hudspin.r{animation-duration:50s;animation-direction:reverse}
+@keyframes rot{to{transform:rotate(360deg)}}#ms .hudsweep{animation:rot 6s linear infinite}
+#ms .hudflow{animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-20}}
+#ms .rt{transform-box:fill-box;transform-origin:center;animation:rt .25s linear infinite}@keyframes rt{50%{transform:scaleX(.3)}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0 max(4vw,16px) 14px;font-size:13.5px;color:#5b7186}.legend i{display:inline-block;width:22px;border-top:3px solid var(--c);vertical-align:middle;margin-right:6px}
+.go{position:fixed;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.85);font:700 18px/1 "Noto Sans TC",sans-serif;color:#0a8fc4;opacity:0;pointer-events:none;transition:opacity .25s}.go.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#ms *{animation:none!important}}
+</style></head><body>
+<header><h1><small>DRONE BEGINNER // ROUTE</small>學習航線導覽</h1><a class="back" href="index.html">回到課程內容 ↩</a></header>
+<div class="map" id="map" role="group" aria-label="學習航線圖，點航點跳到該項目"><svg id="ms"></svg></div>
+<div class="legend"><span><i style="--c:#1f6fd1"></i>階段一 認識基礎</span><span><i style="--c:#1a9a5f"></i>階段二 合法與安全</span><span><i style="--c:#d98400"></i>階段三 實際操作</span><span><i style="--c:#d1307a"></i>進階 依用途選路線</span></div>
+<div class="go" id="go" aria-live="polite"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+function go(n){const g=$('go');g.textContent='前往航點 '+String(n).padStart(2,'0')+'…';g.classList.add('on');setTimeout(()=>{location.href='index.html#i'+n;},250);}
+/* 航線圖（圓形 HUD） */
+const NODES=[[1,'機型'],[2,'應用'],[3,'構造'],[4,'原理'],[5,'遙控與電池'],[6,'法規空域'],[7,'註冊證照'],[8,'飛行前檢查'],[9,'操控練習'],[10,'緊急處置']];
+const HC=n=>n<=5?'#1f6fd1':n<=8?'#1a9a5f':'#d98400';
+const BR=[[0,'個人休閒','持續練習','#7a8ea3'],[11,'商業攝影','基本級＋G1/G3','#1f6fd1'],[12,'工業應用','基本級＋G1','#1a9a5f'],[13,'農業應用','G2＋代噴雙證','#d1307a']];
+const ALL=Object.fromEntries(NODES.concat(BR.filter(b=>b[0]).map(b=>[b[0],b[1]])));
+const ms=$('ms'),map=$('map');let cur=0;
+function hl(n){cur=n;ms.querySelectorAll('.wp').forEach(g=>{const on=+g.dataset.n===n;g.classList.toggle('on',on);});
+ const t=ms.querySelector('#hudT'),u=ms.querySelector('#hudU');if(t&&n){t.textContent='航點 '+String(n).padStart(2,'0');u.textContent=ALL[n]||'';}}
+function draw(){
+ const W=map.clientWidth,v=W<980;let s='';
+ const H0=map.clientHeight;const R=v?Math.min(W/2-82,(H0-300)/2,190):Math.min(H0/2-60,230),cx=v?W/2:Math.max(R+150,W*0.36);const H=H0,cy=v?Math.max(R+82,(H0-170-2*R)/2+R):H/2,hr=Math.max(R*0.36,54);
+ const ang=i=>(-90+i*36)*Math.PI/180,P=i=>[cx+R*Math.cos(ang(i)),cy+R*Math.sin(ang(i))];
+ /* 背景格線與刻度 */
+ s+=`<defs><radialGradient id="hudG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#0a8fc4" stop-opacity=".16"/><stop offset="1" stop-color="#0a8fc4" stop-opacity="0"/></radialGradient>
+ <linearGradient id="hudS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a8fc4" stop-opacity="0"/><stop offset="1" stop-color="#0a8fc4" stop-opacity=".22"/></linearGradient>
+ <filter id="hudGl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+ for(let k=1;k<=4;k++)s+=`<circle cx="${cx}" cy="${cy}" r="${R*k/4+ (k===4?0:0)}" fill="none" stroke="#0a8fc4" stroke-opacity="${k===4?.0:.12}" />`;
+ s+=`<circle cx="${cx}" cy="${cy}" r="${R+34}" fill="none" stroke="#0a8fc4" stroke-opacity=".35" stroke-dasharray="2 8" class="hudspin" style="transform-origin:${cx}px ${cy}px"/>`;
+ s+=`<circle cx="${cx}" cy="${cy}" r="${R+46}" fill="none" stroke="#0a8fc4" stroke-opacity=".18" stroke-dasharray="40 14 4 14" class="hudspin r" style="transform-origin:${cx}px ${cy}px"/>`;
+ for(let d=0;d<360;d+=6){const a=d*Math.PI/180,l=d%30?5:11;s+=`<line x1="${cx+(R+20)*Math.cos(a)}" y1="${cy+(R+20)*Math.sin(a)}" x2="${cx+(R+20+l)*Math.cos(a)}" y2="${cy+(R+20+l)*Math.sin(a)}" stroke="#0a8fc4" stroke-opacity="${d%30?.25:.6}"/>`;}
+ s+=`<line x1="${cx-R-10}" y1="${cy}" x2="${cx+R+10}" y2="${cy}" stroke="#0a8fc4" stroke-opacity=".12"/><line x1="${cx}" y1="${cy-R-10}" x2="${cx}" y2="${cy+R+10}" stroke="#0a8fc4" stroke-opacity=".12"/>`;
+ /* 雷達掃描 */
+ s+=`<g class="hudsweep" style="transform-origin:${cx}px ${cy}px"><path d="M${cx} ${cy} L${cx+R} ${cy} A${R} ${R} 0 0 0 ${cx+R*Math.cos(-0.6)} ${cy+R*Math.sin(-0.6)}Z" fill="url(#hudS)"/><line x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="#0a8fc4" stroke-opacity=".7"/></g>`;
+ /* 階段弧 */
+ const arc=(i0,i1,r,c,lab)=>{const a0=ang(i0)-0.22,a1=ang(i1)+0.22;const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+  return `<path d="M${x0} ${y0} A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".85" filter="url(#hudGl)"/>`;};
+ s+=arc(0,4,R+12,'#1f6fd1')+arc(5,7,R+12,'#1a9a5f')+arc(8,9,R+12,'#d98400');
+ /* 航點之間的軌道 */
+ s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#0a8fc4" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="6 6" class="hudflow"/>`;
+ /* 中央核心 */
+ const F=[cx,cy];
+ BR.forEach((b,i)=>{let x,y;if(v){x=W*(0.14+0.24*i);y=cy+R+110;}else{const bx=Math.min(W-200,cx+R+260);y=H/2-(Math.min(H-140,520))/2+(Math.min(H-140,520))*i/3;x=bx+46*(1-Math.abs(i-1.5)/1.5);}b.p=[x,y];
+  s+=`<path d="M${F[0]} ${F[1]} Q ${v?x:(F[0]+x)/2} ${v?(F[1]+y)/2+20:y} ${x} ${y}" fill="none" stroke="${b[3]}" stroke-opacity=".7" stroke-width="2" stroke-dasharray="4 6" class="hudflow"/>`;});
+ const [p10x,p10y]=P(9);s+=`<line x1="${p10x}" y1="${p10y}" x2="${F[0]}" y2="${F[1]}" stroke="#d98400" stroke-opacity=".8" stroke-width="2" stroke-dasharray="4 6" class="hudflow"/>`;
+ s+=`<circle cx="${cx}" cy="${cy}" r="${hr*1.25}" fill="url(#hudG)"/><circle cx="${cx}" cy="${cy}" r="${hr}" fill="#ffffff" stroke="#0a8fc4" stroke-width="1.5"/>
+ <circle cx="${cx}" cy="${cy}" r="${hr*1.14}" fill="none" stroke="#0a8fc4" stroke-opacity=".6" stroke-dasharray="${hr*0.6} ${hr*0.35}" class="hudspin" style="transform-origin:${cx}px ${cy}px"/>
+ <text x="${cx}" y="${cy-hr*0.3}" text-anchor="middle" class="hudk">用途是什麼？</text><text id="hudT" x="${cx}" y="${cy+hr*0.18}" text-anchor="middle" class="hudm">ROUTE 10</text><text id="hudU" x="${cx}" y="${cy+hr*0.56}" text-anchor="middle" class="huds">點航點直接開啟</text>`;
+ /* 航點 */
+ NODES.forEach((d,i)=>{const [x,y]=P(i),c=HC(d[0]),a=ang(i),tb=Math.abs(Math.cos(a))<.25,LR=v?R+50:(tb?R+36:R+62),lx=cx+LR*Math.cos(a),ly=cy+LR*Math.sin(a)+5,an=v||tb?'middle':(Math.cos(a)>0?'start':'end');
+  s+=`<g class="wp" tabindex="0" role="button" aria-label="項目 ${d[0]} ${d[1]}" data-n="${d[0]}" style="--hc:${c}"><circle class="halo" cx="${x}" cy="${y}" r="24" fill="${c}" opacity="0"/><circle class="d" cx="${x}" cy="${y}" r="17" fill="#ffffff" stroke="${c}" stroke-width="2.5"/><text class="num" x="${x}" y="${y+5.5}" text-anchor="middle" fill="${c}">${String(d[0]).padStart(2,'0')}</text><text class="lab" x="${lx}" y="${ly}" text-anchor="${an}">${d[1]}</text></g>`;});
+ /* 分岔路線節點 */
+ BR.forEach(b=>{const [x,y]=b.p,r=v?26:30;
+  s+=`<g ${b[0]?`class="wp br" tabindex="0" role="button" aria-label="項目 ${b[0]} ${b[1]}路線" data-n="${b[0]}"`:'class="br"'} style="--hc:${b[3]}"><circle class="halo" cx="${x}" cy="${y}" r="${r+8}" fill="${b[3]}" opacity="0"/><circle class="d" cx="${x}" cy="${y}" r="${r}" fill="#ffffff" stroke="${b[3]}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="${r+5}" fill="none" stroke="${b[3]}" stroke-opacity=".5" stroke-dasharray="3 5" class="hudspin" style="transform-origin:${x}px ${y}px"/>
+  <text class="num" x="${x}" y="${y+5}" text-anchor="middle" fill="${b[3]}">${b[0]||'∞'}</text><text class="lab" x="${v?x:x+r+10}" y="${v?y+r+18:y-2}" text-anchor="${v?'middle':'start'}" font-weight="700">${b[1]}</text><text class="huds" x="${v?x:x+r+10}" y="${v?y+r+34:y+15}" text-anchor="${v?'middle':'start'}">${b[2]}</text></g>`;});
+ /* 繞行的小無人機 */
+ s+=`<g><animateMotion dur="20s" repeatCount="indefinite" rotate="auto" path="M${cx} ${cy-R} A${R} ${R} 0 1 1 ${cx-0.01} ${cy-R}"/><g transform="rotate(90)"><path d="M-9-5L9 5M9-5L-9 5" stroke="#0e2233" stroke-width="2"/>${[[-9,-5],[9,-5],[-9,5],[9,5]].map(p=>`<circle class="rt" cx="${p[0]}" cy="${p[1]}" r="3.4" fill="none" stroke="#0a8fc4"/>`).join('')}<rect x="-4" y="-3" width="8" height="6" rx="2" fill="#0a8fc4"/></g></g>`;
+ ms.setAttribute('viewBox',`0 0 ${W} ${H}`);ms.innerHTML=s;
+ ms.querySelectorAll('.wp').forEach(g=>{const n=+g.dataset.n;g.onclick=()=>{go(n);hl(n);};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(n);hl(n);}};
+  g.onmouseenter=()=>{const t=ms.querySelector('#hudT'),u=ms.querySelector('#hudU');t.textContent='航點 '+String(n).padStart(2,'0');u.textContent=ALL[n];};g.onmouseleave=()=>{if(cur)hl(cur);else{ms.querySelector('#hudT').textContent='ROUTE 10';ms.querySelector('#hudU').textContent='點航點直接開啟';}};});
+ if(cur)hl(cur);}
+
+const ro=new ResizeObserver(draw);ro.observe(map);
+}
+</script></body></html>

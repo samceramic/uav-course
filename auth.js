@@ -1,0 +1,245 @@
+/* 無人機初學者入門：登入與學員管理（Firebase Authentication + Cloud Firestore）
+   設定請改 firebase-config.js；資料庫權限見 firestore.rules。 */
+import { firebaseConfig, STUDENT_EMAIL_DOMAIN } from './firebase-config.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, updatePassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, Timestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const $ = id => document.getElementById(id);
+const box = $('acc'), msg = $('accMsg'), act = $('accAct'), tMsg = $('tMsg');
+const say = (t, cls) => { msg.textContent = t; box.className = 'acc' + (cls ? ' ' + cls : ''); };
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+const today = () => ymd(new Date());
+const left = exp => Math.round((new Date(exp + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5);
+/* 期限＝該日 23:59:59（台灣時間） */
+const expTs = s => Timestamp.fromDate(new Date(s + 'T23:59:59+08:00'));
+const expStr = ts => { if (!ts || !ts.toDate) return ''; const d = new Date(ts.toDate().getTime() + 8 * 3600e3); return d.toISOString().slice(0, 10); };
+const AL = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+const rnd = n => [...crypto.getRandomValues(new Uint32Array(n))].map(x => AL[x % AL.length]).join('');
+const sidOk = s => /^[A-Za-z0-9_-]{1,20}$/.test(s);
+const sidKey = s => s.toUpperCase();
+const errText = x => {
+  const c = (x && x.code) || '';
+  if (/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)) return '帳號或密碼不正確。';
+  if (/too-many-requests/.test(c)) return '嘗試太多次，請過幾分鐘再試。';
+  if (/network-request-failed|unavailable/.test(c)) return '網路連線失敗，請檢查網路後再試。';
+  if (/permission-denied/.test(c)) return '沒有權限。';
+  if (/weak-password/.test(c)) return '密碼至少要 6 個字。';
+  if (/requires-recent-login/.test(c)) return '為了安全，請先登出再重新登入，然後馬上修改密碼。';
+  return '發生錯誤，請稍後再試。（' + (c || (x && x.message) || '未知') + '）';
+};
+
+if (!firebaseConfig || !firebaseConfig.apiKey || /請填入/.test(firebaseConfig.apiKey)) {
+  say('網站尚未完成設定：請管理者依 README 把 Firebase 設定填入 firebase-config.js。', 'warn');
+  throw new Error('firebase-config.js 尚未設定');
+}
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+/* 第二個 App 實例：老師新增學員帳號時用，避免老師自己被登出 */
+let maker = null;
+const makerAuth = () => (maker || (maker = getAuth(initializeApp(firebaseConfig, 'creator'))));
+
+let mode = 's', role = null, teacherReady = false, unsubs = [];
+
+/* ---------- 登入表單 ---------- */
+function loginForm(m) {
+  mode = m;
+  $('sBtn').classList.toggle('on', m === 's'); $('tBtn').classList.toggle('on', m === 't');
+  say(m === 's' ? '學員請用老師給的「學號」和「密碼」登入。' : '老師請用管理者建立的 Email 和密碼登入。');
+  act.textContent = '';
+  const f = document.createElement('div'); f.className = 'codein lgin';
+  const mk = (id, lbl, type, ph, ac) => { const l = document.createElement('label'); l.htmlFor = id; l.textContent = lbl; const i = document.createElement('input'); i.id = id; i.type = type; i.placeholder = ph; i.autocomplete = ac; f.append(l, i); return i; };
+  const u = m === 's' ? mk('lgU', '學號', 'text', '例如：A001', 'username') : mk('lgU', 'Email', 'email', 'teacher@example.com', 'username');
+  const p = mk('lgP', '密碼', 'password', '', 'current-password');
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'on'; b.textContent = '登入';
+  const e = document.createElement('p'); e.className = 'gerr'; e.setAttribute('role', 'alert');
+  f.append(b); act.append(f, e);
+  const go = async () => {
+    e.textContent = ''; const uv = u.value.trim(), pv = p.value;
+    if (!uv || !pv) { e.textContent = m === 's' ? '請輸入學號和密碼。' : '請輸入 Email 和密碼。'; return; }
+    b.disabled = true; e.textContent = '登入中…';
+    try {
+      let email = uv;
+      if (m === 's') {
+        if (!sidOk(uv)) { throw { code: 'auth/invalid-credential' }; }
+        const L = await getDoc(doc(db, 'logins', sidKey(uv)));
+        if (!L.exists()) throw { code: 'auth/invalid-credential' };
+        email = L.data().email;
+      }
+      await signInWithEmailAndPassword(auth, email, pv);
+      e.textContent = '';
+    } catch (x) { console.warn(x); e.textContent = errText(x); }
+    b.disabled = false;
+  };
+  b.onclick = go; [u, p].forEach(i => i.onkeydown = ev => { if (ev.key === 'Enter') go(); });
+  u.focus();
+}
+$('sBtn').onclick = () => { if (!role) loginForm('s'); };
+$('tBtn').onclick = () => { if (!role) loginForm('t'); else if (role === 'teacher') { const on = $('tch').hidden; $('tch').hidden = !on; $('tBtn').textContent = on ? '👩‍🏫 收起學員管理' : '👩‍🏫 學員管理'; } };
+$('oBtn').onclick = async () => { tMsg.textContent = '登出中…'; await signOut(auth); location.reload(); };
+$('pwBtn').onclick = () => {
+  act.textContent = '';
+  const f = document.createElement('div'); f.className = 'codein lgin';
+  const l = document.createElement('label'); l.htmlFor = 'npw'; l.textContent = '新密碼';
+  const i = document.createElement('input'); i.id = 'npw'; i.type = 'password'; i.autocomplete = 'new-password'; i.placeholder = '至少 8 個字';
+  const l2 = document.createElement('label'); l2.htmlFor = 'npw2'; l2.textContent = '再輸入一次';
+  const i2 = document.createElement('input'); i2.id = 'npw2'; i2.type = 'password'; i2.autocomplete = 'new-password';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'on'; b.textContent = '儲存新密碼';
+  const c = document.createElement('button'); c.type = 'button'; c.textContent = '取消';
+  const e = document.createElement('p'); e.className = 'gerr'; e.setAttribute('role', 'alert');
+  f.append(l, i, l2, i2, b, c); act.append(f, e); i.focus();
+  c.onclick = () => { act.textContent = ''; };
+  b.onclick = async () => {
+    if (i.value.length < 8) { e.textContent = '新密碼至少 8 個字。'; return; }
+    if (i.value !== i2.value) { e.textContent = '兩次輸入的密碼不一樣。'; return; }
+    b.disabled = true;
+    try { await updatePassword(auth.currentUser, i.value); act.textContent = ''; tMsg.textContent = '密碼已更新，下次請用新密碼登入。'; }
+    catch (x) { e.textContent = errText(x); b.disabled = false; }
+  };
+};
+
+/* ---------- 讀取受保護內容 ---------- */
+async function loadContent() {
+  const meta = await getDoc(doc(db, 'content', 'meta'));
+  if (!meta.exists()) return null;
+  const n = meta.data().n || 0; let html = '';
+  for (let k = 0; k < n; k++) { const p = await getDoc(doc(db, 'content', 'p' + String(k).padStart(2, '0'))); html += p.exists() ? p.data().t : ''; }
+  return html;
+}
+async function openContent() {
+  try {
+    const html = await loadContent();
+    if (html == null) { act.textContent = ''; const p = document.createElement('p'); p.textContent = role === 'teacher' ? '資料庫還沒有課程內容：請在下方「學員管理」最底下上傳 content.html。' : '老師還沒有上傳課程內容，請稍後再來。'; act.appendChild(p); return; }
+    window.__uavUnlock(html);
+  } catch (x) { console.error(x); say(x && x.code === 'permission-denied' ? '你的帳號目前沒有觀看權限（可能已過期），請洽老師。' : '讀取課程內容失敗：' + errText(x), 'warn'); }
+}
+
+/* ---------- 登入狀態 ---------- */
+onAuthStateChanged(auth, async user => {
+  unsubs.forEach(u => u()); unsubs = [];
+  if (!user) { role = null; $('oBtn').hidden = true; $('pwBtn').hidden = true; $('sBtn').hidden = false; $('tBtn').textContent = '👩‍🏫 老師登入'; loginForm(mode); return; }
+  act.textContent = ''; say('確認權限中…');
+  try {
+    const a = await getDoc(doc(db, 'admins', user.uid));
+    $('oBtn').hidden = false; $('pwBtn').hidden = false; $('sBtn').hidden = true;
+    if (a.exists()) {
+      role = 'teacher'; $('tBtn').textContent = '👩‍🏫 學員管理'; $('tBtn').classList.add('on');
+      say('已用老師身分登入（' + (user.email || '') + '），可以查看全部內容；按「學員管理」新增、修改、刪除學員。', 'ok');
+      if (!teacherReady) { teacherReady = true; teacherUI(); }
+      openContent(); return;
+    }
+    const s = await getDoc(doc(db, 'students', user.uid));
+    if (!s.exists()) { role = 'none'; $('tBtn').hidden = true; say('這個帳號已被老師移除或沒有開通，請洽老師。', 'warn'); return; }
+    const d = s.data(), exp = expStr(d.exp), n = left(exp);
+    role = 'student'; $('tBtn').hidden = true;
+    if (!exp || n < 0) { say('你的使用期限已於 ' + (exp || '—') + ' 到期，請洽老師延長。', 'warn'); return; }
+    say('已用學生身分登入：' + (d.name || d.sid) + '（學號 ' + d.sid + '），使用期限至 ' + exp + '，還有 ' + n + ' 天。', 'ok');
+    openContent();
+  } catch (x) { console.error(x); say('確認權限失敗：' + errText(x), 'warn'); }
+});
+
+/* ---------- 老師：學員管理 ---------- */
+function teacherUI() {
+  let rows = [], edit = null;
+  $('gExp').value = addDays(90);
+  document.querySelectorAll('.gquick button').forEach(b => b.onclick = () => { $('gExp').value = addDays(+b.dataset.d); });
+  const E = $('gErr');
+  const ok = t => { E.textContent = t; E.className = 'gerr ok'; };
+  const bad = t => { E.textContent = t; E.className = 'gerr'; };
+  function reset() { edit = null; ['gSid', 'gName', 'gCls'].forEach(i => $(i).value = ''); $('gSid').disabled = false; $('gExp').value = addDays(90); $('gSave').textContent = '新增學員'; $('gCancel').hidden = true; }
+  $('gCancel').onclick = () => { reset(); bad(''); };
+
+  async function createAccount() {
+    const pw = rnd(10), email = 'stu-' + rnd(12).toLowerCase() + '@' + STUDENT_EMAIL_DOMAIN;
+    const A = makerAuth(); const cred = await createUserWithEmailAndPassword(A, email, pw);
+    const uid = cred.user.uid; await signOut(A);
+    return { uid, email, pw };
+  }
+  $('gSave').onclick = async () => {
+    bad('');
+    const sid = $('gSid').value.trim(), name = $('gName').value.trim().slice(0, 40), cls = $('gCls').value.trim().slice(0, 40), exp = $('gExp').value;
+    if (!edit && !sidOk(sid)) { bad('學號請用英文字母、數字、- 或 _，最多 20 個字。'); $('gSid').focus(); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(exp)) { bad('請設定使用期限。'); return; }
+    $('gSave').disabled = true;
+    try {
+      if (edit) {
+        await updateDoc(doc(db, 'students', edit), { name, cls, exp: expTs(exp) });
+        const keep = '已儲存修改。'; reset(); ok(keep);
+      } else {
+        const key = sidKey(sid);
+        if ((await getDoc(doc(db, 'logins', key))).exists()) { bad('學號「' + key + '」已經有人使用。'); $('gSave').disabled = false; return; }
+        bad('建立帳號中…');
+        const a = await createAccount();
+        const b = writeBatch(db);
+        b.set(doc(db, 'students', a.uid), { sid: key, name, cls, exp: expTs(exp), email: a.email, createdAt: Timestamp.now(), by: auth.currentUser.uid });
+        b.set(doc(db, 'logins', key), { email: a.email, uid: a.uid });
+        await b.commit();
+        reset(); ok('已新增學員 ' + key + (name ? '（' + name + '）' : '') + '。初始密碼：' + a.pw + '（只顯示這一次，請抄給學員）');
+      }
+    } catch (x) { console.error(x); bad(errText(x)); }
+    $('gSave').disabled = false;
+  };
+
+  async function resetPw(g, btn) {
+    btn.disabled = true; bad('重設密碼中…');
+    try {
+      const a = await createAccount();
+      const b = writeBatch(db);
+      b.set(doc(db, 'students', a.uid), { sid: g.sid, name: g.name || '', cls: g.cls || '', exp: g.exp, email: a.email, createdAt: g.createdAt || Timestamp.now(), by: auth.currentUser.uid });
+      b.set(doc(db, 'logins', g.sid), { email: a.email, uid: a.uid });
+      b.delete(doc(db, 'students', g.id));
+      await b.commit();
+      ok('學號 ' + g.sid + ' 的新密碼：' + a.pw + '（只顯示這一次，舊密碼已失效）');
+    } catch (x) { console.error(x); bad(errText(x)); btn.disabled = false; }
+  }
+
+  function render() {
+    const T = $('gRows'); T.textContent = '';
+    const list = rows.slice().sort((a, b) => (a.sid || '').localeCompare(b.sid || ''));
+    if (!list.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 6; td.textContent = '還沒有學員，用上面的表單新增。'; tr.appendChild(td); T.appendChild(tr); return; }
+    list.forEach(g => {
+      const tr = document.createElement('tr'), exp = expStr(g.exp), n = left(exp);
+      const c = t => { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); return td; };
+      c(g.sid || '—'); c(g.name || '—'); c(g.cls || '—'); c(exp || '—');
+      const st = c(n < 0 ? '已到期' : n <= 14 ? '剩 ' + n + ' 天' : '有效（剩 ' + n + ' 天）'); st.className = n < 0 ? 'st-x' : n <= 14 ? 'st-soon' : 'st-ok';
+      const a = document.createElement('td'); a.className = 'act';
+      const eb = document.createElement('button'); eb.type = 'button'; eb.textContent = '修改';
+      eb.onclick = () => { edit = g.id; $('gSid').value = g.sid || ''; $('gSid').disabled = true; $('gName').value = g.name || ''; $('gCls').value = g.cls || ''; $('gExp').value = exp || addDays(90); $('gSave').textContent = '儲存修改'; $('gCancel').hidden = false; bad('正在修改學號 ' + g.sid + '（學號不能改）'); $('gForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+      const rb = document.createElement('button'); rb.type = 'button'; rb.textContent = '重設密碼'; rb.onclick = () => resetPw(g, rb);
+      const db_ = document.createElement('button'); db_.type = 'button'; db_.textContent = '刪除'; db_.className = 'del';
+      db_.onclick = () => {
+        a.textContent = ''; const q = document.createElement('span'); q.textContent = '確定刪除？';
+        const y = document.createElement('button'); y.type = 'button'; y.textContent = '刪除'; y.className = 'del';
+        const nn = document.createElement('button'); nn.type = 'button'; nn.textContent = '取消';
+        y.onclick = async () => { y.disabled = true; try { const b = writeBatch(db); b.delete(doc(db, 'students', g.id)); b.delete(doc(db, 'logins', g.sid)); await b.commit(); if (edit === g.id) reset(); ok('已刪除學號 ' + g.sid + '。'); } catch (x) { bad(errText(x)); render(); } };
+        nn.onclick = render; a.append(q, y, nn);
+      };
+      a.append(eb, rb, db_); tr.appendChild(a); T.appendChild(tr);
+    });
+  }
+  unsubs.push(onSnapshot(collection(db, 'students'), sn => { rows = sn.docs.map(d => Object.assign({ id: d.id }, d.data())); render(); }, x => { $('gRows').innerHTML = '<tr><td colspan="6">無法讀取學員名單。</td></tr>'; console.error(x); }));
+
+  /* 課程內容上傳：切成多段存（每段 ≤ 25 萬字，避開單筆 1 MiB 上限） */
+  const info = () => getDoc(doc(db, 'content', 'meta')).then(m => { $('cInfo').textContent = m.exists() ? '（目前版本上傳於 ' + m.data().at.toDate().toLocaleString('zh-TW') + '）' : '（目前還沒有內容）'; }).catch(() => {});
+  info();
+  $('cUp').onclick = async () => {
+    const M = $('cMsg'); M.className = 'gerr'; const f = $('cFile').files[0];
+    if (!f) { M.textContent = '請先選取 content.html。'; return; }
+    const t = await f.text();
+    if (!/data-uav-content/.test(t)) { M.textContent = '這不是課程內容檔（找不到 data-uav-content 標記），請選 content.html。'; return; }
+    $('cUp').disabled = true; M.textContent = '上傳中…';
+    try {
+      const S = 250000, parts = []; for (let i = 0; i < t.length; i += S) parts.push(t.slice(i, i + S));
+      const old = await getDoc(doc(db, 'content', 'meta')); const oldN = old.exists() ? old.data().n || 0 : 0;
+      const b = writeBatch(db);
+      parts.forEach((p, k) => b.set(doc(db, 'content', 'p' + String(k).padStart(2, '0')), { t: p }));
+      for (let k = parts.length; k < oldN; k++) b.delete(doc(db, 'content', 'p' + String(k).padStart(2, '0')));
+      b.set(doc(db, 'content', 'meta'), { n: parts.length, at: Timestamp.now(), by: auth.currentUser.uid });
+      await b.commit();
+      M.className = 'gerr ok'; M.textContent = '已上傳（' + parts.length + ' 段）。重新整理頁面即可看到新內容。'; info();
+    } catch (x) { console.error(x); M.textContent = '上傳失敗：' + errText(x); }
+    $('cUp').disabled = false;
+  };
+}

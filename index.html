@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>無人機初學者入門</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, for new pilots
+   IDEA an aviation chart: the 13 items are waypoints on one flight route that forks by purpose
+   PICTURE the route map across the top; click a waypoint to open that item
+   COLOUR white chart ground, ink navy, airway magenta, chart blue, terrain green, caution amber
+   TYPE Noto Sans TC 900 display + Noto Sans TC; Barlow Condensed for waypoint numbers
+   LAYOUT title over full-width route map; phone: map turns vertical, then stages stack */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1720);--panel:light-dark(#f3f6f9,#16212c);--ink:light-dark(#13212f,#e6edf3);--mut:light-dark(#566577,#9cacbb);--line:light-dark(#d5dde5,#2a3a4a);
+--mag:light-dark(#b0136f,#f062b4);--blue:light-dark(#1f5fae,#6aa7f0);--grn:light-dark(#3f7d35,#86c779);--amb:light-dark(#a55a00,#f0a443);--amb-bg:light-dark(#fff3e0,#2e2312)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:900;font-size:clamp(30px,5vw,48px);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px}
+.lede{max-width:44em;color:var(--mut);margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--blue)}
+button:focus-visible,summary:focus-visible,.wp:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.map{position:relative;height:330px;margin-top:20px;background:var(--panel);border-radius:14px;overflow:hidden}
+.map>svg{position:absolute;inset:0;width:100%;height:100%}
+.map text{font-family:"Noto Sans TC",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.wp{cursor:pointer;outline:none}
+.wp:hover circle.d{stroke-width:4}
+.num{font-family:"Barlow Condensed",sans-serif;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:22px;border-top:3px solid var(--c);vertical-align:middle;margin-right:6px}
+.stage{border-top:1px solid var(--line)}
+.sh{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,400px);gap:4px 16px;align-items:center;margin-bottom:18px}
+.sh h2,.sh p{grid-column:2}
+.sh h2{align-self:end}
+.sh p{align-self:start}
+.sh .art{grid-row:1/span 2;grid-column:3}
+.art svg{display:block;width:100%;height:auto;max-height:150px}
+@media(max-width:760px){.sh{grid-template-columns:auto minmax(0,1fr)}.sh .art{grid-column:1/-1;grid-row:auto;margin-top:8px}}
+.sh .tag{grid-row:1/span 2;align-self:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:44px;line-height:1;color:var(--c)}
+.sh h2{margin:0;font-size:26px;font-weight:900;line-height:1.2}
+.sh p{margin:0;color:var(--mut)}
+details.it{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;margin:0 0 12px;background:var(--bg)}
+details.it>summary{display:flex;gap:14px;align-items:center;padding:12px 16px;cursor:pointer;list-style:none}
+details.it>summary::-webkit-details-marker{display:none}
+details.it>summary b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-family:"Barlow Condensed",sans-serif;font-size:19px}
+details.it>summary strong{display:block;font-size:17px;line-height:1.3}
+details.it>summary small{color:var(--mut);font-size:14px}
+details.it>summary::after{content:"＋";margin-left:auto;color:var(--mut);font-size:18px}
+details.it[open]>summary::after{content:"－"}
+.body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;padding:4px 18px 18px 66px}
+.body.one{grid-template-columns:minmax(0,1fr)}
+.body ul,.body ol{margin:0;padding-left:20px}
+.body li{margin:5px 0}
+.s{font-style:normal;font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;white-space:nowrap}
+.chk{background:var(--amb-bg);border-left:3px solid var(--amb);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0 0;font-size:14.5px}
+.chk b{color:var(--amb)}
+.new{background:color-mix(in srgb,var(--mag) 10%,var(--bg));border-left:3px solid var(--mag);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0 0;font-size:14.5px}
+.new b{color:var(--mag)}
+.lab{background:var(--panel);border-radius:10px;padding:14px;align-self:start}
+.lab h4{margin:0 0 8px;font-size:15px}
+.lab p{margin:8px 0 0;font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font-size:13.5px;padding:5px 11px;min-height:34px}
+.lab svg{display:block;max-width:100%}
+.ok{color:var(--grn)}.bad{color:var(--mag)}
+.tbl{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--mut);font-size:13.5px;border-bottom:2px solid var(--ink)}
+.fine{white-space:nowrap;font-weight:700}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;font-size:13px;color:var(--mut)}
+.bars i{display:block;height:8px;border-radius:4px;background:var(--blue);transition:width .3s}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.pad{position:relative;width:96px;height:96px;border-radius:50%;border:2px solid var(--line);touch-action:none;background:var(--bg)}
+.kn{position:absolute;left:31px;top:31px;width:30px;height:30px;border-radius:50%;background:var(--blue);cursor:grab}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:st}
+.steps li{position:relative;padding:0 0 14px 34px;border-left:2px solid var(--c);margin-left:12px}
+.steps li:last-child{border-left-color:transparent}
+.steps li::before{counter-increment:st;content:counter(st);position:absolute;left:-13px;top:0;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 14px/1 "Barlow Condensed",sans-serif}
+.steps strong{display:block}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.pills span{font-size:13.5px;border-radius:999px;padding:2px 10px;background:var(--c);color:#fff}
+.lic{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
+.lic div{background:var(--panel);border-radius:10px;padding:12px 14px}
+.lic b{display:block;font-size:16px}
+.subj{display:grid;grid-template-columns:1fr;gap:12px;margin-top:10px}
+.subj>div{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.subj ol{margin:6px 0 0;padding-left:20px;font-size:15px}
+a{color:var(--blue)}
+.cs{border-top:1px solid var(--line);padding:2px 0}
+.cs>summary{cursor:pointer;padding:8px 0;font-weight:700;font-size:15.5px}
+.cs>summary small{display:block;font-weight:400;color:var(--mut);font-size:13.5px}
+.cs ul{margin:0 0 10px;padding-left:20px;font-size:15px}
+.cs li{margin:4px 0}
+.subj{align-items:start}
+
+.sim{background:var(--panel);border-radius:10px;padding:12px;margin:4px 0 12px}
+.sim h5{margin:0 0 6px;font-size:15px}
+.sim svg{display:block;width:100%;height:auto;background:var(--bg);border-radius:8px}
+.sim svg text{font-family:"Noto Sans TC",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:4px 14px;margin-top:8px}
+.ctl label{font-size:14px;display:block}
+.ctl output{font-weight:700;font-family:"Barlow Condensed",sans-serif;font-size:17px;margin-left:4px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px;margin-top:8px}
+.kpi div{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--mut)}
+.kpi b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:22px;color:var(--ink);line-height:1.2}
+.kpi b.warn{color:var(--mag)}.kpi b.good{color:var(--grn)}
+.simnote{margin:8px 0 0;font-size:14.5px}
+.mixbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mixbar button{font-size:13.5px;padding:5px 11px;min-height:34px}
+.mtab{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.mtab td,.mtab th{padding:5px 6px;border-bottom:1px solid var(--line)}
+.mtab input{width:5.5em;font:inherit;font-size:16px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.cs[open]>ul{margin-bottom:6px}
+
+.law svg{display:block;width:100%;height:auto;background:var(--bg);border-radius:8px}
+.law text{font-family:"Noto Sans TC",sans-serif}
+.stp{transform-box:fill-box;transform-origin:center}
+.stp1{animation:stp1 8s ease-out infinite}.stp2{animation:stp2 8s ease-out infinite}.stp3{animation:stp3 8s ease-out infinite}.stp4{animation:stp4 8s ease-out infinite}
+@keyframes stp1{0%,8%{opacity:0;transform:scale(1.8)}12%,92%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes stp2{0%,20%{opacity:0;transform:scale(1.8)}24%,92%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes stp3{0%,32%{opacity:0;transform:scale(1.8)}36%,92%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes stp4{0%,50%{opacity:0;transform:scale(1.8)}55%,92%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.gav{transform-box:fill-box;transform-origin:100% 100%;animation:gav 8s ease-in-out infinite}
+@keyframes gav{0%,12%,24%,36%,100%{transform:rotate(0)}6%,18%,30%{transform:rotate(-26deg)}}
+
+
+:is(#simP,#simG) .ptabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+:is(#simP,#simG) .ptabs button{min-height:34px;padding:4px 12px;font-size:14px}
+:is(#simP,#simG) .ptabs button[aria-selected="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+:is(#simP,#simG) .pr circle{fill:none;stroke:var(--mut);stroke-width:2;stroke-dasharray:6 4;animation:pspin .35s linear infinite}
+:is(#simP,#simG).off .pr circle{animation:none}
+@keyframes pspin{to{stroke-dashoffset:-20}}
+:is(#simP,#simG) .pcap{margin:8px 0 4px;min-height:2.6em;font-size:15px}
+:is(#simP,#simG) .pctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+:is(#simP,#simG) .pctl small{color:var(--mut);font-size:13px}
+:is(#simP,#simG) .pcl{font-size:12px;fill:var(--mut)}
+
+.gv svg text{font-family:"Noto Sans TC",sans-serif}
+.gv .gt{font-size:14px;font-weight:700;fill:var(--ink)}
+.gv .gl{font-size:13px;fill:var(--ink)}
+.gv .gs{font-size:11.5px;fill:var(--mut)}
+.gv .pop{opacity:0;animation:gpop 9s var(--d) infinite both}
+@keyframes gpop{0%{opacity:0;transform-box:fill-box;transform-origin:center;scale:.6}8%,85%{opacity:1;scale:1}100%{opacity:0}}
+.gv .lit>circle,.gv .lit>rect{fill:var(--bg);stroke:var(--line);stroke-width:2;animation:glit 6s var(--d) infinite both}
+.gv .lit>text:not(.gs){font-size:13px;font-weight:700;fill:var(--ink)}
+@keyframes glit{0%,4%{fill:var(--bg);stroke:var(--line)}12%,80%{fill:color-mix(in srgb,var(--amb) 18%,var(--bg));stroke:var(--amb)}100%{fill:var(--bg);stroke:var(--line)}}
+.gv .bub{animation:gbub 1.6s infinite}@keyframes gbub{to{transform:translateY(-26px);opacity:0}}
+.gv .hl{animation:ghl 5s var(--d) infinite both}@keyframes ghl{0%,100%{opacity:.35}15%,70%{opacity:1}}
+.gv .arw{fill:none;stroke:var(--mag);stroke-width:2.5;stroke-dasharray:6 5;animation:gdash 1s linear infinite}
+.gv .ln{stroke:var(--mut);stroke-width:1.2}
+@keyframes gdash{to{stroke-dashoffset:-11}}
+.gv .bar{width:0;animation:gbar 1.4s var(--d) forwards}@keyframes gbar{to{width:var(--w)}}
+.gv .rain line{stroke:var(--blue);stroke-width:2;animation:grain .8s linear infinite}@keyframes grain{from{transform:translateY(-6px);opacity:1}to{transform:translateY(10px);opacity:0}}
+.gv .spot circle{fill:var(--mag);animation:ghl 2s infinite}
+.gv .down{stroke-dasharray:8 6;animation:gdash 1s linear infinite}
+.gv .cpr{animation:gcpr .545s ease-in-out infinite}@keyframes gcpr{50%{transform:translateY(9px)}}
+.gv .pulse{transform-box:fill-box;transform-origin:center;animation:gpul .545s infinite}@keyframes gpul{from{scale:.6;opacity:1}to{scale:1.8;opacity:0}}
+.gv .tl{width:0;animation:gtl 10s linear infinite}@keyframes gtl{to{width:500px}}
+.gv .drip circle{fill:var(--blue);animation:gdrip 1.8s infinite}.gv .drip circle:nth-child(2){animation-delay:.9s}@keyframes gdrip{from{transform:translateY(0);opacity:1}to{transform:translateY(40px);opacity:0}}
+.gv .flow{animation:gdash 1s linear infinite}
+.dx h6{font-size:15px;margin:16px 0 6px}
+.pz td{vertical-align:top;font-size:14px;line-height:1.55}
+.pz td:first-child{min-width:8.5em}
+.echips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.echips button{min-height:34px;padding:4px 10px;font-size:14px}
+.echips button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ectl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px;margin:4px 0 8px}
+.ectl input[type=range]{vertical-align:middle;width:11em}
+#simF.stop #fCap{color:var(--mag);font-weight:700}
+.fnote{margin:8px 0 0;font-size:14.5px}
+
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700}
+.qtop button{min-height:34px;font-size:14px}
+.qgrid{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:start}
+.qgrid svg{background:none!important}
+#qWater,#qDrug{transition:all .8s}
+.qq{margin:0 0 8px;font-size:15px;line-height:1.6}
+.qin{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.qin input{font:inherit;font-size:16px;width:7em;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.qin label{font-size:14px;font-weight:700}
+.qin button{min-height:36px;font-size:14px}
+.qfb{margin:8px 0 4px;font-weight:700;min-height:1.2em}.qfb.ok{color:var(--grn)}.qfb.no{color:var(--mag)}
+.qsol{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14.5px}.qsol ol{margin:4px 0;padding-left:1.4em}
+
+.gv svg+svg{margin-top:10px}
+.gv .fall circle{fill:var(--blue);animation:gfall 1.5s linear infinite}@keyframes gfall{from{transform:translateY(0);opacity:1}to{transform:translateY(90px);opacity:.2}}
+.gv .sway{animation:gsway 3s ease-in-out infinite}@keyframes gsway{0%{transform:translate(0,0);opacity:1}100%{transform:translate(60px,30px);opacity:0}}
+.gv .wash{animation:gwash 4s infinite}@keyframes gwash{0%,40%{transform:none;opacity:1}90%,100%{transform:translateY(40px);opacity:0}}
+.gv .ov{animation:ghl 2s infinite}
+.gv .aez{transform-box:fill-box;transform-origin:center;animation:gaez 3s ease-in-out infinite}@keyframes gaez{50%{scale:1.06}}
+.gv .blink{animation:ghl 1.6s infinite}
+.gv .driftx{animation:gdx 3s ease-in-out infinite}@keyframes gdx{0%{transform:none}70%{transform:translateX(56px)}100%{transform:none}}
+.tlogin{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.tlogin button{min-height:38px;font-size:15px;font-weight:700}
+#tMsg{font-size:14px;color:var(--mut)}
+.codein{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.codein label{font-weight:700}
+.codein input{font:inherit;font-size:18px;letter-spacing:.12em;text-transform:uppercase;width:9em;padding:6px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.ccode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;letter-spacing:.08em;margin-right:6px}
+.roster .mini{min-height:28px;padding:2px 8px;font-size:12.5px}
+.gnew{display:flex;align-items:center;gap:4px;font-size:14px}
+.gerr.ok{color:var(--grn);font-weight:700}
+.navl{display:none}.lights .navl{display:inline}.strobe{animation:ghl .8s steps(2) infinite}
+.sim .gexp{margin-top:4px}
+
+#simN svg text{font-family:"Noto Sans TC",sans-serif;stroke:none}#simN #nCode text{font-family:ui-monospace,Menlo,Consolas,monospace}
+#simN .npart{animation:gpopn .5s both}@keyframes gpopn{from{opacity:0;transform:translateY(6px)}}
+.ngrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+.nfacts{display:grid;gap:8px}.nfacts div{background:var(--bg);border-radius:8px;padding:6px 10px}.nfacts span{display:block;font-size:13px;color:var(--mut)}.nfacts b{font-size:17px}
+#simN .nt{font-size:13px;font-weight:700;fill:var(--ink)}#simN .ns{font-size:11.5px;fill:var(--mut)}
+#simN .nsp{animation:ghl 1.6s infinite}#simN .nspin{animation:nspin .6s linear infinite}@keyframes nspin{to{transform:rotate(360deg)}}
+#simN .ndrift{animation:gdash 1s linear infinite}
+@media(max-width:560px){.ngrid{grid-template-columns:1fr}}
+
+#simM svg text{font-family:"Noto Sans TC",sans-serif;stroke:none}#simM .mt{font-size:14px;font-weight:700;fill:var(--ink)}#simM .ms{font-size:11.5px;fill:var(--mut)}
+#simM .pcap{margin:8px 0 4px;min-height:2.6em;font-size:15px}#simM .pctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#simM .pctl small{color:var(--mut);font-size:13px}
+
+#simK svg text{font-family:"Noto Sans TC",sans-serif;stroke:none}#simK .kt{font-size:13.5px;font-weight:700;fill:var(--ink)}#simK .ks{font-size:11.5px;fill:var(--mut)}#simK .kw{font-size:12px;font-weight:700;fill:var(--mag)}
+#simK .kl{opacity:0;transition:opacity .8s}#simK .kl.on{opacity:1}
+#simK .kdash{stroke-dasharray:10 6;animation:gdash 1.2s linear infinite}
+#simK .kpulse circle{animation:ghl 1.4s infinite}
+#simK .kl.on .kfly path{stroke-dasharray:130;stroke-dashoffset:130;animation:kfly 6s linear infinite}
+#simK .kfly path:nth-child(2){animation-delay:.6s!important}#simK .kfly path:nth-child(3){animation-delay:1.2s!important}#simK .kfly path:nth-child(4){animation-delay:1.8s!important}#simK .kfly path:nth-child(5){animation-delay:2.4s!important}#simK .kfly path:nth-child(6){animation-delay:3s!important}#simK .kfly path:nth-child(7){animation-delay:3.6s!important}#simK .kfly path:nth-child(8){animation-delay:4.2s!important}
+@keyframes kfly{0%{stroke-dashoffset:130}12%,100%{stroke-dashoffset:0}}
+#simK .pcap{margin:8px 0 4px;min-height:3.6em;font-size:15px}#simK .pctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#simK .pctl small{color:var(--mut);font-size:13px}
+
+#sim3 svg text,#simW svg text,#simS svg text{font-family:"Noto Sans TC",sans-serif;stroke:none}
+#sim3 .t3n{font-size:18px;font-weight:700;fill:var(--ink)}#sim3 .t3m{font-size:12px;fill:var(--mut)}
+#sim3 .t3s circle{fill:var(--bg);stroke:var(--line);stroke-width:3;animation:t3lit 6s var(--d) infinite both}
+@keyframes t3lit{0%,2%{fill:var(--bg);stroke:var(--line)}8%,90%{fill:color-mix(in srgb,var(--amb) 20%,var(--bg));stroke:var(--amb)}100%{fill:var(--bg);stroke:var(--line)}}
+#sim3 .t3bar{stroke-dasharray:380;stroke-dashoffset:380;animation:t3bar 6s linear infinite}@keyframes t3bar{0%{stroke-dashoffset:380}70%,100%{stroke-dashoffset:0}}
+#sim3 .t3d{animation:t3d 6s linear infinite}@keyframes t3d{0%{transform:translate(70px,18px)}70%,100%{transform:translate(450px,18px)}}
+.t3g{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px;margin-top:8px}
+.t3g section{background:var(--bg);border-radius:10px;padding:10px 12px}
+.t3g h6{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:8px}.t3g h6 span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--amb);color:#fff;font-size:14px}
+.t3g details{border-top:1px solid var(--line);padding:6px 0}.t3g summary{cursor:pointer;font-weight:700;font-size:15px}.t3g p{margin:6px 0 2px;font-size:14.5px;line-height:1.6}
+#simW .ws,#simS .ws{font-size:12px;fill:var(--mut)}
+.wt tr{cursor:pointer}.wt tr.on td{background:color-mix(in srgb,var(--amb) 18%,var(--bg));font-weight:700}
+.wt td{font-size:14px}.w-ok{color:var(--grn);font-weight:700}.w-warn{color:var(--amb);font-weight:700}.w-no{color:var(--mag);font-weight:700}
+#simW .pcap,#simS .pcap{margin:8px 0 4px;min-height:2.6em;font-size:15px}
+
+#simH svg text{font-family:"Noto Sans TC",sans-serif;stroke:none}#simH .hs{font-size:11.5px;fill:var(--mut)}#simH .hb{font-size:12.5px;font-weight:700;fill:var(--mag)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}@media(max-width:560px){.hgrid{grid-template-columns:1fr}}
+.hseg{display:inline-flex;gap:4px}.hseg button{min-height:34px;font-size:14px;padding:4px 10px}.hseg button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.hfacts{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}@media(max-width:560px){.hfacts{grid-template-columns:1fr}}
+#simH .pcap{margin:8px 0 4px;min-height:2.6em;font-size:15px}
+
+#simT svg text{font-family:"Noto Sans TC",sans-serif;stroke:none}#simT .tt{font-size:14px;font-weight:700;fill:var(--ink)}#simT .ts{font-size:11.5px;fill:var(--mut)}
+.tcmp th{text-align:left;white-space:nowrap;vertical-align:top}.tcmp td{font-size:14px;line-height:1.55;vertical-align:top}
+.tcmp tbody tr:nth-child(1) th{color:var(--blue)}.tcmp tbody tr:nth-child(2) th{color:var(--grn)}.tcmp tbody tr:nth-child(3) th{color:var(--grn)}.tcmp tbody tr:nth-child(4) th{color:var(--mag)}
+#simC svg text{font-family:"Noto Sans TC",sans-serif;stroke:none}#simC .cs{font-size:11.5px;fill:var(--mut)}#simC .pcap{margin:8px 0 4px;min-height:2.6em;font-size:15px}
+
+#simX .xh,#simI .xh{font-size:15px;margin:14px 0 6px}#simX .xh:first-of-type{margin-top:4px}
+#simX .xcodes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}#simX .xcodes span{background:var(--bg);border-radius:8px;padding:4px 10px;font-size:14px}
+#simX .xchew{animation:xchew 1s ease-in-out infinite}@keyframes xchew{50%{transform:translateX(-6px)}}
+#simX .xgas circle{animation:xgas 2.4s ease-out infinite}#simX .xgas circle:nth-child(2){animation-delay:.6s}#simX .xgas circle:nth-child(3){animation-delay:1.2s}@keyframes xgas{from{transform:translateY(0);opacity:.8}to{transform:translateY(-34px);opacity:0}}
+#simX .xflee{animation:xflee 2s ease-in-out infinite}@keyframes xflee{50%{transform:translate(18px,-10px)}}
+#simX .pz th{text-align:left;white-space:nowrap;vertical-align:top}
+
+.fml h6,#simU>h6,#simPP>h6{font-size:15px;margin:10px 0 6px}.fml .pz th{width:2em;font-size:16px;color:var(--blue)}
+.fsteps{margin:0;padding-left:1.6em}.fsteps li{margin:6px 0;font-size:15px;line-height:1.55}.fsteps small{color:var(--mut);font-size:13.5px}
+.fex{background:var(--bg);border-left:4px solid var(--amb);border-radius:6px;padding:8px 12px;margin-top:10px;font-size:14.5px}
+.fw{margin:4px 0 2px;padding:6px 10px;background:color-mix(in srgb,var(--blue) 8%,var(--bg));border-radius:6px;font-size:14.5px}.fw b{color:var(--blue)}
+
+.ppin{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:8px 12px}.ppin label{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ppin input{font:inherit;font-size:16px;width:5.5em;padding:5px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.ppout{grid-template-columns:repeat(auto-fit,minmax(10em,1fr));margin-top:10px}
+
+#simI svg text{stroke:none}
+#simI .isettle{animation:iset 4s ease-in infinite}@keyframes iset{0%{transform:translateY(0)}70%,100%{transform:translateY(34px);opacity:.3}}
+#simI .ipile{transform-box:fill-box;transform-origin:bottom;animation:ipile 4s ease-in infinite}@keyframes ipile{0%{transform:scaleY(.1)}70%,100%{transform:scaleY(1)}}
+#simI .iclump{animation:iclump 3s ease-in-out infinite}@keyframes iclump{50%{transform:translate(2px,4px)}}
+#simI .ilay1{animation:ilay 4s ease-in-out infinite}@keyframes ilay{0%{opacity:.15}60%,100%{opacity:.75}}
+#simI .ifoam circle{animation:ifoam 2s ease-in-out infinite}#simI .ifoam circle:nth-child(2n){animation-delay:.7s}@keyframes ifoam{50%{transform:translateY(-3px)}}
+#simI .ioil{animation:iclump 2.4s ease-in-out infinite}
+#simI .icolor{animation:icol 5s ease-in-out infinite}@keyframes icol{0%,20%{fill:color-mix(in srgb,var(--blue) 30%,var(--bg))}70%,100%{fill:#b8a35a}}
+#simI .icrys{animation:ghl 2s infinite}
+#simI .iflow{animation:iflow 2.4s linear infinite}@keyframes iflow{from{transform:translateX(0)}to{transform:translateX(120px);opacity:0}}
+#simI .iclog{animation:ghl 1.2s infinite}
+
+.mxs{list-style:none;margin:0;padding:0;display:grid;gap:10px}.mxs>li{display:grid;grid-template-columns:80px 1fr;gap:12px;align-items:start;background:var(--bg);border-radius:10px;padding:10px 12px}
+.mxs b{font-size:15.5px}.mxs p{margin:4px 0;font-size:14.5px;line-height:1.6}.mxe{color:var(--mut)}
+.mxi svg{width:80px;height:80px;background:none!important}
+.mxord{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0;font-size:13.5px}.mxord span{background:color-mix(in srgb,var(--amb) 15%,var(--bg));border:1px solid var(--amb);border-radius:6px;padding:2px 8px}
+.mxres{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.mxres span{border-radius:6px;padding:4px 10px;font-size:14px;font-weight:700}.mxres .ok{background:color-mix(in srgb,var(--grn) 15%,var(--bg));color:var(--grn)}.mxres .no{background:color-mix(in srgb,var(--mag) 12%,var(--bg));color:var(--mag)}
+#simMX .mxfill{transform-box:fill-box;transform-origin:bottom;animation:ipile 3s ease-in-out infinite}
+#simMX .mxwater{transform-box:fill-box;transform-origin:bottom;animation:ipile 3s ease-out infinite}
+#simMX .mxdrop{animation:mxdrop 1.4s ease-in infinite}@keyframes mxdrop{from{transform:translateY(0)}to{transform:translateY(36px);opacity:0}}
+#simMX .mxstir{transform-origin:45px 8px;animation:mxstir .8s ease-in-out infinite alternate}@keyframes mxstir{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+#simMX .mxflip{animation:mxflip 2s ease-in-out infinite}@keyframes mxflip{0%,40%{transform:rotate(0)}50%,90%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+#simMX .mxhand{animation:nspin 6s linear infinite}#simMX .mxsweep{animation:ghl 3s infinite}
+@media(prefers-reduced-motion:reduce){#simMX *{animation:none!important}}
+
+#simG2 svg text{stroke:none}
+#g2L .g2z[data-z="band"]>rect:first-child{fill:#2e9d4a}
+#simG2 .xh{font-size:15px;margin:14px 0 6px}#simG2 .xh:first-of-type{margin-top:4px}
+.g2two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:620px){.g2two{grid-template-columns:1fr}}
+.g2t{display:block;font-size:14px;margin-bottom:6px}
+.g2icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.g2icons>div{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg);border-radius:8px;padding:8px 4px;text-align:center;font-size:12.5px}
+.g2icons svg{width:46px;height:46px;background:none!important}.g2icons.sq i{font-style:normal;font-size:28px;width:46px;height:46px;display:grid;place-items:center;border:2.5px solid var(--ink);border-radius:6px;background:#fff}
+.g2icons.big{grid-template-columns:repeat(3,1fr)}.g2icons.big span{font-size:13.5px}
+#simG2 .g2sun{animation:aez 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+#simG2 .g2pest{animation:iset 4s ease-in infinite}
+.g2lab{display:grid;grid-template-columns:minmax(0,330px) 1fr;gap:14px;align-items:start}@media(max-width:620px){.g2lab{grid-template-columns:1fr}}
+.g2lab svg{background:none!important}
+#g2L .g2z>rect:first-child{fill:transparent;stroke:transparent;stroke-width:2.5}#g2L .g2z{cursor:pointer}#g2L .g2z:hover>rect:first-child,#g2L .g2z:focus>rect:first-child{stroke:var(--blue);stroke-dasharray:4 3}
+#g2L .g2z.on>rect:first-child{stroke:var(--amb);fill:color-mix(in srgb,var(--amb) 10%,transparent)}#g2L .g2z[data-z="band"].on>rect:first-child{fill:#2e9d4a;stroke:var(--amb)}
+#g2L text{stroke:none;font-family:"Noto Sans TC",sans-serif}
+.g2info p{margin:0 0 8px;font-size:15px;line-height:1.6}.g2info #g2I{background:var(--bg);border-radius:8px;padding:10px 12px;min-height:5em}.gs2{color:var(--mut);font-size:13.5px!important}
+
+#simLW svg text{stroke:none}#simLW .xh{font-size:15px;margin:14px 0 6px}#simLW .xh:first-of-type{margin-top:4px}
+.lw6{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}.lw6 span{padding:6px 12px;border-radius:8px;background:color-mix(in srgb,var(--mag) 10%,var(--bg));border:1.5px solid var(--mag);font-weight:700}
+.lw6 .out{position:relative;animation:ghl 2s infinite}.lw6 .out::after{content:"退場中";font-size:11px;margin-left:6px;color:var(--mag)}
+#simLW .lwtl{stroke-dasharray:450;stroke-dashoffset:450;animation:lwtl 6s ease-out infinite}@keyframes lwtl{0%{stroke-dashoffset:450}60%,100%{stroke-dashoffset:0}}
+.lwsel{display:grid;gap:6px}.lwsel .hseg{flex-wrap:wrap}
+.lwcard{background:var(--bg);border-radius:10px;padding:12px;margin:10px 0}.lwk{font-weight:700;margin-bottom:8px}.lwk.c{color:var(--mag)}.lwk.a{color:var(--amb)}
+.lwbar{display:grid;grid-template-columns:9em 1fr 7.5em;gap:8px;align-items:center;margin:6px 0;font-size:14px}.lwbar>div{position:relative;height:14px;background:var(--line);border-radius:7px}
+.lwbar i{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--mag);transition:all .5s}.lwbar i.m{background:var(--amb)}.lwbar b{font-size:14px}
+#lwN{margin:6px 0 0;font-size:15px}
+@media(max-width:560px){.lwbar{grid-template-columns:1fr}}
+
+#simRK svg text{stroke:none}#simRK .xh{font-size:15px;margin:14px 0 6px}#simRK .xh:first-of-type{margin-top:4px}
+.rkrow{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:14px;align-items:center}@media(max-width:620px){.rkrow{grid-template-columns:1fr}}
+.rkrow svg{background:none!important}
+.rkcalc{display:grid;gap:8px}.rkcalc>label{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:14px;font-weight:700}.rkcalc b{min-width:4.5em}
+.rkg{display:grid;grid-template-columns:auto 1fr 3.5em;gap:8px;align-items:center;font-size:14px;font-weight:700}.rkg>div{height:16px;background:var(--line);border-radius:8px;overflow:hidden}.rkg i{display:block;height:100%;transition:all .4s}
+.rkp{margin:0;font-size:14.5px;min-height:2.6em}.rkchk{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:4px 10px;font-size:14px}.rkone{font-size:14px;font-weight:400!important;display:flex!important;gap:6px}
+#rkBody [data-p]{stroke:var(--mut);stroke-width:1.5;transition:fill .4s}
+#simRK .rkshark{animation:rksh 4s ease-in-out infinite}@keyframes rksh{50%{transform:translateX(30px)}}
+#simRK .rkswim{animation:mxstir 1s ease-in-out infinite alternate;transform-origin:200px 60px}
+
+#simEN svg text{stroke:none}#simEN .xh{font-size:15px;margin:14px 0 6px}#simEN .xh:first-of-type{margin-top:4px}
+.tox .bd{display:inline-block;padding:2px 10px;border-radius:4px;color:#fff;font-weight:700}.tox .r{background:#d32f2f}.tox .y{background:#f2c200;color:#222}.tox .b{background:#1e63c6}.tox .g{background:#2e9d4a}
+#simEN .t3g h6 span{background:var(--blue)}
+
+#simSV .xh{font-size:15px;margin:14px 0 6px}#simSV .xh:first-of-type{margin-top:4px}
+.svpen{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:10px}.svc{background:var(--bg);border-radius:10px;padding:10px 12px;border-left:5px solid var(--mag)}.svc>b{display:block;margin-bottom:6px}.svc small{color:var(--mut);font-size:13px}
+.svb{display:grid;grid-template-columns:5em 1fr 6.5em;gap:8px;align-items:center;font-size:13.5px;margin:4px 0}.svb>div{position:relative;height:12px;background:var(--line);border-radius:6px}.svb i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--mag);animation:svgrow 1.2s ease-out both}.svb i.m{background:var(--amb)}.svb em{font-style:normal;font-weight:700}
+@keyframes svgrow{from{transform:scaleX(0);transform-origin:left}}
+.svl{margin:0;padding-left:1.2em;font-size:14.5px;line-height:1.6}.svl li{margin:3px 0}
+.svq{background:var(--bg);border-radius:10px;padding:10px 12px}
+
+#simEC svg text{stroke:none}#simEC .xh{font-size:15px;margin:14px 0 6px}#simEC .xh:first-of-type{margin-top:4px}
+.ecaq{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:14px;align-items:start}@media(max-width:620px){.ecaq{grid-template-columns:1fr}}.ecaq svg{background:none!important}
+.ecl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.ecl div{padding:6px 12px;border-radius:8px;background:color-mix(in srgb,var(--mag) 10%,var(--bg));border:1.5px solid var(--mag);font-weight:700;font-size:14.5px}
+.ecwarn{display:flex;gap:10px;align-items:center;border:2.5px solid var(--ink);border-radius:8px;padding:8px 12px;background:#fff;color:#111;max-width:22em;margin-bottom:8px}.ecwarn span{font-size:30px}
+.ecex{background:color-mix(in srgb,var(--amb) 12%,var(--bg));border-radius:6px;padding:6px 8px}
+#simEC .ecdrift{animation:ecd 2.6s ease-in infinite}@keyframes ecd{from{transform:translate(0,0);opacity:1}to{transform:translate(110px,90px);opacity:.2}}
+#simEC .ecrun{animation:ecr 3s linear infinite}@keyframes ecr{from{transform:translate(0,0)}to{transform:translate(50px,30px);opacity:.2}}
+#simEC .ecfish{animation:ecf 3s ease-in-out infinite}@keyframes ecf{0%,60%{transform:none}80%{transform:translate(10px,4px) rotate(30deg)}100%{transform:translate(14px,6px) rotate(170deg);opacity:.6}}
+
+#simTR svg text{stroke:none}
+#simTR .trw{transform-box:fill-box;transform-origin:bottom;animation:ipile 6s ease-out infinite}
+#simTR .trshake{animation:trsh 6s ease-in-out infinite}@keyframes trsh{0%,20%,60%,100%{transform:translate(261px,112px) rotate(0)}25%,35%,45%,55%{transform:translate(261px,112px) rotate(-14deg)}30%,40%,50%{transform:translate(261px,112px) rotate(14deg)}}
+#simTR .trpour{animation:trp 6s ease-in-out infinite;transform-origin:0 -10px}@keyframes trp{0%,40%{transform:rotate(0)}55%,85%{transform:rotate(130deg) translate(10px,-10px)}100%{transform:rotate(0)}}
+#simTR .trdrip{opacity:0;animation:trd 6s infinite}@keyframes trd{0%,55%{opacity:0;transform:none}60%{opacity:1}85%{opacity:1;transform:translateY(14px)}90%,100%{opacity:0}}
+.trend{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:6px}.trend svg{background:none!important}.trend p{margin:4px 0 0;font-size:14.5px}
+
+#simPD svg text{stroke:none}#simPD .xh{font-size:15px;margin:14px 0 6px}#simPD .xh:first-of-type{margin-top:4px}
+.pdg{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:10px}.pdg section{background:var(--bg);border-radius:10px;padding:10px 12px}.pdg svg{width:120px;height:90px;display:block;margin:0 auto;background:none!important}.pdg h6{margin:4px 0;font-size:15.5px;text-align:center}.pdg p{margin:0;font-size:14px;line-height:1.6}
+#simPD .pdair{animation:ecd 2s ease-in infinite reverse}
+.pdbody{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:start}@media(max-width:560px){.pdbody{grid-template-columns:1fr}}.pdbody svg{background:none!important}
+#simPD .pdpt circle{fill:var(--mag);animation:ghl 3.5s var(--d) infinite}
+
+.map{position:relative;height:430px;margin-top:20px;background:radial-gradient(ellipse at 36% 50%,#10263d 0%,#081422 60%,#050d17 100%);border-radius:18px;overflow:hidden;border:1px solid rgba(56,225,255,.35);box-shadow:0 0 0 1px rgba(56,225,255,.08) inset,0 10px 30px rgba(5,13,23,.25)}
+.map::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(56,225,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(56,225,255,.06) 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
+.map::after{content:"FLIGHT ROUTE // NAV";position:absolute;left:14px;top:10px;font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;color:#38e1ff;opacity:.7}
+#ms{position:relative;width:100%;height:100%;display:block}
+#ms text{font-family:"Noto Sans TC",sans-serif;paint-order:normal;stroke:none}
+#ms .lab{font-size:14px;fill:#dfefff}#ms .num{font:700 14px ui-monospace,Menlo,Consolas,monospace;fill:var(--hc)}
+@media(max-width:760px){#ms .lab{font-size:12.5px}}
+#ms .hudk{font-size:15px;font-weight:700;fill:#dff6ff}#ms .hudm{font:700 13px ui-monospace,Menlo,Consolas,monospace;fill:#38e1ff;letter-spacing:.08em}#ms .huds{font-size:11.5px;fill:#8fb4cc}
+#ms .wp{cursor:pointer;outline:none}#ms .wp .d{transition:stroke-width .2s}
+#ms .wp:hover .halo,#ms .wp:focus .halo,#ms .wp.on .halo{opacity:.25}#ms .wp.on .d{stroke-width:4}#ms .wp:focus-visible .d{stroke:#fff}
+#ms .wp .halo{transition:opacity .25s;animation:hudpulse 2.4s ease-in-out infinite}
+@keyframes hudpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}#ms .halo{transform-box:fill-box;transform-origin:center}
+#ms .hudspin{transform-box:view-box;animation:hudrot 30s linear infinite}#ms .hudspin.r{animation-duration:50s;animation-direction:reverse}
+@keyframes hudrot{to{transform:rotate(360deg)}}
+#ms .hudsweep{animation:hudrot 6s linear infinite}
+#ms .hudflow{animation:gdash 1.2s linear infinite}
+@media(prefers-reduced-motion:reduce){#ms *{animation:none!important}}
+
+.navcard{display:flex;align-items:center;gap:16px;margin-top:20px;padding:14px 18px;border-radius:18px;text-decoration:none;color:#13212f;background:linear-gradient(rgba(10,143,196,.07) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(10,143,196,.07) 1px,transparent 1px) 0 0/22px 22px,radial-gradient(ellipse at 12% 50%,#ffffff 0%,#f4f9fd 60%,#e7f1f8 100%);border:1px solid rgba(10,143,196,.4);color-scheme:light;transition:transform .2s,box-shadow .2s}
+.navcard:hover,.navcard:focus-visible{transform:translateY(-2px);box-shadow:0 8px 24px rgba(10,143,196,.2);outline:none}
+.navcard svg{width:96px;height:96px;flex:none}.navcard span{flex:1;display:grid;gap:2px}.navcard small{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;color:#0a8fc4}.navcard b{font-size:clamp(18px,2.4vw,22px)}.navcard em{font-style:normal;font-size:14px;color:#5b7186}.navcard>i{font-style:normal;font-size:28px;color:#0a8fc4}
+.navcard .navsw{transform-origin:60px 60px;animation:hudrot 5s linear infinite}
+@keyframes hudrot{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.navcard .navsw{animation:none}}
+[hidden]{display:none!important}
+.acc{border:1px dashed var(--line);border-radius:10px;padding:12px 14px;margin-top:10px}
+.acc.ok{border-style:solid;border-color:var(--grn);background:color-mix(in srgb,var(--grn) 8%,var(--bg))}
+.acc.warn{border-style:solid;border-color:var(--amb);background:var(--amb-bg)}
+.accmsg{margin:0}
+.tch{border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px;background:var(--panel)}
+.tch h5{margin:0 0 10px;font-size:16px}
+.tlbl{margin:0 0 6px;font-weight:700;font-size:14px}
+.gform{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px 14px;align-items:end;margin-bottom:12px}
+.gform label,.gf-who>label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.gform input{font:inherit;font-size:16px;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.gform input:focus{outline:none;border-color:var(--blue)}
+.gf-who{position:relative;display:grid;gap:4px}
+.gf-who small{font-size:13px;color:var(--mut)}
+.gres{display:grid;gap:4px}
+.gres button{text-align:left;min-height:36px}
+.gpick{display:flex;gap:8px;align-items:center;background:var(--bg);border:1.5px solid var(--blue);border-radius:8px;padding:5px 8px}
+.gpick span{font-weight:700;flex:1}
+.gpick button{min-height:30px;padding:3px 10px;font-size:13px}
+.gquick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px;color:var(--mut)}
+.gquick button{min-height:32px;padding:3px 10px;font-size:13px}
+.gbtns{display:flex;gap:8px}
+.gerr{grid-column:1/-1;margin:0;color:var(--mag);font-size:14px;min-height:1em}
+.roster td,.roster th{vertical-align:middle}
+.roster .act{white-space:nowrap;text-align:right}
+.roster .act button{min-height:32px;padding:3px 10px;font-size:13px;margin-left:4px}
+.roster .del{border-color:var(--mag);color:var(--mag)}
+.st-ok{color:var(--grn);font-weight:700}.st-soon{color:var(--amb);font-weight:700}.st-x{color:var(--mag);font-weight:700}
+.req{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.req span{flex:1}
+.pend{margin:6px 0 0;color:var(--mut);border:1px dashed var(--line);border-radius:8px;padding:10px 12px;text-align:center}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:760px){.body{grid-template-columns:minmax(0,1fr);padding:4px 14px 16px}.map{height:640px}}
+
+.hov{transform-box:fill-box;animation:hov 2.6s ease-in-out infinite}
+@keyframes hov{50%{transform:translateY(-7px)}}
+.drift{animation:drift 7s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(120px)}}
+.drop{stroke-dasharray:3 9;animation:drop .6s linear infinite}
+@keyframes drop{to{stroke-dashoffset:-12}}
+.blink{animation:blink 1.4s steps(2,end) infinite}
+@keyframes blink{50%{opacity:.2}}
+.stk{transform-box:fill-box;transform-origin:center;animation:stk 3s ease-in-out infinite}
+@keyframes stk{25%{transform:translate(4px,-4px)}50%{transform:translate(-4px,0)}75%{transform:translate(0,4px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#flyer{display:none}}
+.rt{transform-box:fill-box;transform-origin:center;animation:rs .25s linear infinite}
+@keyframes rs{50%{transform:scaleX(.15)}}
+.sp{transform-box:fill-box;transform-origin:center;animation:sw linear infinite}
+@keyframes sw{to{transform:rotate(360deg)}}
+.dash{stroke-dasharray:6 6;animation:ds .8s linear infinite}
+@keyframes ds{to{stroke-dashoffset:-12}}
+@media print{.tools,.map{display:none}details.it>.body{display:grid}}
+.lgin input{text-transform:none;letter-spacing:0;font-size:16px;width:13em}.lgin input[type=file]{border:0;width:auto;padding:0;background:none}</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>無人機初學者必須先了解的資訊</h1>
+<p class="lede">一條從零開始的飛行航線：前 10 個航點每個人都要走過，到了「用途是什麼？」再依目標分岔成商業攝影、工業應用、農業應用三條路線。開啟下方的「學習航線導覽」，點航點就會跳到該項目。</p>
+<div class="tools"><button type="button" id="all">全部展開</button><button type="button" id="play">依序導覽</button></div>
+<a class="navcard" href="nav.html"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#0a8fc4" stroke-opacity=".35" stroke-dasharray="3 6"/><circle cx="60" cy="60" r="38" fill="none" stroke="#1f6fd1" stroke-width="4" stroke-dasharray="90 150"/><circle cx="60" cy="60" r="38" fill="none" stroke="#1a9a5f" stroke-width="4" stroke-dasharray="0 95 50 200"/><circle cx="60" cy="60" r="38" fill="none" stroke="#d98400" stroke-width="4" stroke-dasharray="0 150 40 200"/><g class="navsw"><path d="M60 60 L98 60 A38 38 0 0 0 91 38Z" fill="#0a8fc4" opacity=".35"/></g><circle cx="60" cy="60" r="14" fill="#ffffff" stroke="#0a8fc4"/><g fill="#ffffff" stroke="#1f6fd1" stroke-width="2"><circle cx="60" cy="22" r="6"/><circle cx="96" cy="48" r="6"/><circle cx="82" cy="91" r="6"/></g><g fill="#ffffff" stroke="#1a9a5f" stroke-width="2"><circle cx="38" cy="91" r="6"/></g><g fill="#ffffff" stroke="#d98400" stroke-width="2"><circle cx="24" cy="48" r="6"/></g></svg>
+<span><small>FLIGHT ROUTE // NAV</small><b>開啟學習航線導覽</b><em>13 個航點的圓形導覽圖，點航點直接跳到該項目</em></span><i>→</i></a>
+</div></header>
+
+<section class="band stage" style="--c:var(--blue)"><div class="wrap">
+<div class="sh"><span class="tag">01</span><h2>認識基礎</h2><p>無人機是什麼、能做什麼、由什麼組成、怎麼飛、怎麼拿遙控器。</p><div class="art" id="a1" aria-hidden="true"></div></div>
+
+<details class="it" id="i1"><summary><b>1</b><span><strong>認識無人機與機型</strong><small>定義、構造分類、動力與重量</small></span></summary><div class="body"><div><ul>
+<li>定義：遙控無人機指自遙控設備以信號鏈路進行飛航控制，或以自動駕駛操作，或其他經民航局公告的無人航空器。<em class="s">民用航空法 §2(26)；P11 p2</em></li>
+<li>在建築物外的開放空間飛行適用無人機專章；所有人或操作人負使用安全、風險管理、法規遵循與飛安事件通報責任。<em class="s">民用航空法 §99-9</em></li>
+<li>依構造分四類：無人飛機（固定翼）、無人直昇機（單旋翼）、無人多旋翼機、其他經民航局公告者。<em class="s">管理規則 §3；P11 p6–9</em></li>
+<li>依動力分油動與電動；依酬載重量分大型、中型、小型、微型。<em class="s">P11 p10–11</em></li>
+<li>註冊門檻：自然人所有、最大起飛重量 250 公克以上要註冊；政府機關（構）、學校、法人所有的不論重量一律註冊。教材 P11 p12 只寫「大於 250 公克」，是簡化說法。<em class="s">管理規則 §6</em></li>
+</ul><p class="chk"><b>待核對</b>　教材酬載重量分級表的各級數字，尚未找到現行法規對照。</p></div>
+<div class="lab"><h4>四種機型</h4><div class="tabs" id="t1"></div><svg id="i1s" viewBox="0 0 120 80" width="200" height="133" style="fill:var(--mut)"></svg><p id="d1"></p></div></div></details>
+
+<details class="it" id="i2"><summary><b>2</b><span><strong>應用領域</strong><small>十大應用、各領域需要的資格</small></span></summary><div class="body"><div><ul>
+<li>十大應用：航拍、精準農業、地理測繪、野生動物監測、防疫監控、環境保護、搶救及管理、物流運輸、治安維護、氣象。<em class="s">產業應用及發展簡報</em></li>
+<li>任務設備決定用途：攝影機、光電吊艙、雷達、感測器等；用途再決定證照組別與要不要申請活動許可。<em class="s">PRN-007</em></li>
+<li>農業植保：教材估計約可節省 50% 農藥、90% 用水，不需專用起降場。可噴藥、播種、巡田與病蟲監察。<em class="s">產業應用及發展簡報</em></li>
+<li>「飛手日薪 2 萬」是特定專案的總預算，含證照、設備、保險與團隊成本，不是飛手固定收入；合法接案通常要透過通過能力審查的法人。</li>
+</ul></div>
+<div class="lab"><h4>這個用途要什麼資格？</h4><div class="tbl"><table><thead><tr><th>用途</th><th>需要</th></tr></thead><tbody>
+<tr><td>個人休閒，未達 2 公斤</td><td>免操作證；仍受 400 呎、日間、目視等限制</td></tr>
+<tr><td>商業空拍、工程紀錄</td><td>法人＋專業操作證；夜間、高空、視距外加 G1，人群上空加 G3</td></tr>
+<tr><td>巡檢、測繪</td><td>法人＋專業操作證；視作業條件加 G1</td></tr>
+<tr><td>農噴、大樓清洗</td><td>屬噴灑：法人＋高級 G2＋能力審查與活動許可；農噴另需農藥代噴技術人員證書</td></tr>
+<tr><td>公務、災害防救</td><td>政府機關經民航局同意，可不受部分限制 <em class="s">§99-16</em></td></tr>
+</tbody></table></div><p class="chk" style="margin-top:6px"><b>注意</b>　大樓清洗需 G2 是依法條字面判斷，不是官方針對大樓清洗的專門規定。</p></div></div></details>
+
+<details class="it" id="i3"><summary><b>3</b><span><strong>基本構造</strong><small>系統三部分、飛控</small></span></summary><div class="body"><div><ul>
+<li>遙控無人機系統由三部分組成：機體、遙控設備、通訊及控制信號鏈路。<em class="s">P11 p3；管理規則 §2</em></li>
+<li>機體：機體結構與外型、動力系統、自動駕駛與飛控系統、導航系統（GPS、慣性導航 INS）。</li>
+<li>遙控設備：地面操控、監控或資料分析人員使用的硬體，例如訊號與指令傳輸設備、資訊接收分析設備。</li>
+<li>信號鏈路：無人機與遙控設備之間，為飛行管理建立的資料連結。</li>
+<li>飛控是無人機的「靈魂」：感測器（陀螺儀、加速度計、氣壓計等）、機載計算機、伺服器（馬達或致動器）；搭配 GPS 與氣壓計可鎖定位置與高度。<em class="s">P11 p4–5</em></li>
+<li>延伸（網路資料）：無刷馬達、電子調速器 ESC、鋰聚合物電池、正反槳；避障用光達、毫米波雷達、雙目視覺。<em class="s">PRN-001～009</em></li>
+</ul></div>
+<div class="lab"><h4>系統組成（點選查看）</h4><div class="tabs" id="t3"></div><svg viewBox="0 0 260 90" width="100%" height="110"><rect id="b-rc" x="8" y="22" width="76" height="46" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><text x="46" y="50" text-anchor="middle" font-size="13" fill="var(--ink)">遙控設備</text><line id="b-lk" class="dash" x1="86" y1="45" x2="176" y2="45" stroke="var(--line)" stroke-width="3"/><text x="131" y="35" text-anchor="middle" font-size="12" fill="var(--mut)">信號鏈路</text><rect id="b-ac" x="178" y="22" width="76" height="46" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><text x="216" y="50" text-anchor="middle" font-size="13" fill="var(--ink)">機體</text></svg><p id="d3"></p></div></div></details>
+
+<details class="it" id="i4"><summary><b>4</b><span><strong>飛行原理</strong><small>四力、升力、三軸、多旋翼轉速差</small></span></summary><div class="body"><div><ul>
+<li>四力：升力、重力（W＝mg）、推力、阻力。平飛時升力＝重力、推力＝阻力。<em class="s">P08 p3</em></li>
+<li>牛頓三大定律：慣性、F＝ma、作用與反作用（螺旋槳向後推空氣，空氣推機體向前）。<em class="s">P08 p4</em></li>
+<li>升力來自機翼上下表面壓力差；與速度平方、空氣密度、面積成正比。高度越高、空氣越稀薄，升力越小。<em class="s">P08 p5、p8</em></li>
+<li>攻角超過臨界值會失速：升力驟減、阻力劇增。<em class="s">P08 p6</em></li>
+<li>三軸：滾轉（縱軸）、俯仰（橫軸）、偏航（立軸）；定翼機分別由副翼、升降舵、方向舵控制。<em class="s">P08 p9</em></li>
+<li>多旋翼：相鄰旋翼反向旋轉抵消扭矩，靠轉速差控制姿態與轉向；四軸簡單便宜，六軸更穩、抗風較佳。<em class="s">P08 p13</em></li>
+</ul><p class="chk"><b>補充</b>　上升下降時的轉速變化與外力影響，教材沒有明說，右邊動畫依一般原理示意。網路文章另用牛頓第三定律解釋升力，與教材只談壓力差的說法不同，考試以教材為準。</p></div>
+<div class="lab"><h4>多旋翼怎麼靠轉速差飛</h4><div class="tabs" id="t4"></div><svg id="s4" viewBox="0 0 240 190" width="100%" height="210"><g id="dr"><path d="M-30-30L30 30M30-30L-30 30" stroke="var(--mut)" stroke-width="3"/><rect x="-14" y="-14" width="28" height="28" rx="6" fill="var(--mut)"/><path d="M-6-16L0-27L6-16Z" fill="var(--mag)"/></g></svg><div class="bars" id="b4"></div><p id="d4"></p></div></div></details>
+
+<details class="it" id="i5"><summary><b>5</b><span><strong>遙控器與電池</strong><small>操控模式、開關機順序、鋰電池</small></span></summary><div class="body"><div><ul>
+<li>操控模式：美國手、日本手、中國手；國內以美國手和日本手為主，農噴講義也指出美國手較普遍。<em class="s">P11 p14；專業講義 4</em></li>
+<li>美國手：左桿升降與旋轉、右桿前後左右。日本手：左桿前後與旋轉、右桿升降與左右。中國手：左桿前後左右、右桿升降與旋轉。<em class="s">P11 p15–17</em></li>
+<li>手勢：單指（推桿、C 形手）易上手；雙指（捏桿、E 形手）較細膩但要多練。<em class="s">P11 p18</em></li>
+<li>開機先開遙控器、再開無人機；關機先關無人機、再關遙控器。<em class="s">P11 p19</em></li>
+<li>鋰電池存放：單獨存放、乾燥、遠離熱源與易燃品；存放前放電到 40%～65%，不可完全放電長期放置；使用後降溫再充電。<em class="s">P11 p26</em></li>
+<li>鋰電池使用：不壓榨極限；變形或膨脹就停用；2～3 個月充放電一次；存放環境 -10～45 °C；設低電量警報；可用防爆箱、防爆袋。農噴機的電池約充電 200～300 次後須報廢。<em class="s">P11 p27；專業講義 1</em></li>
+</ul></div>
+<div><div class="lab"><h4>操控模式（拖曳搖桿）</h4><div class="tabs" id="t5"></div><div class="row" style="margin-top:10px"><div class="pad" id="pL"><div class="kn"></div></div><div class="pad" id="pR"><div class="kn"></div></div><svg viewBox="0 0 160 110" width="150" height="104"><rect x="1" y="1" width="158" height="108" rx="8" fill="var(--bg)" stroke="var(--line)"/><g id="g5"><path d="M-8 8L0-10L8 8L0 4Z" fill="var(--blue)"/></g></svg></div><p id="d5">左搖桿：－　右搖桿：－</p></div>
+<div class="lab" style="margin-top:12px"><h4>開關機順序</h4><div id="q5"></div></div>
+<div class="lab" style="margin-top:12px"><h4>電池存放電量</h4><input id="bt" type="range" min="0" max="100" value="50" aria-label="存放電量"><p id="bd"></p></div></div></div></details>
+</div></section>
+
+<section class="band stage" style="--c:var(--grn)"><div class="wrap">
+<div class="sh"><span class="tag">02</span><h2>合法與安全</h2><p>弄清楚法規、註冊與證照，每次飛之前都完成檢查。</p><div class="art" id="a2" aria-hidden="true"></div></div>
+
+<details class="it" id="i6"><summary><b>6</b><span><strong>法規與空域</strong><small>操作限制、禁限航區、責任與罰則</small></span></summary><div class="body"><div><ul>
+<li>基本操作限制：距地面或水面不逾 400 呎（約 120 公尺）、不得投擲或噴灑物件、不得裝載危險物品、不得在人群聚集或室外集會遊行上空、日落後至日出前不得飛、須在目視範圍內、一人同時只控一架。<em class="s">民用航空法 §99-14</em></li>
+<li>禁航區、限航區、航空站或飛行場四周一定距離內禁止飛航；400 呎以下由直轄市、縣市政府公告可飛的區域與時間。<em class="s">§99-13</em></li>
+<li>造成他人死傷或財物毀損，不論故意或過失，所有人都要負賠償責任，不可抗力也一樣；飛安事件要通報民航局。<em class="s">§99-15</em></li>
+<li>遠離高速公路、快速道路、鐵路、捷運、建築物及障礙物 30 公尺以上。<em class="s">管理規則 §28</em></li>
+<li>空域查詢：民航局遙控無人機管理資訊系統（drone.caa.gov.tw）或 Drone Map APP。</li>
+</ul></div>
+<div class="lab"><h4>罰則階梯</h4><div class="tbl"><table><thead><tr><th>違規</th><th>罰鍰</th></tr></thead><tbody>
+<tr><td>闖禁限航區、機場四周；高度超過 400 呎</td><td class="fine">30～150 萬</td></tr>
+<tr><td>未領有操作證；未投保或未足額投保責任險</td><td class="fine">6～30 萬</td></tr>
+<tr><td>未註冊或未標明註冊號碼；違反地方公告；其他操作限制</td><td class="fine">3～15 萬</td></tr>
+</tbody></table></div><p>各級都可能被沒入無人機。依民航局法令宣導資料整理。</p></div></div></details>
+
+<details class="it" id="i7"><summary><b>7</b><span><strong>註冊與操作證</strong><small>重量對照、證照級別、效期</small></span></summary><div class="body"><div><ul>
+<li>註冊：自然人所有 250 公克以上要註冊；政府機關（構）、學校、法人所有的一律註冊；註冊號碼標在機身顯著處，效期 2 年。<em class="s">管理規則 §6、§10</em></li>
+<li>操作證年齡：學習證 14 歲、普通證 18 歲、專業證 18 歲。<em class="s">管理規則 §20</em></li>
+<li>效期：113 年 12 月 1 日起取得的操作證效期 3 年；之前取得的維持原效期。<em class="s">管理規則 §23；專業講義 4</em></li>
+<li>25 公斤以上的機體要實體檢驗，合格證效期 3 年。</li>
+</ul></div>
+<div class="lab"><h4>重量 × 身分 → 要什麼證</h4><div class="lic">
+<div><b>個人，未達 2 公斤</b>免操作證</div>
+<div><b>個人，2 至未達 15 公斤</b>普通操作證</div>
+<div><b>個人，15 公斤以上</b>專業操作證</div>
+<div><b>政府、學校、法人所有</b>不論重量，專業操作證</div>
+</div><p>高級組別：<b>G1</b> 逾 400 呎、夜間、視距外；<b>G2</b> 投擲或噴灑；<b>G3</b> 人群聚集或集會遊行上空。</p></div></div></details>
+
+<details class="it" id="i8"><summary><b>8</b><span><strong>飛行前檢查</strong><small>人、機、地，360 度繞機</small></span></summary><div class="body"><div><ul>
+<li><b>人</b>：持有對應操作證、身心專注，不酒駕不毒駕。</li>
+<li><b>機</b>：註冊號碼已標示、槳葉鎖固、正反槳裝對、馬達無鬆動裂損、電池無膨脹、通訊連結正常、返航點已設定。</li>
+<li><b>地</b>：查空域圖資，確認風速、能見度，留意高壓電線與建物。</li>
+<li>術科要求逆時針繞機一圈做 360 度檢查，飛完也要再檢查一次。</li>
+</ul></div>
+<div class="lab"><h4>出發前勾一勾</h4><div id="pre"></div><p id="pres"></p></div></div></details>
+</div></section>
+
+<section class="band stage" style="--c:var(--amb)"><div class="wrap">
+<div class="sh"><span class="tag">03</span><h2>實際操作</h2><p>練基本操控，熟悉緊急處置。</p><div class="art" id="a3" aria-hidden="true"></div></div>
+
+<details class="it" id="i9"><summary><b>9</b><span><strong>基本操控練習</strong><small>四面停懸、8 字、側面前後、五邊</small></span></summary><div class="body"><div><ul>
+<li>基本級術科（多旋翼）項目：定點起降與四面停懸（離地 1～2 公尺，每向 5 秒以上）、8 字水平圓、側面懸停與前後移動、高度保持五邊飛行、緊急處置。</li>
+<li>側面懸停及前進、後退：機頭朝左、朝右各做一輪，共 8 段側面定點停懸（每段 5 秒以上）；級別 I 前進 6 公尺、後退 12 公尺。</li>
+<li>高度保持五邊飛行：H 上方朝外停懸後機頭轉向頂風，沿 P3–P7 延伸線爬升到約 20 公尺，機頭一律朝飛行方向，等高等速繞五邊；第一、五邊要通過 P3–P7 連線上方，最後回 H 上方約 1～2 公尺停懸。</li>
+<li>緊急處置程序：五邊飛行中聽到「緊急返航」，口誦「3、2、1、Go」並立即原處停懸，再以合理下滑角穩定進場，降落在較近一側的八字內圈，不得壓線或撞角錐（機頭方向不限、免停懸 5 秒）。</li>
+<li>一般測驗以姿態模式執行（另有「定位模式」註記的考法）；不可飛越到操作手後方，屬重大違失。</li>
+<li>建議練習順序：懸停 → 四面停懸 → 側面前後 → 8 字 → 五邊。這是整理者建議，不是考試規定。</li>
+<li>先在模擬器練到手感穩定，再上實機；實機練習要有持證教練在旁。</li>
+</ul></div>
+<div class="lab"><h4>練習進度</h4><div id="pr"></div></div></div><div class="sim" id="simP"><h5>動畫：基本級術科五個項目（俯視示意）</h5>
+<div class="ptabs" role="tablist" aria-label="術科項目"></div>
+<svg viewBox="0 0 640 330" role="img" aria-labelledby="pCapP">
+<defs><pattern id="pg" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--line)" stroke-width=".6" opacity=".6"/></pattern></defs>
+<rect x="0" y="0" width="540" height="330" fill="url(#pg)"/>
+<g data-k="pMarks"></g><g data-k="pSpray"></g>
+<path data-k="pPath" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="5 5" opacity=".7"/>
+<path data-k="pTrail" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+<g data-k="pPilot" transform="translate(270 305)"><circle r="7" fill="var(--ink)"/><path d="M-11 18 Q0 4 11 18" fill="var(--ink)"/><text data-k="pPilotT" y="-12" text-anchor="middle" font-size="12" fill="var(--ink)">操作手</text></g>
+<g data-k="pDrone"><g data-k="pShadow" opacity=".18"><circle r="20" fill="var(--ink)"/></g><g data-k="pBody">
+<line x1="-15" y1="-15" x2="15" y2="15" stroke="var(--ink)" stroke-width="3"/><line x1="15" y1="-15" x2="-15" y2="15" stroke="var(--ink)" stroke-width="3"/>
+<g class="pr"><circle cx="-15" cy="-15" r="8"/><circle cx="15" cy="-15" r="8"/><circle cx="-15" cy="15" r="8"/><circle cx="15" cy="15" r="8"/></g>
+<rect x="-8" y="-8" width="16" height="16" rx="4" fill="var(--blue)"/><g class="navl"><circle cx="-15" cy="-15" r="4" fill="#e53935"/><circle cx="15" cy="-15" r="4" fill="#2ecc40"/><circle class="strobe" cx="0" cy="13" r="3" fill="#fff" stroke="var(--ink)"/></g><path d="M0 -22 L6 -12 H-6Z" fill="var(--mag)"/></g>
+<circle data-k="pAlert" r="30" fill="none" stroke="var(--mag)" stroke-width="3" opacity="0"/></g>
+<g transform="translate(560 30)"><text x="30" y="-10" text-anchor="middle" font-size="12" fill="var(--mut)">高度</text>
+<rect x="18" y="0" width="24" height="240" rx="4" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+<rect data-k="pBand" x="18" width="24" fill="var(--grn)" opacity=".18"/>
+<rect data-k="pAlt" x="21" width="18" rx="3" fill="var(--blue)"/>
+<text data-k="pAltT" x="30" y="262" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">0.0 m</text>
+<g data-k="pTicks" font-size="11" fill="var(--mut)"></g><line data-k="pRef" x1="14" x2="46" stroke="var(--amb)" stroke-width="2" stroke-dasharray="4 3"/><text data-k="pRefT" x="50" font-size="11" fill="var(--amb)"></text></g>
+<text data-k="pTimer" x="20" y="28" font-size="15" font-weight="700" fill="var(--amb)"></text>
+</svg>
+<p id="pCapP" data-k="pCap" class="pcap" aria-live="polite"></p>
+<div class="pctl"><button type="button" data-k="pPlay">暫停</button><button type="button" data-k="pRe">重播</button><small>俯視示意，紅色三角為機頭；流程依民航局 AC 107-005D 附錄 4（無人多旋翼機基本級），距離以級別 I 示意，實際以監評人員指示為準。</small></div>
+</div>
+<div class="gexp"><h5 style="margin:16px 0 6px">專業高級：三組考什麼</h5><div class="tbl"><table><thead><tr><th>組別</th><th>開放的作業</th><th>主要術科</th></tr></thead><tbody>
+<tr><td><b>G1</b></td><td>400 呎以上、視距外、夜間飛行</td><td>設定飛行任務、矩形航線（燈號識別）、看畫面飛（儀表飛行）、自動飛航線</td></tr>
+<tr><td><b>G2</b></td><td>投擲或噴灑物件（農噴屬此組）</td><td>設定飛行任務、精準循跡矩形航線、自動飛航線＋途中投放或噴灑</td></tr>
+<tr><td><b>G3</b></td><td>人群聚集或室外集會遊行上空</td><td>設定飛行任務、矩形航線（只能用姿態模式）、看畫面繞興趣點、自動飛航線</td></tr></tbody></table></div>
+<ul><li>設定飛行任務：現場 10 分鐘內抽圖卡、設定航點、返航點與地理圍欄並上傳，不可事先存好。圖卡：G1 40×20 公尺、高 10 公尺；G2 20×20 公尺、高 3 公尺；G3 40×20 公尺、高 20 公尺。</li>
+<li>最後都要降回 H，再口試緊急處置（動力或電力異常、GPS 訊號弱、圖傳中斷、迫降、臨時改航線避障）。</li></ul></div>
+<div class="sim" id="simG"><h5>動畫：高級術科 G1、G2、G3（俯視示意）</h5>
+<div class="ptabs" role="tablist" aria-label="高級術科項目"></div>
+<svg viewBox="0 0 640 330" role="img" aria-labelledby="pCapG">
+<defs><pattern id="pg" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--line)" stroke-width=".6" opacity=".6"/></pattern></defs>
+<rect x="0" y="0" width="540" height="330" fill="url(#pg)"/>
+<g data-k="pMarks"></g><g data-k="pSpray"></g>
+<path data-k="pPath" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="5 5" opacity=".7"/>
+<path data-k="pTrail" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+<g data-k="pPilot" transform="translate(270 305)"><circle r="7" fill="var(--ink)"/><path d="M-11 18 Q0 4 11 18" fill="var(--ink)"/><text data-k="pPilotT" y="-12" text-anchor="middle" font-size="12" fill="var(--ink)">操作手</text></g>
+<g data-k="pDrone"><g data-k="pShadow" opacity=".18"><circle r="20" fill="var(--ink)"/></g><g data-k="pBody">
+<line x1="-15" y1="-15" x2="15" y2="15" stroke="var(--ink)" stroke-width="3"/><line x1="15" y1="-15" x2="-15" y2="15" stroke="var(--ink)" stroke-width="3"/>
+<g class="pr"><circle cx="-15" cy="-15" r="8"/><circle cx="15" cy="-15" r="8"/><circle cx="-15" cy="15" r="8"/><circle cx="15" cy="15" r="8"/></g>
+<rect x="-8" y="-8" width="16" height="16" rx="4" fill="var(--blue)"/><g class="navl"><circle cx="-15" cy="-15" r="4" fill="#e53935"/><circle cx="15" cy="-15" r="4" fill="#2ecc40"/><circle class="strobe" cx="0" cy="13" r="3" fill="#fff" stroke="var(--ink)"/></g><path d="M0 -22 L6 -12 H-6Z" fill="var(--mag)"/></g>
+<circle data-k="pAlert" r="30" fill="none" stroke="var(--mag)" stroke-width="3" opacity="0"/></g>
+<g transform="translate(560 30)"><text x="30" y="-10" text-anchor="middle" font-size="12" fill="var(--mut)">高度</text>
+<rect x="18" y="0" width="24" height="240" rx="4" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+<rect data-k="pBand" x="18" width="24" fill="var(--grn)" opacity=".18"/>
+<rect data-k="pAlt" x="21" width="18" rx="3" fill="var(--blue)"/>
+<text data-k="pAltT" x="30" y="262" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">0.0 m</text>
+<g data-k="pTicks" font-size="11" fill="var(--mut)"></g><line data-k="pRef" x1="14" x2="46" stroke="var(--amb)" stroke-width="2" stroke-dasharray="4 3"/><text data-k="pRefT" x="50" font-size="11" fill="var(--amb)"></text></g>
+<text data-k="pTimer" x="20" y="28" font-size="15" font-weight="700" fill="var(--amb)"></text>
+</svg>
+<p id="pCapG" data-k="pCap" class="pcap" aria-live="polite"></p>
+<div class="pctl"><button type="button" data-k="pPlay">暫停</button><button type="button" data-k="pRe">重播</button><small>俯視示意，紅色三角為機頭；流程整理自 AC 107-005D（2026.1.21 勘誤版）無人多旋翼機高級的二手摘要，我沒能讀到官方原文；矩形航線 12×12 公尺，實際以官方規範與監評人員指示為準。</small></div>
+</div>
+</details>
+
+<details class="it" id="i10"><summary><b>10</b><span><strong>緊急處置</strong><small>穩定、分析、判斷</small></span></summary><div class="body"><div><ul>
+<li>口訣：先穩住姿態並保持安全距離，再找原因，最後判斷有沒有剩餘動力。</li>
+<li>電力異常：關閉非必要用電，保留飛控與動力。</li>
+<li>視距外無動力：遠離人車，用酬載影像找空地迫降。</li>
+<li>羅盤異常多因強磁設施（高壓電塔等），先返回或爬升遠離。</li>
+<li>迫降後：記錄座標、清理現場、必要時通報警消，並通報民航局。實際處置依機型手冊。</li>
+</ul></div>
+<div class="lab"><h4>易考陷阱：這時候看哪裡？</h4><div id="q10"></div></div></div></details>
+</div></section>
+
+<section class="band stage" style="--c:var(--mag)"><div class="wrap">
+<div class="sh"><span class="tag">04</span><h2>依用途選路線</h2><p>只有法人或商業作業才需要走下去。個人休閒在第 10 項之後持續練習即可。</p><div class="art" id="a4" aria-hidden="true"></div></div>
+
+<details class="it" id="i11" style="--c:var(--blue)"><summary><b>11</b><span><strong>商業攝影路線</strong><small>空拍、活動與工程紀錄</small></span></summary><div class="body one"><div>
+<div class="pills"><span>專業基本級</span><span>視需要 G1、G3</span></div>
+<ol class="steps">
+<li><strong>取得資格</strong>專業操作證基本級（18 歲；學科、術科、體檢）。法人所有的機體不論重量，操作人員一律要專業操作證。</li>
+<li><strong>法人身分、註冊、保險</strong>以法人執行商業作業；機體註冊並標示號碼；飛航活動前投保責任險。</li>
+<li><strong>查空域，判斷要不要排除限制</strong>綠區、日間、目視、400 呎內、不在人群上空時，不需活動申請；但法人作業仍須在系統報到、報離。</li>
+<li><strong>需要排除限制時</strong>夜間、逾 400 呎、視距外加 G1；人群上空加 G3；紅區黃區活動亦同。先以作業手冊通過能力審查（效期 2 年），再於活動 15 日前申請許可（涉軍事管理區 30 日前；一般以 3 個月為限）。<em class="s">管理規則 §31</em></li>
+<li><strong>作業當天</strong>飛行前檢查；地面淨空；不得無故竊錄他人非公開活動；每次活動前後都要報到、報離（綠區免申請時亦同）。</li>
+<li><strong>作業後</strong>飛行後檢查；事故依規定通報；保留紀錄；維持證照效期。</li>
+</ol></div></div></details>
+
+<details class="it" id="i12" style="--c:var(--grn)"><summary><b>12</b><span><strong>工業應用路線</strong><small>設施巡檢、廠區測量</small></span></summary><div class="body one"><div>
+<div class="pills"><span>專業基本級</span><span>視需要 G1</span></div>
+<ol class="steps">
+<li><strong>取得資格</strong>專業操作證基本級；逾 400 呎、視距外或夜間作業須高級 G1。</li>
+<li><strong>法人身分、註冊、保險</strong>同商業攝影路線。</li>
+<li><strong>任務設備與規劃</strong>依任務選攝影機、光電吊艙、雷達、感測器；先勘查現場，規劃航線與起降點。巡檢對象包括建築外牆、電力、基地台、管線、河道、太陽能板。</li>
+<li><strong>空域與許可</strong>需排除限制時走能力審查與活動許可；禁限航區或縣市公告限制區提前 15 日申請，涉軍事管理區 30 日。</li>
+<li><strong>現場風險</strong>高壓電塔等強磁設施易使羅盤異常；高樓、橋樑會遮蔽 GPS；先擬好處置方式並保持距離。</li>
+<li><strong>作業後</strong>飛行後檢查、保留紀錄、通報事故、維持證照效期。</li>
+</ol><p class="chk"><b>注意</b>　要不要 G1 依實際作業條件逐案判斷。</p></div></div></details>
+
+<details class="it" id="i13" style="--c:var(--mag)"><summary><b>13</b><span><strong>農業應用路線</strong><small>巡視、測量與農噴</small></span></summary><div class="body one"><div>
+<div class="pills"><span>巡視測量：專業基本級</span><span>農噴：高級 G2＋農藥代噴技術人員證書</span></div>
+<ol class="steps">
+<li><strong>先分兩條</strong>農田巡視、病蟲害觀察、測量（不噴不投）：專業基本級。只要從機上噴灑或投放任何物件，就走下面的農噴路線。</li>
+<li><strong>取得雙證</strong>防檢署「空中施作（無人飛行載具）」類別農藥代噴技術人員證書（共同科目＋專業科目，總時數不少於 24 小時、共同科目不少於 8 小時），加民航局專業操作證高級 G2；夜間作業再加 G1。</li>
+<li><strong>法人與代噴業登記</strong>空中施作代噴業登記以法人為限：加入或成立法人，向縣市政府登記代噴業。</li>
+<li><strong>能力審查與保險</strong>以作業手冊通過民航局能力審查（效期 2 年），投保責任險。25 公斤以上機體另須實體檢驗。</li>
+<li><strong>機體註冊、查空域</strong>機體註冊並標示號碼；確認農地不在禁限航區。<b>116 年 1 月 1 日起</b>，機身還要依農業部樣式標示識別碼。</li>
+<li><strong>活動許可</strong>活動 15 日前申請；向農業主管機關登記的法人，許可期間最長 6 個月（一般為 3 個月）。<em class="s">管理規則 §31</em></li>
+<li><strong>作業當天</strong>系統報到；距地面 1.5 公尺處風速不得大於每秒 3 公尺；田區角落插紅旗；人員站上風處；降落後報離（報到後隔天 23:59 前）。</li>
+<li><strong>作業後紀錄</strong>施藥後 3 日內到防檢署系統填報施藥紀錄並上傳飛行軌跡（kml）；講義列出的填報項目為噴頭型號、藥劑名稱、噴灑地段與面積、作物別。用藥量與稀釋倍數一律依農藥標示。</li>
+</ol>
+
+<h4 style="margin:18px 0 0">農藥代噴技術人員訓練科目（需額外權限）</h4>
+<div class="tlogin"><button type="button" id="sBtn" class="on">🎓 學生登入</button><button type="button" id="tBtn">👩‍🏫 老師登入</button><button type="button" id="pwBtn" hidden>🔑 修改密碼</button><button type="button" id="oBtn" hidden>登出</button><span id="tMsg" role="status"></span></div>
+<div id="acc" class="acc"><p id="accMsg" class="accmsg">連線中…</p><div id="accAct"></div></div>
+<div id="tch" class="tch" hidden>
+ <h5>老師：學員管理</h5>
+ <div id="gForm" class="gform">
+  <label for="gSid">學號（英數字）<input id="gSid" maxlength="20" placeholder="例如：A001" autocomplete="off"></label>
+  <label for="gName">學員姓名<input id="gName" maxlength="40" placeholder="例如：王小明" autocomplete="off"></label>
+  <label for="gCls">班級／梯次<input id="gCls" maxlength="40" placeholder="例如：115-2 農噴班" autocomplete="off"></label>
+  <label for="gExp">使用期限（含當天）<input id="gExp" type="date"></label>
+  <div class="gquick"><span>快速設定</span><button type="button" data-d="30">30 天</button><button type="button" data-d="90">90 天</button><button type="button" data-d="180">半年</button><button type="button" data-d="365">一年</button></div>
+  <div class="gbtns"><button type="button" id="gSave" class="on">新增學員</button><button type="button" id="gCancel" hidden>取消編輯</button></div>
+  <p id="gErr" class="gerr" role="alert"></p>
+ </div>
+ <p class="tlbl">新增後系統會產生一組「初始密碼」，只會顯示這一次，請抄給學員。學員用「學號＋密碼」登入，登入後可以自己修改密碼；期限到了自動不能看。學員忘記密碼時按「重設密碼」。</p>
+ <div class="tbl"><table class="roster"><thead><tr><th>學號</th><th>姓名</th><th>梯次</th><th>使用期限</th><th>狀態</th><th></th></tr></thead><tbody id="gRows"><tr><td colspan="6">載入中…</td></tr></tbody></table></div>
+ <h5 style="margin-top:18px">課程內容檔</h5>
+ <p class="tlbl">訓練科目的內容不放在網頁裡，而是存在資料庫，只有老師和期限內的學員讀得到。第一次設定或內容更新時，選取 <code>content.html</code> 上傳。<span id="cInfo"></span></p>
+ <div class="codein lgin"><input type="file" id="cFile" accept=".html,text/html"><button type="button" id="cUp" class="on">上傳內容</button></div>
+ <p id="cMsg" class="gerr" role="alert"></p>
+</div>
+<div id="subjSlot"></div>
+
+</div></div></details>
+</div></section>
+
+<footer class="band"><div class="wrap">
+階段一引用專案教材（P08、P11）與民用航空法並標頁碼；法規數字已對照遙控無人機管理規則（113 年 11 月 14 日修正）與農藥使用及農產品農藥殘留抽驗辦法（115 年 7 月 31 日修正）。橘色「待核對」是教材沒寫或還沒找到明文的地方。大樓清洗需 G2 是依法條判斷，不是官方專門規定。法規以民航局、農業部最新公告為準。更新：2026 年 12 月 1 日。
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const items=[...document.querySelectorAll('details.it')];
+function go(n){const d=$('i'+n);if(!d)return;d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});}
+
+/* 全部展開／導覽 */
+const all=$('all');
+all.onclick=()=>{const open=all.dataset.o!=='1';items.forEach(d=>d.open=open);all.dataset.o=open?'1':'0';all.textContent=open?'全部收合':'全部展開';};
+let tour=0,tn=0;const play=$('play');
+play.onclick=()=>{if(tour){clearInterval(tour);tour=0;play.textContent='依序導覽';play.classList.remove('on');return;}
+ play.textContent='停止導覽';play.classList.add('on');const step=()=>{items.forEach(d=>d.open=false);tn=tn%13+1;go(tn);hl(tn);};step();tour=setInterval(step,5000);};
+
+/* 航線圖已移到 nav.html；保留 hl 給依序導覽 */
+function hl(n){}
+/* 由導覽頁帶 #i編號 進來時，打開並捲到該項目 */
+function fromHash(){const m=/^#i(\d{1,2})$/.exec(location.hash);if(m){const n=+m[1];setTimeout(()=>go(n),60);}}
+window.addEventListener('hashchange',fromHash);fromHash();
+
+
+function tabs(id,L,cb,k){const e=$(id);L.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{[...e.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');cb(i);};e.appendChild(b);});e.children[k||0].click();}
+
+/* 1 機型 */
+const M=[['定翼機','速度快、效率高，適合長航程','不能慢飛（會失速），需起降場','<g><rect x="22" y="36" width="64" height="8" rx="4"/><path d="M50 40L40 12H50L64 40Z"/><path d="M50 40L40 68H50L64 40Z"/><path d="M22 40L16 28H24L30 40Z"/></g>'],
+['無人直昇機','垂直起降、可懸停，下壓風場大','飛不快，操控門檻與維護成本高','<ellipse cx="55" cy="42" rx="17" ry="9"/><rect x="70" y="40" width="34" height="4"/><ellipse class="rt" cx="55" cy="28" rx="40" ry="3" fill="var(--blue)"/><ellipse class="rt" cx="104" cy="42" rx="2.5" ry="9" fill="var(--blue)"/>'],
+['多旋翼機','操控簡單、可懸停、維護容易','續航力不足、抗風較差','<path d="M30 22L90 62M90 22L30 62" stroke="var(--mut)" stroke-width="3"/><rect x="48" y="32" width="24" height="16" rx="5"/><ellipse class="rt" cx="28" cy="20" rx="16" ry="3" fill="var(--blue)"/><ellipse class="rt" cx="92" cy="20" rx="16" ry="3" fill="var(--blue)"/><ellipse class="rt" cx="28" cy="62" rx="16" ry="3" fill="var(--blue)"/><ellipse class="rt" cx="92" cy="62" rx="16" ry="3" fill="var(--blue)"/>'],
+['複合式','起降像直昇機、巡航像定翼機','飛控較複雜','<rect x="22" y="36" width="76" height="8" rx="4"/><path d="M54 40L44 14H56L70 40Z"/><path d="M54 40L44 66H56L70 40Z"/><ellipse class="rt" cx="50" cy="14" rx="14" ry="3" fill="var(--blue)"/><ellipse class="rt" cx="50" cy="66" rx="14" ry="3" fill="var(--blue)"/>']];
+tabs('t1',M.map(m=>m[0]),i=>{$('i1s').innerHTML=M[i][3];$('d1').innerHTML='<span class="ok">＋ '+M[i][1]+'</span><br><span class="bad">－ '+M[i][2]+'</span>';},2);
+
+/* 3 構造 */
+const C=[['機體','機體結構與外型、動力系統、自動駕駛與飛控系統、導航系統（GPS、INS）。',['b-ac']],['遙控設備','地面操控、監控或資料分析人員使用的硬體。',['b-rc']],['信號鏈路','無人機與遙控設備之間，為飛行管理建立的資料連結。',['b-lk']],['飛控','裝在機體內的「靈魂」：感測器、機載計算機、伺服器，負責起飛、航行、降落。',['b-ac']]];
+tabs('t3',C.map(c=>c[0]),i=>{['b-ac','b-rc','b-lk'].forEach(x=>$(x).setAttribute('stroke','var(--line)'));C[i][2].forEach(x=>$(x).setAttribute('stroke','var(--blue)'));$('d3').textContent=C[i][1];});
+
+/* 4 多旋翼 */
+const R=[[-30,-30,1],[30,-30,-1],[-30,30,-1],[30,30,1]],bl=[];
+R.forEach((r,i)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform','translate('+r[0]+' '+r[1]+')');
+ g.innerHTML='<circle r="16" fill="var(--blue)" opacity=".18"/><g class="bl"><line x1="-15" y1="0" x2="15" y2="0" stroke="var(--ink)" stroke-width="2.5"/><line x1="0" y1="-15" x2="0" y2="15" stroke="var(--ink)" stroke-width="2.5"/></g><text y="28" text-anchor="middle" font-size="11" fill="var(--mut)">'+(r[2]>0?'順':'逆')+'</text>';
+ $('dr').appendChild(g);bl.push(g.querySelector('.bl'));const b=document.createElement('span');b.innerHTML=['左前','右前','左後','右後'][i]+'<i></i>';$('b4').appendChild(b);});
+const MD=[['懸停',[50,50,50,50],0,0,0,0,'四個旋翼轉速相同，升力等於重力，機體停在原處。'],['上升',[70,70,70,70],0,0,0,.012,'四個旋翼同時加速，總升力大於重力。'],['下降',[35,35,35,35],0,0,0,-.012,'四個旋翼同時減速，總升力小於重力。'],['前進',[38,38,62,62],0,-1.4,0,0,'前方兩旋翼降速、後方兩旋翼增速，機體前傾，推力的水平分量帶動前進。'],['後退',[62,62,38,38],0,1.4,0,0,'後方降速、前方增速，機體後傾。'],['左移',[38,62,38,62],-1.4,0,0,0,'左側降速、右側增速，機體向左傾。'],['右移',[62,38,62,38],1.4,0,0,0,'右側降速、左側增速，機體向右傾。'],['順時針轉',[38,62,62,38],0,0,2.5,0,'逆時針旋翼加速、順時針旋翼減速，扭矩失衡使機頭右轉。'],['逆時針轉',[62,38,38,62],0,0,-2.5,0,'順時針旋翼加速，機頭左轉。']];
+const P={x:0,y:0,a:0,s:1};let cm=0,tm=0;
+const drw=()=>$('dr').setAttribute('transform','translate('+(120+P.x)+' '+(95+P.y)+') rotate('+P.a+') scale('+P.s+')');
+function step(){const m=MD[cm];P.x=Math.max(-80,Math.min(80,P.x+m[2]));P.y=Math.max(-55,Math.min(55,P.y+m[3]));P.a+=m[4];P.s=Math.max(.6,Math.min(1.5,P.s+m[5]));drw();}
+tabs('t4',MD.map(m=>m[0]),i=>{cm=i;const m=MD[i];m[1].forEach((v,j)=>{bl[j].style.animationDuration=(.9-v/100*.75)+'s';bl[j].classList.add('sp');bl[j].style.animationDirection=R[j][2]>0?'normal':'reverse';$('b4').children[j].querySelector('i').style.width=v+'%';});$('d4').textContent=m[6];clearInterval(tm);if(i)tm=setInterval(step,40);else{P.x=P.y=P.a=0;P.s=1;drw();}});drw();
+
+/* 5 搖桿 */
+const K=[['美國手',{L:['上升','下降','逆時針轉','順時針轉'],R:['前進','後退','左移','右移']}],['日本手',{L:['前進','後退','逆時針轉','順時針轉'],R:['上升','下降','左移','右移']}],['中國手',{L:['前進','後退','左移','右移'],R:['上升','下降','逆時針轉','順時針轉']}]];
+let km=0,ac={L:'',R:''},T5=0;const Q={x:80,y:55,a:0,s:1};
+const show=()=>{$('d5').textContent='左搖桿：'+(ac.L||'－')+'　右搖桿：'+(ac.R||'－');};
+function mv(){['L','R'].forEach(k=>{const a=ac[k];if(a==='前進')Q.y-=1.6;if(a==='後退')Q.y+=1.6;if(a==='左移')Q.x-=1.6;if(a==='右移')Q.x+=1.6;if(a==='上升')Q.s=Math.min(1.8,Q.s+.02);if(a==='下降')Q.s=Math.max(.6,Q.s-.02);if(a==='順時針轉')Q.a+=5;if(a==='逆時針轉')Q.a-=5;});
+ Q.x=Math.max(14,Math.min(146,Q.x));Q.y=Math.max(14,Math.min(96,Q.y));$('g5').setAttribute('transform','translate('+Q.x+' '+Q.y+') rotate('+Q.a+') scale('+Q.s+')');}
+function pad(id,k){const e=$(id),n=e.firstChild;let on=false;
+ const mvp=ev=>{if(!on)return;const r=e.getBoundingClientRect();let dx=ev.clientX-r.left-48,dy=ev.clientY-r.top-48;const m=Math.hypot(dx,dy);if(m>33){dx*=33/m;dy*=33/m;}n.style.transform='translate('+dx+'px,'+dy+'px)';const d=m<10?-1:(Math.abs(dx)>Math.abs(dy)?(dx>0?3:2):(dy<0?0:1));ac[k]=d<0?'':K[km][1][k][d];show();};
+ e.onpointerdown=ev=>{on=true;e.setPointerCapture(ev.pointerId);mvp(ev);if(!T5)T5=setInterval(mv,40);};e.onpointermove=mvp;
+ e.onpointerup=e.onpointercancel=()=>{on=false;n.style.transform='';ac[k]='';show();if(!ac.L&&!ac.R){clearInterval(T5);T5=0;}};}
+pad('pL','L');pad('pR','R');mv();
+tabs('t5',K.map(k=>k[0]),i=>{km=i;ac={L:'',R:''};show();});
+
+/* 選擇題小工具 */
+function quiz(box,QS){QS.forEach(q=>{const d=document.createElement('div');d.style.marginBottom='10px';const p=document.createElement('p');p.style.margin='0 0 6px';p.textContent=q[0];const o=document.createElement('div');o.className='tabs';const r=document.createElement('p');r.style.margin='6px 0 0';
+ q[1].forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{[...o.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');r.textContent=q[2][i];r.className=i===q[3]?'ok':'bad';};o.appendChild(b);});
+ d.append(p,o,r);$(box).appendChild(d);});}
+quiz('q5',[['開機時，先開哪一個？',['遙控器','無人機'],['正確。先開遙控器，無人機開機後才找得到遙控訊號。','危險。先開無人機會搜尋不到遙控訊號，可能處於失控狀態。'],0],['關機時，先關哪一個？',['無人機','遙控器'],['正確。先關無人機，再關遙控器。','危險。先關遙控器，附近頻率相近的遙控器可能接管無人機。'],0]]);
+quiz('q10',[['影像傳輸中斷時，靠什麼判斷？',['姿態儀與地圖','酬載影像'],['正確。影像已經斷了，改看姿態儀與地圖。','影像已經斷了，看不到。'],0],['GPS 異常時，靠什麼判斷？',['地圖位置','酬載影像'],['GPS 異常時地圖位置不可靠。','正確。改看酬載影像判斷位置。'],1],['羅盤異常，最先怎麼做？',['原地懸停等恢復','返回或爬升遠離強磁源'],['強磁源還在旁邊，原地等不會好。','正確。多因高壓電塔等強磁設施造成。'],1]]);
+
+/* 電池 */
+const bt=$('bt');const bu=()=>{const v=+bt.value;$('bd').className=(v>=40&&v<=65)?'ok':'bad';$('bd').textContent=v+'%：'+(v<40?'電量偏低。完全放電長期放置會過放，損傷電芯。':v<=65?'適合長期存放的範圍（40%～65%）。':'電量偏高。長期存放前先放電到 40%～65%。');};bt.oninput=bu;bu();
+
+/* 勾選清單 */
+function checks(box,out,L,done){const e=$(box);L.forEach((t,i)=>{const l=document.createElement('label');l.style.cssText='display:flex;gap:8px;align-items:flex-start;margin:4px 0;cursor:pointer';const c=document.createElement('input');c.type='checkbox';c.id=box+'-'+i;c.style.cssText='width:18px;height:18px;margin-top:4px;accent-color:var(--grn)';const s=document.createElement('span');s.textContent=t;l.append(c,s);e.appendChild(l);c.onchange=upd;});
+ function upd(){const n=e.querySelectorAll('input:checked').length;$(out).textContent=n===L.length?done:'已完成 '+n+'／'+L.length;$(out).className=n===L.length?'ok':'';}upd();}
+const pr=document.createElement('p');pr.id='prs';$('pr').after(pr);
+checks('pre','pres',['操作證對應這台機器與作業','註冊號碼已標示','槳葉鎖固、正反槳裝對','電池無膨脹、電量足夠','遙控器與機體連線正常','返航點已設定','空域已查詢，不在禁限航區','風速、能見度可以飛','逆時針繞機 360 度檢查完成'],'全部完成，可以起飛。');
+checks('pr','prs',['定點懸停穩定','四面停懸（每向 5 秒以上）','側面懸停與前後移動','8 字水平圓','高度保持五邊飛行','緊急處置口令與動作'],'六項都練過了，可以預約術科。');
+}
+
+function initSims2(){
+if(document.getElementById('simTR')){const n=document.getElementById('trN');let k=0;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{k=k%3+1;n.textContent='第 '+k+' 次';},6000);}
+if(document.getElementById('simEC')){
+const NS='http://www.w3.org/2000/svg',mk=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e;};
+const R=document.getElementById('ecRing'),L=[['🐟','水生生物'],['🐝','蜜蜂'],['🪱','蚯蚓'],['🟢','藻類'],['🦠','土壤微生物'],['🧑','人類'],['🌱','其他作物'],['🦅','野生動物']];
+L.forEach(([e,n],i)=>{const a=i/L.length*2*Math.PI-Math.PI/2,x=260+Math.cos(a)*170,y=120+Math.sin(a)*92;
+ R.append(mk('line',{x1:260+Math.cos(a)*48,y1:120+Math.sin(a)*48,x2:x-Math.cos(a)*30,y2:y-Math.sin(a)*22,stroke:'var(--mag)','stroke-dasharray':'4 4',class:'flow',opacity:.6}));
+ const g=mk('g',{class:'lit',style:`--d:${i*.7}s`});g.append(mk('rect',{x:x-46,y:y-20,width:92,height:40,rx:10}),mk('text',{x:x,y:y-2,'text-anchor':'middle','font-size':16},e),mk('text',{x:x,y:y+14,'text-anchor':'middle',class:'gs'},n));R.append(g);});
+const B=[['水中',1],['浮游生物',265],['小魚',500],['大魚',75000],['食魚鳥類',80000]],G=document.getElementById('ecBars');
+B.forEach(([n,v],i)=>{const y=12+i*36,w=Math.max(6,Math.log10(v)/Math.log10(80000)*330);
+ G.append(mk('text',{x:90,y:y+18,'text-anchor':'end',class:'gl'},n));const r=mk('rect',{x:100,y:y,height:24,rx:4,fill:i<2?'var(--blue)':i<4?'var(--amb)':'var(--mag)',class:'bar',style:`--w:${w}px;--d:${i*.4}s`});G.append(r);
+ G.append(mk('text',{x:108+w,y:y+17,class:'gl','font-weight':700},v.toLocaleString()+' 倍'));});}
+
+if(document.getElementById('simSV')){
+const $=id=>document.getElementById(id);
+const Q=[['一位 17 歲的高中生幫家裡來買殺蟲劑。',0,'不得販賣予未滿 18 歲的人。'],['客人只想買一點點，店家把原包裝拆開分裝賣給他。',0,'不得將原包裝成品農藥拆封販賣。'],['週末到市集擺攤賣農藥。',0,'不得在營業場所以外販賣成品農藥。'],['客人說要拿去噴自家觀賞魚池的藻類，但這支藥沒有核准這個用途。',0,'詢問用途，不是核准的使用方法或範圍就不得販賣。'],['一罐標示脫落、看不到字的農藥，便宜出清。',0,'不得販賣未黏貼或未加印標示的農藥。'],['店家把購買者姓名、住址、年齡、電話、藥名與數量登記下來，並保存 3 年。',1,'這是販賣業者應遵守的事項。'],['一位有農保身分、年滿 18 歲的農民購買劇毒性農藥，店家從加鎖專櫃取出並登記。',1,'劇毒性農藥可賣給年滿 18 歲、具農民健康保險身分的農民，且要專櫃加鎖。'],['沒有農保、也不是業者的一般民眾想買劇毒性農藥。',0,'劇毒性農藥只能賣給符合資格條件的購買者。'],['賣完後開立販售證明給客人，並回收廢容器。',1,'開立販售證明、回收廢容器都是應遵守事項。'],['店裡兼賣飼料，農藥和飼料放在同一個貨架。',0,'兼營其他業務時，農藥要隔離陳列。']];
+let order=Q.map((_,i)=>i).sort(()=>Math.random()-.5),k=0,ok=0,all=0,done=false;
+function show(){const q=Q[order[k%Q.length]];$('svQ').textContent='情境：'+q[0];$('svF').textContent='';$('svF').className='qfb';done=false;$('svS').textContent=`答對 ${ok}／${all}`;}
+function ans(v){if(done)return;const q=Q[order[k%Q.length]];done=true;all++;const g=v===q[1];if(g)ok++;$('svF').textContent=(g?'答對了！':'答錯了。')+(q[1]?'可以。':'不可以。')+q[2];$('svF').className='qfb '+(g?'ok':'no');$('svS').textContent=`答對 ${ok}／${all}`;}
+$('svY').onclick=()=>ans(1);$('svN').onclick=()=>ans(0);$('svNext').onclick=()=>{k++;show();};show();}
+
+if(document.getElementById('simRK')){
+const $=id=>document.getElementById(id),el=$('simRK'),NS='http://www.w3.org/2000/svg',rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+const HL=['無','低毒','輕毒','中等毒','劇毒','極劇毒'],EL=['完全沒接觸','很少','少','中等','多','很多'];
+function risk(){const h=+$('rkH').value,e=+$('rkE').value,r=h*e/25;$('rkHT').textContent=HL[h];$('rkET').textContent=EL[e];
+ $('rkR').style.width=(r*100)+'%';$('rkR').style.background=r>.5?'var(--mag)':r>.2?'var(--amb)':'var(--grn)';$('rkRT').textContent=r===0?'0':r>.5?'高':r>.2?'中':'低';
+ $('rkC').textContent=h===0?'沒有危害：再怎麼接觸也沒有風險（就像沒有鯊魚的海）。':e===0?'沒有暴露：毒性再高，沒接觸就沒有風險（就像有鯊魚但不下水）。':'降低危害（選低毒藥劑）或降低暴露（穿戴防護、站上風處、遠距離操作），都能讓風險下降。';
+ $('rkSw').style.opacity=e===0?.15:1;}
+['rkH','rkE'].forEach(id=>$(id).oninput=risk);risk();
+/* 皮膚 */
+function skin(){const c=id=>$(id).checked,t=+$('rkT').value;$('rkTT').textContent=t+' 小時';
+ const P={head:c('rkS4')?.5:1,body:c('rkS2')?.05:c('rkS1')?.1:1,arm:c('rkS2')?.05:c('rkS1')?.1:1,hand:c('rkS3')?.1:1,leg:c('rkS2')?.05:c('rkS1')?.1:1,foot:c('rkS5')?.1:1};
+ const W={head:.1,body:.3,arm:.2,hand:.15,leg:.2,foot:.05};let sum=0;for(const k in W)sum+=W[k]*P[k];
+ let v=sum*t/8*(c('rkS6')?1.3:1)*(c('rkS7')?1.3:1);v=Math.min(1,v);
+ el.querySelectorAll('#rkBody [data-p]').forEach(s=>{const p=P[s.dataset.p];s.style.fill=`color-mix(in srgb,var(--mag) ${Math.round(p*Math.min(1,t/4+.3)*70)}%,var(--bg))`;});
+ $('rkK').style.width=(v*100)+'%';$('rkK').style.background=v>.5?'var(--mag)':v>.2?'var(--amb)':'var(--grn)';$('rkKT').textContent=Math.round(v*100)+'%';
+ const tips=[];if(!c('rkS3'))tips.push('戴耐化學手套（減少約 90%）');if(!c('rkS2'))tips.push('換認證防護連身衣（減少約 95%）');if(!c('rkS4'))tips.push('戴連帽');if(c('rkS7'))tips.push('施藥後立即清洗');
+ $('rkKC').textContent=tips.length?'還可以改善：'+tips.join('、')+'。':'防護完整，暴露已大幅降低；時間越長仍會累積，記得輪替休息。';}
+['rkS1','rkS2','rkS3','rkS4','rkS5','rkS6','rkS7','rkT'].forEach(id=>$(id).oninput=skin);skin();
+let sp=0;const sd=$('rkDrops');function rain(ts){sd.textContent='';for(let i=0;i<10;i++){const f=((ts/1400)+i/10)%1;sd.append(mk('circle',{cx:40+((i*37)%140),cy:f*240,r:2.4,opacity:.6*(1-f)}));}if(!rm)requestAnimationFrame(rain);}requestAnimationFrame(rain);
+/* 吸入 */
+let S=10,M=0;
+function inh(){el.querySelectorAll('#rkSz button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S));el.querySelectorAll('#rkMk button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===M));
+ const deep=S>=90?.15:S>=60?.3:S>=10?.65:1;let v=deep*(1-M/100)*($('rkIn').checked?1.5:1);v=Math.min(1,v);
+ $('rkI').style.width=(v*100)+'%';$('rkI').style.background=v>.5?'var(--mag)':v>.2?'var(--amb)':'var(--grn)';$('rkIT').textContent=Math.round(v*100)+'%';$('rkMask').setAttribute('opacity',M?1:0);
+ $('rkIC').textContent=(S>=60?'大顆粒容易沉降，多半停在鼻、喉，較不易吸入。':S>=10?'較小的粒子可以進到氣管。':'非常小的氣膠會長時間漂浮，可以深入肺部。')+(M?'':' 沒戴口罩，請選 FFP2 等級並確實密合。')+($('rkIn').checked?' 密閉空間氣膠不易散去，暴露增加。':'');}
+el.querySelectorAll('#rkSz button').forEach(b=>b.onclick=()=>{S=+b.dataset.s;inh();});el.querySelectorAll('#rkMk button').forEach(b=>b.onclick=()=>{M=+b.dataset.m;inh();});$('rkIn').onchange=inh;inh();
+const pg=$('rkPart');function fly(ts){pg.textContent='';const depth=S>=90?70:S>=60?100:S>=10?160:220,r=S>=90?5:S>=60?4:S>=10?2.6:1.6,n=8;
+ for(let i=0;i<n;i++){const f=((ts/2200)+i/n)%1;let x=110+(i%3-1)*10,y=0+f*Math.min(depth,240);if(y>170){x+=((i%2)?1:-1)*(y-170)*.8;}
+  const blocked=M&&f>.25&&(i%10)<M/10;if(blocked&&y>70)continue;pg.append(mk('circle',{cx:x,cy:y,r,fill:'var(--amb)',opacity:1-f*.4}));}if(!rm)requestAnimationFrame(fly);}requestAnimationFrame(fly);}
+
+if(document.getElementById('simLW')){
+const el=document.getElementById('simLW'),$=id=>document.getElementById(id);
+const D={m:{ban:[1,7,150,750,'刑','1 年以上 7 年以下有期徒刑，併科新臺幣 150～750 萬元罰金；未遂犯也罰。'],f1:[.5,5,100,500,'刑','6 個月以上 5 年以下有期徒刑，併科 100～500 萬元罰金；未遂犯也罰。'],f2:[0,0,30,300,'罰鍰','摻雜其他有效成分超過限量、抽換產品、有效成分名稱不符：罰鍰 30～300 萬元。'],p1:[0,0,6,60,'罰鍰','有效成分含量與標準規格不符：罰鍰 6～60 萬元。'],p2:[0,0,3,30,'罰鍰','有效成分以外的品質與標準規格不符：罰鍰 3～30 萬元。']},
+ s:{ban:[.5,5,100,500,'刑','6 個月以上 5 年以下有期徒刑，併科 100～500 萬元罰金；過失犯處 1 年以下有期徒刑、拘役，併科 50 萬元以下。'],f1:[0,3,0,50,'刑','3 年以下有期徒刑，併科 50 萬元以下罰金；過失犯處拘役，併科 25 萬元以下。'],f2:[0,0,5,50,'罰鍰','摻雜、抽換、塗改有效期間、成分不符：罰鍰 5～50 萬元。'],p1:[0,0,2,20,'罰鍰','明知為劣農藥而販賣或陳列、儲藏：罰鍰 2～20 萬元。'],p2:[0,0,2,20,'罰鍰','明知為劣農藥而販賣或陳列、儲藏：罰鍰 2～20 萬元。']}};
+let a='m',k='ban';
+function show(){const d=D[a][k];el.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===a));el.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+ $('lwK').textContent=d[4]==='刑'?'⚖️ 刑事責任（法院判決）':'📄 行政罰（主管機關裁處）';$('lwK').className='lwk '+(d[4]==='刑'?'c':'a');
+ const y=$('lwY'),m=$('lwM');y.style.left=(d[0]/7*100)+'%';y.style.width=((d[1]-d[0])/7*100)+'%';$('lwYT').textContent=d[1]?(d[0]?(d[0]<1?'6 個月':d[0]+' 年')+'～'+d[1]+' 年':d[1]+' 年以下'):'—（無刑罰）';
+ m.style.left=(d[2]/750*100)+'%';m.style.width=Math.max(1,(d[3]-d[2])/750*100)+'%';$('lwMT').textContent=(d[2]?d[2]+'～':'')+d[3]+' 萬'+(d[2]?'':'以下');$('lwN').textContent=d[5];}
+el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{a=b.dataset.a;show();});el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{k=b.dataset.k;show();});show();}
+
+if(document.getElementById('simG2')){
+const I={top:'上方約 1/3：危害圖示（菱形）、警示語、作用機制代碼（殺菌 FRAC、殺蟲 IRAC、除草 HRAC）、「農用藥劑」字樣（劇毒性產品要寫「劇毒農藥」）。',
+ mid:'產品資料：農藥許可證字號、許可證權利人名稱地址電話、普通名稱、有效成分與其他成分含量、劑型、理化性狀、製造日期、批號、有效期間、淨重或容量、條碼。',
+ use:'使用方法及範圍：作物、病蟲害、每公頃用量、稀釋倍數、使用時期、施藥間隔、次數、安全採收期、施藥方法與注意事項。施藥一定照這裡做。',
+ bar:'下方：危害防範圖式。調配時的圖式在左、施用時的在右；對魚類、動物危險的圖式放最右邊。',
+ band:'最下方的背景帶顏色代表毒性：紅色（劇毒）、黃色（中等毒）、藍色或綠色（輕毒、低毒）。'};
+const L=document.getElementById('g2L'),P=document.getElementById('g2I');
+L.querySelectorAll('.g2z').forEach(g=>{g.setAttribute('tabindex','0');g.setAttribute('role','button');const go=()=>{L.querySelectorAll('.g2z').forEach(x=>x.classList.toggle('on',x===g));P.textContent=I[g.dataset.z];};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});}
+
+if(document.getElementById('simMX')){const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;const c=document.querySelector('#simMX .mxcnt'),d=document.querySelector('#simMX .mxcal text');let n=0,k=0;
+ if(!rm)setInterval(()=>{n=n%10+1;c.textContent=n+'/10';k=k%5+1;d.textContent='第 '+k+' 天';},1000);else{c.textContent='10/10';d.textContent='5 天';}}
+if(document.getElementById('simPP')){
+const $=id=>document.getElementById(id),f=(x,d=2)=>(Math.round(x*10**d)/10**d).toLocaleString('zh-TW',{maximumFractionDigits:d});
+function calc(){const Q=+$('pQ').value,W=+$('pW').value,v=+$('pV').value,N=Math.max(1,+$('pN').value),T=+$('pT').value,L=+$('pLen').value,B=+$('pB').value;
+ const o=$('pOut');o.textContent='';if(!(Q>0&&W>0&&v>0&&T>0&&L>0&&B>0)){$('pWarn').textContent='請輸入大於 0 的數字。';return;}
+ const per=W*v*60,q=Q*per/10000,ha=L*B/10000,tot=ha*Q,lines=Math.ceil(B/W-1e-9),sor=Math.ceil(tot/T-1e-9);
+ const R=[['每分鐘噴灑面積',f(per,0)+' m²'],['作業效率',f(W*v*0.36,1)+' 公頃／小時'],['噴頭總流量 q',f(q)+' L/min'],['單一噴頭流量',f(q/N,2)+' L/min'],['田區面積',f(ha,3)+' 公頃'],['總藥水量',f(tot,1)+' L'],['航線數',lines+' 趟（橫移 '+f(W,1)+' m）'],['一桶可噴',f(T/Q,2)+' 公頃'],['一桶噴灑時間',f(T/q,1)+' 分鐘'],['架次數',sor+' 架次']];
+ R.forEach(([a,b])=>{const d=document.createElement('div'),s=document.createElement('span'),k=document.createElement('b');s.textContent=a;k.textContent=b;d.append(s,k);o.appendChild(d);});
+ const w=[];if(v>5)w.push('飛行速度超過大部分農噴機的 2～5 m/s；固定流量下速度越快，單位面積接收的藥劑越少。');if(v<2)w.push('飛行速度低於大部分農噴機的 2～5 m/s，作業效率低，請確認設定。');if(Q>50)w.push('每公頃超過 50 L，已超出無人機常見的極低容量範圍，請確認標示用量。');
+ $('pWarn').textContent=w.join(' ');}
+['pQ','pW','pV','pN','pT','pLen','pB'].forEach(id=>$(id).oninput=calc);calc();}
+
+if(document.getElementById('simU')){
+const $=id=>document.getElementById(id),pick=a=>a[Math.floor(Math.random()*a.length)];
+const f=(x,d=2)=>(Math.round(x*10**d)/10**d).toLocaleString('zh-TW',{maximumFractionDigits:d});
+let q,ok=0,all=0,done=false;
+function gen(){const pre=Math.random()<.3;const A=pre?pick([1,1.2]):pick([0.5,0.6,0.8,1,1.2,1.5,2]);const B=pre?(A===1?20:16.7):pick([10,15,16,20,25,40]);
+ const nm=pre?`亞賜圃 40% 乳劑（${A===1?'葉稻熱病':'穗稻熱病'}）`:'某液態藥劑';const E=A*B,F=E-A;
+ const head=`${nm}：標示每公頃 ${A} 公升、稀釋 ${B} 倍。噴 <b>1 公頃</b>。`;
+ const T=[
+  {q:'要拿出多少<b>藥劑</b>？',u:'L',a:A,s:[`D＝A × C＝${A} × 1＝<b>${f(A)} L</b>`]},
+  {q:'<b>總藥水量</b>是多少？',u:'L',a:E,s:[`D＝${A} × 1＝${A} L`,`E＝D × B＝${A} × ${B}＝<b>${f(E)} L</b>`]},
+  {q:'要加多少<b>水</b>？',u:'L',a:F,s:[`E＝${A} × ${B}＝${f(E)} L`,`F＝E − D＝${f(E)} − ${A}＝<b>${f(F)} L</b>`]},
+  {q:'無人機要設定每公頃噴多少藥水（<b>流量 G</b>）？',u:'L/ha',a:E,s:[`E＝${A} × 1 × ${B}＝${f(E)} L`,`G＝E ÷ C＝${f(E)} ÷ 1＝<b>${f(E)} L/ha</b>`]}];
+ /* 噴頭流量 */
+ const v=pick([3,4,5]),W=pick([4,5,6]),per=v*W*60,Q=E*per/10000;
+ T.push({q:`飛行速度 ${v} m/s、有效噴幅 ${W} m，噴頭<b>總流量</b>要設多少 L/min？`,u:'L/min',a:Q,s:[`G＝${A} × ${B}＝${f(E)} L/ha`,`每分鐘面積＝${v} × ${W} × 60＝${per} m²`,`總流量＝${f(E)} × ${per} ÷ 10,000＝<b>${f(Q)} L/min</b>`]});
+ /* 桶數 */
+ const V=pick([10,15,20,30,40]),n=Math.ceil(E/V-1e-9);
+ T.push({q:`藥桶 ${V} 公升，1 公頃要裝幾桶（沒滿也算一桶）？`,u:'桶',a:n,d:0,s:[`E＝${A} × ${B}＝${f(E)} L`,`${f(E)} ÷ ${V}＝${f(E/V)} → 無條件進位＝<b>${n} 桶</b>`]});
+ T.push({q:`藥桶 ${V} 公升，裝滿一桶要加多少<b>藥劑</b>？`,u:'mL',a:V/B*1000,d:0,s:[`一桶藥劑＝${V} ÷ ${B}＝${f(V/B,3)} L`,`＝<b>${f(V/B*1000,0)} mL</b>`]});
+ /* 無稀釋倍數 */
+ const wu=pick([15,20,25,30,40]),dd=pick([0.5,0.8,1,1.5,2]);
+ T.push({head:`某藥劑標示每公頃 ${dd} 公升，<b>沒有寫稀釋倍數</b>；作物每公頃用水量 ${wu} 公升。噴 <b>1 公頃</b>。`,q:'稀釋倍數 B 是多少？',u:'倍',a:wu/dd,s:[`E＝每公頃用水量 × C＝${wu} × 1＝${wu} L`,`B＝E ÷ D＝${wu} ÷ ${dd}＝<b>${f(wu/dd)} 倍</b>`]});
+ /* 小量試驗 */
+ const fv=pick([100,500,1000]);
+ T.push({q:`做混合可行性測試，最終體積 ${fv} mL，要取多少藥劑？`,u:'mL',a:fv/B,s:[`所需藥劑量＝最終體積 ÷ B＝${fv} ÷ ${B}＝<b>${f(fv/B)} mL</b>`]});
+ /* 固體 */
+ const kg=pick([0.5,1,1.5,2]),Bs=pick([20,25,40]);
+ T.push({head:`某可濕性粉劑（WP）標示每公頃 ${kg} 公斤、稀釋 ${Bs} 倍。噴 <b>1 公頃</b>。`,q:'要秤多少<b>公克</b>藥粉？',u:'g',a:kg*1000,d:0,s:[`D＝${kg} kg × 1＝${kg} kg＝<b>${f(kg*1000,0)} g</b>`,`再依稀釋 ${Bs} 倍：小桶先攪拌均勻、過濾倒入藥桶，加水到總藥水量`]});
+ const t=pick(T);return Object.assign({head},t);}
+function next(){q=gen();done=false;$('uQ').innerHTML=q.head+'<br>'+q.q;$('uUnit').textContent=q.u;$('uA').value='';$('uFb').textContent='';$('uSol').hidden=true;}
+function sol(){$('uSol').innerHTML='<ol>'+q.s.map(x=>'<li>'+x+'</li>').join('')+'</ol>';$('uSol').hidden=false;}
+$('uChk').onclick=()=>{const v=parseFloat($('uA').value.replace(/,/g,''));if(isNaN(v)){$('uFb').textContent='請先輸入數字。';$('uFb').className='qfb';return;}
+ const good=Math.abs(v-q.a)<=Math.max(Math.abs(q.a)*0.01,q.d===0?0.5:0.01);if(!done){all++;if(good)ok++;done=true;}$('uScore').textContent=`答對 ${ok}／${all}`;
+ $('uFb').textContent=good?'答對了！':'再想想，正確答案是 '+f(q.a,q.d===0?0:2)+' '+q.u+'。';$('uFb').className='qfb '+(good?'ok':'no');sol();};
+$('uA').onkeydown=e=>{if(e.key==='Enter')$('uChk').click();};
+$('uShow').onclick=()=>{if(!done){all++;done=true;$('uScore').textContent=`答對 ${ok}／${all}`;}sol();};
+$('uNext').onclick=next;next();}
+
+if(document.getElementById('simX')){
+const el=document.getElementById('simX'),tb=document.querySelector('#xTbl tbody');
+const D={i:[['又稱','觸殺型','內吸型'],['特性','附著在植物表面，作用快速','植物吸收後傳導全株，可保護新長出的嫩葉'],['適合','植物表面的害蟲','吸食汁液的害蟲（蚜蟲、葉蟬等刺吸式）'],['缺點','害蟲躲在葉背或捲葉內時不易防治','易累積在植物體、土壤或水中，殘留風險較高']],
+ f:[['又稱','保護性','治療性'],['特性','在表面形成保護膜，防止孢子發芽侵入；不進入植體','由根或葉吸收，隨維管束傳到全株；可治療已入侵的病菌，也能預防、保護新葉'],['抗藥性','多作用點，不易產生抗藥性','多為單一作用點，極易產生抗藥性，要限制使用次數'],['缺點','無法治療已入侵的病菌；施藥後下雨易被沖刷，噴灑要均勻','殘留較久'],['使用時機','病害發生前或發病初期','已感染、尚未出現病徵時也有效']],
+ h:[['特性','要噴到莖葉各部分及芽體','經輸導組織送到沒噴到的部位'],['效果','可防治一年生雜草；多年生雜草只殺死地上部','對香附子、茅草等有球莖、走莖的多年生雜草防效較好'],['注意','非選擇性除草劑不可接觸作物莖葉，需蓋草或定向噴施','無人機噴除草劑藥害風險高，建議避免']]};
+function show(k){tb.textContent='';D[k].forEach(r=>{const tr=document.createElement('tr');r.forEach((v,i)=>{const c=document.createElement(i?'td':'th');c.textContent=v;tr.appendChild(c);});tb.appendChild(tr);});
+ el.querySelectorAll('.hseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));}
+el.querySelectorAll('.hseg button').forEach(b=>b.onclick=()=>show(b.dataset.k));show('i');}
+
+if(document.getElementById('simC')){
+const $=id=>document.getElementById(id),el=$('simC'),NS='http://www.w3.org/2000/svg',rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mk=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e;};
+const pt=(h,r)=>{const a=(h/24)*2*Math.PI-Math.PI/2;return[120+r*Math.cos(a),120+r*Math.sin(a)];};
+const arc=(h1,h2,r)=>{const[a,b]=pt(h1,r),[c,d]=pt(h2,r);return`M${a.toFixed(1)} ${b.toFixed(1)} A${r} ${r} 0 ${(h2-h1)>12?1:0} 1 ${c.toFixed(1)} ${d.toFixed(1)}`;};
+const tk=$('cTicks');for(let h=0;h<24;h+=3){const[x,y]=pt(h,82);tk.append(mk('text',{x,y:y+4,'text-anchor':'middle','font-size':11,fill:'var(--mut)'},h));}
+/* 示意氣溫：夏季 26~36 °C，春秋 17~27 °C */
+const S={su:{win:[[6,10],[16,19]],tmin:26,tmax:36,cap:'晴朗夏季：上午 6～10 點、下午 4～7 點適合；中午前後氣溫常超過 35 °C，不作業。'},
+ sp:{win:[[8,17]],tmin:17,tmax:27,cap:'涼爽春秋季：中午也可以作業，只要氣溫在 15～35 °C、沒有露水、風速合格。清晨露水多時先等露水乾。'}};
+let cur='su';
+const T=h=>{const s=S[cur];return s.tmin+(s.tmax-s.tmin)*(.5-.5*Math.cos((h-3)/24*2*Math.PI));};
+const ty=t=>50+(35-t)/20*108,tx=h=>34+h/24*214;
+function draw(){const s=S[cur],A=$('cArcs');A.textContent='';
+ A.append(mk('path',{d:arc(0,23.99,96),fill:'none',stroke:'var(--line)','stroke-width':14}));
+ s.win.forEach(([a,b])=>A.append(mk('path',{d:arc(a,b,96),fill:'none',stroke:'var(--grn)','stroke-width':14})));
+ if(cur==='su')A.append(mk('path',{d:arc(11,15,96),fill:'none',stroke:'var(--mag)','stroke-width':14,opacity:.6}));
+ if(cur==='sp')A.append(mk('path',{d:arc(5,8,96),fill:'none',stroke:'var(--blue)','stroke-width':14,opacity:.45}));
+ let d='';for(let h=0;h<=24;h+=.5)d+=(d?'L':'M')+tx(h).toFixed(1)+' '+ty(T(h)).toFixed(1);$('cTemp').setAttribute('d',d);
+ $('cCap').textContent=s.cap+(cur==='sp'?'（中午前後綠色、清晨藍色＝露水）':'（綠色＝適合，紅色＝高溫不作業）')+' 時鐘與氣溫曲線為示意。';
+ el.querySelectorAll('.hseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===cur));}
+function frame(ts){const h=rm?8:((ts/1000)*1.2)%24,[x,y]=pt(h,62);$('cHand').setAttribute('x2',x);$('cHand').setAttribute('y2',y);
+ const hh=Math.floor(h),mm=Math.floor((h-hh)*60);$('cTime').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+ const ok=S[cur].win.some(([a,b])=>h>=a&&h<b);$('cOk').textContent=ok?'適合作業':'不建議';$('cOk').setAttribute('fill',ok?'var(--grn)':'var(--mag)');
+ $('cDot').setAttribute('cx',tx(h));$('cDot').setAttribute('cy',ty(T(h)));if(!rm)requestAnimationFrame(frame);}
+el.querySelectorAll('.hseg button').forEach(b=>b.onclick=()=>{cur=b.dataset.s;draw();});draw();requestAnimationFrame(frame);}
+
+if(document.getElementById('simT')){
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mk=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e;};
+const C=[{n:'扁平扇形',u:'除草劑、苗床期',x:90},{n:'空心圓錐',u:'殺蟲殺菌、果樹茶樹',x:260},{n:'實心圓錐',u:'殺蟲殺菌、山坡茂密',x:430}];
+const root=$('tCols');const dg=[];
+C.forEach((c,i)=>{const g=mk('g',{transform:`translate(${c.x} 0)`});
+ g.append(mk('text',{x:0,y:16,'text-anchor':'middle',class:'tt'},c.n),mk('rect',{x:-11,y:24,width:22,height:12,rx:3,fill:'var(--ink)'}));
+ if(i===0)g.append(mk('path',{d:'M0 36 L-62 128 H62Z',fill:'var(--blue)',opacity:.18}));
+ if(i===1)g.append(mk('path',{d:'M0 36 L-50 128 M0 36 L50 128',stroke:'var(--blue)','stroke-width':12,opacity:.25}));
+ if(i===2)g.append(mk('path',{d:'M0 36 L-50 128 H50Z',fill:'var(--blue)',opacity:.22}));
+ /* 地面形狀（俯視） */
+ if(i===0)g.append(mk('ellipse',{cx:0,cy:146,rx:62,ry:6,fill:'var(--blue)',opacity:.55}));
+ if(i===1)g.append(mk('ellipse',{cx:0,cy:146,rx:50,ry:14,fill:'none',stroke:'var(--blue)','stroke-width':6,opacity:.6}));
+ if(i===2)g.append(mk('ellipse',{cx:0,cy:146,rx:50,ry:14,fill:'var(--blue)',opacity:.5}));
+ g.append(mk('text',{x:0,y:174,'text-anchor':'middle',class:'ts'},'俯視落點'));
+ /* 落藥分布曲線 */
+ g.append(mk('line',{x1:-64,y1:232,x2:64,y2:232,stroke:'var(--line)'}));
+ let d='';for(let k=0;k<=40;k++){const s=k/20-1;let v=i===0?Math.max(0,1-Math.abs(s)):i===1?Math.exp(-Math.pow((Math.abs(s)-.75)/.18,2))*.95+.08:(Math.abs(s)<.85?.75:Math.max(0,.75-(Math.abs(s)-.85)*5));d+=(k?'L':'M')+(s*62).toFixed(1)+' '+(232-v*46).toFixed(1);}
+ g.append(mk('path',{d:d+'L62 232 H-62Z',fill:'var(--amb)',opacity:.35}),mk('path',{d,fill:'none',stroke:'var(--amb)','stroke-width':2}));
+ g.append(mk('text',{x:0,y:200,'text-anchor':'middle',class:'ts'},'落藥分布'));
+ const dd=mk('g',{});g.append(dd);dg.push(dd);root.append(g);});
+function frame(ts){dg.forEach((g,i)=>{g.textContent='';for(let k=0;k<14;k++){const f=((ts/900)+k/14)%1,s=(((k*5)%14)/13-.5)*2;let x,y=36+f*92;
+ if(i===0)x=s*62*f;else if(i===1)x=(s<0?-1:1)*(40+Math.abs(s)*10)*f;else x=s*50*f;
+ g.append(mk('circle',{cx:x,cy:y,r:i===1?1.7:2.2,fill:'var(--blue)',opacity:1-f*.5}));}});if(!rm)requestAnimationFrame(frame);}
+requestAnimationFrame(frame);}
+
+if(document.getElementById('simH')){
+const $=id=>document.getElementById(id),el=$('simH'),NS='http://www.w3.org/2000/svg',rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mk=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e;};
+let A=110;const WM=6;/* 有效噴幅上限（示意） */
+const th=h=>2*h*Math.tan(A/2*Math.PI/180),ef=h=>WM*(1-Math.exp(-th(h)/WM));
+const X=h=>36+(h-0.5)/4.5*210,Y=w=>190-w/8*176;
+const cr=$('hCrop');for(let x=8;x<256;x+=14)cr.append(mk('path',{d:`M${x} 200 q5 -14 10 0z`,fill:'var(--grn)'}));
+const ax=$('hAx');[0.5,1,2,3,4,5].forEach(h=>ax.append(mk('text',{x:X(h),y:204,'text-anchor':'middle'},h)));[0,2,4,6,8].forEach(w=>ax.append(mk('text',{x:30,y:Y(w)+4,'text-anchor':'end'},w)));
+function curves(){let a='',b='';for(let h=.5;h<=5.001;h+=.1){a+=(a?'L':'M')+X(h).toFixed(1)+' '+Math.max(14,Y(th(h))).toFixed(1);b+=(b?'L':'M')+X(h).toFixed(1)+' '+Y(ef(h)).toFixed(1);}$('hTh').setAttribute('d',a);$('hEf').setAttribute('d',b);
+ const tn=2*Math.tan(A/2*Math.PI/180),lo=2/tn,hi=WM*1.2/tn;/* 示意分區：理論噴幅 <2 m 太低；>有效上限 1.2 倍 太高 */
+ const xl=X(Math.max(.5,Math.min(5,lo))),xh=X(Math.min(5,Math.max(.6,hi)));$('hZlow').setAttribute('width',Math.max(0,xl-36));$('hZhigh').setAttribute('x',xh);$('hZhigh').setAttribute('width',Math.max(0,246-xh));
+ $('hZlT').setAttribute('x',40);$('hZhT').setAttribute('x',Math.min(214,xh+4));el._z=[lo,hi];}
+function upd(){const h=+$('hH').value,t=th(h),e=ef(h),r=ef(1)/e;$('hHT').textContent=h.toFixed(1)+' m';
+ $('hCx').setAttribute('x1',X(h));$('hCx').setAttribute('x2',X(h));$('hPt').setAttribute('cx',X(h));$('hPt').setAttribute('cy',Y(e));
+ $('hF1').textContent=t.toFixed(2)+' m';$('hF2').textContent=e.toFixed(2)+' m';$('hF3').textContent='約 '+(r*100).toFixed(0)+'%';
+ const [zl,zh]=el._z;$('hCap').textContent=h<zl?'太低：噴幅過小，趟與趟之間容易漏噴，要縮小橫移距離、飛更多趟。':h>zh?'太高：噴幅不再隨高度增加，霧滴受風吹走、蒸發變多，藥效下降、飄散風險升高。':'適中：噴幅隨高度增加，記得讓橫移距離配合實際噴幅（重疊約 30%）。';
+ const py=200-Math.min(h,5)*34,half=Math.min(126,e/2*22),thalf=t/2*22;
+ $('hDr').setAttribute('transform',`translate(120 ${py-12})`);$('hFan').setAttribute('d',`M120 ${py} L${120-half} 200 H${120+half}Z`);
+ const drift=Math.max(0,(h-zh))*18+h*3;$('hDriftL').setAttribute('d',`M120 ${py} L${120+half} 200 L${Math.min(258,120+half+drift)} 200 Z`);
+ $('hHL').setAttribute('y1',py);$('hHLT').setAttribute('y',(py+200)/2);$('hHLT').textContent=h.toFixed(1)+' m';
+ $('hWL').setAttribute('x1',120-half);$('hWL').setAttribute('x2',120+half);$('hWT').textContent='有效噴幅 約 '+e.toFixed(1)+' m';el._g={py,half,h};}
+function drops(ts){const g=$('hDrops');g.textContent='';const o=el._g;if(o){for(let k=0;k<12;k++){const f=((ts/1000)+k/12)%1,s=(((k*7)%12)/11-.5)*2;const wind=f*f*o.h*8;g.append(mk('circle',{cx:120+s*o.half*f+wind,cy:o.py+f*(200-o.py),r:2,fill:'var(--blue)',opacity:1-f*.6}));}}if(!rm)requestAnimationFrame(drops);}
+el.querySelectorAll('.hseg button').forEach(b=>b.onclick=()=>{A=+b.dataset.a;el.querySelectorAll('.hseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));curves();upd();});
+$('hH').oninput=upd;curves();upd();requestAnimationFrame(drops);}
+
+if(document.getElementById('simW')){
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+const B=[['無風','0–0.2','煙直上'],['軟風','0.3–1.5','煙能表示風向'],['輕風','1.6–3.3','樹葉微響，臉上感覺有風'],['微風','3.4–5.4','樹葉及小枝搖動不停，旗幟展開'],['和風','5.5–7.9','吹起灰塵和紙張，小樹枝搖動'],['清風','8.0–10.7','有葉的小樹搖擺'],['強風','10.8–13.8','大樹枝搖動，電線有呼呼聲，舉傘困難'],['疾風','13.9–17.1','全樹搖動，迎風步行不便'],['大風','17.2–20.7','小樹枝折斷，迎風前行阻力很大'],['烈風','20.8–24.4','建築物輕微損壞'],['狂風','24.5–28.4','樹木拔起，建築物損壞較重'],['暴風','28.5–32.6','損壞很大，陸上少見'],['颶風','32.7–36.9','摧毀力極大']];
+const st=l=>l<=1?['可作業','ok']:l===2?['停飛（簡報 2 級以上禁止）','warn']:['禁止作業','no'];
+const R=$('wRows');B.forEach((b,i)=>{const tr=document.createElement('tr');tr.dataset.l=i;[i,b[0],b[1],b[2],st(i)[0]].forEach((v,k)=>{const td=document.createElement('td');td.textContent=v;if(k===4)td.className='w-'+st(i)[1];tr.appendChild(td);});tr.onclick=()=>{$('wL').value=i;upd();};R.appendChild(tr);});
+let L=1;
+function upd(){L=+$('wL').value;const b=B[L],s=st(L);$('wLT').textContent=L+' 級 '+b[0]+'（'+b[1]+' m/s）';
+ [...R.children].forEach(tr=>tr.classList.toggle('on',+tr.dataset.l===L));
+ $('wBadge').textContent=s[1]==='ok'?'可作業':'停飛';$('wBadge').setAttribute('fill',s[1]==='ok'?'var(--grn)':'var(--mag)');$('wBadgeR').setAttribute('fill',s[1]==='ok'?'color-mix(in srgb,var(--grn) 15%,var(--bg))':'color-mix(in srgb,var(--mag) 12%,var(--bg))');
+ $('wCap').textContent=L+' 級「'+b[0]+'」：'+b[2]+'。'+(L<=1?'風很小，可以作業，仍要從下風處開始、人站上風處。':L===2?'已達 2 級：講義簡報標示 2 級以上禁止作業，法規上限 3 m/s 也落在這一級，建議停飛。':'風太大：藥霧會飄出田區、機體也不穩，禁止作業。');}
+function frame(ts){const k=ts/1000,w=Math.min(L,8)/8;
+ const lean=w*60,sw=Math.sin(k*(2+L))*w*6;
+ let d='M60 100';for(let i=1;i<=5;i++){d+=` Q${60+lean*i/5+sw*(i%2?1:-1)} ${100-i*14} ${60+lean*i/5*1.2} ${100-i*16}`;}
+ $('wSmoke').setAttribute('d',d.replace(/(\d+\.?\d*) (\d+\.?\d*)/g,(m,a,b)=>`${(+a-60).toFixed(1)} ${(+b-160).toFixed(1)}`));
+ $('wTree').setAttribute('transform',`rotate(${(w*14+Math.sin(k*(1+L))*w*6).toFixed(2)} 0 -20)`);
+ const fl=10+w*50,fy=-100;$('wFlag').setAttribute('d',`M0 ${fy} C${fl*.4} ${fy+8-w*8+Math.sin(k*6)*4*w} ${fl*.7} ${fy-4+Math.sin(k*6+1)*4*w} ${fl} ${fy+6-w*6} L${fl} ${fy+30-w*16} C${fl*.7} ${fy+22-w*10} ${fl*.4} ${fy+34-w*12} 0 ${fy+30}Z`);
+ const lv=$('wLeaves');lv.textContent='';if(L>=3)for(let i=0;i<Math.min(10,L);i++){const p=((k*.2*L)+i/10)%1;lv.append(mk('ellipse',{cx:150+p*360,cy:110+Math.sin(p*9+i)*20,rx:4,ry:2,opacity:.7}));}
+ const dx=360+Math.sin(k*(1+L*.6))*w*14+w*20,dy=90+Math.cos(k*(1.5+L*.4))*w*8;$('wDr').setAttribute('transform',`translate(${dx} ${dy}) rotate(${w*18})`);
+ const dr=$('wDrift');dr.textContent='';for(let i=0;i<8;i++){const p=((k*1.2)+i/8)%1;dr.append(mk('circle',{cx:dx+p*(4+w*110),cy:dy+10+p*60,r:2.2,fill:'var(--blue)',opacity:1-p}));}
+ if(!rm)requestAnimationFrame(frame);}
+$('wL').oninput=upd;upd();requestAnimationFrame(frame);}
+if(document.getElementById('simS')){
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mk=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e;};
+const G=t=>[120+340*t,200-140*t];
+const cr=$('sCrop');for(let t=0;t<=1.001;t+=.05){const [x,y]=G(t);cr.append(mk('path',{d:`M${x} ${y} q4 -16 8 0z`,fill:'var(--grn)'}));}
+const P=[.06,.26,.46,.66,.86];const seq=[];P.forEach((p,i)=>{seq.push({t:p,d:i?1.6:1,c:i?'往上移到下一條等高線航線。':'從坡地最低處開始。'});seq.push({t:p,d:2.2,sp:1,n:i+1,c:'第 '+(i+1)+' 趟：沿等高線（垂直畫面方向）噴灑，與作物保持固定高度。'});});
+seq.push({t:.86,d:2,c:'一趟一趟由低往高推進，完成整片坡地。'});
+const T=seq.reduce((a,s)=>a+s.d,0);let t0=0;
+function frame(ts){if(!t0)t0=ts;let k=((ts-t0)/1000)%(T+1);if(rm)k=T-.01;let acc=0,prev=seq[0],cur=seq[seq.length-1],f=1;
+ for(const s of seq){if(k<=acc+s.d){cur=s;f=(k-acc)/s.d;break;}acc+=s.d;prev=s;}
+ const tt=prev.t+(cur.t-prev.t)*Math.min(1,f),[gx,gy]=G(tt),z=cur.sp?1+.35*Math.sin(f*Math.PI*2):1;
+ $('sDrone').setAttribute('transform',`translate(${gx} ${gy-34}) scale(${z.toFixed(3)})`);
+ $('sSight').setAttribute('x2',gx);$('sSight').setAttribute('y2',gy-34);
+ const sp=$('sSpray');sp.textContent='';if(cur.sp)for(let i=0;i<6;i++){const p=((ts/400)+i/6)%1;sp.append(mk('circle',{cx:gx+(i%3-1)*6,cy:gy-26+p*22,r:2,fill:'var(--blue)',opacity:1-p}));}
+ const dn=$('sDone'),nm=$('sNums');dn.textContent='';nm.textContent='';
+ seq.forEach(s=>{if(s.n&&(s.n<(cur.n||99)||(s===cur&&f>.9)||(!cur.n&&seq.indexOf(s)<seq.indexOf(cur)))){const [x,y]=G(s.t);dn.append(mk('ellipse',{cx:x+4,cy:y-6,rx:30,ry:8,fill:'var(--blue)',opacity:.18}));nm.append(mk('text',{x:x+4,y:y+18,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'var(--blue)'},s.n));}});
+ if($('sCap').textContent!==cur.c)$('sCap').textContent=cur.c;if(!rm)requestAnimationFrame(frame);}
+requestAnimationFrame(frame);}
+
+if(document.getElementById('simK')){
+const $=id=>document.getElementById(id),el=$('simK'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={1:'① 先在比例尺地圖上圈出要噴的田區、算出面積（例：80 × 50 公尺＝0.4 公頃），四角插紅旗（高 1.5 公尺）。用過的地圖也要再確認一次。',
+ 2:'② 標出障礙物：高壓電線與電線桿要保持 30 公尺以上，這一帶不飛；大樹、農舍也要標出來。空中施藥事故多因碰觸電線、電線桿、樹木。',
+ 3:'③ 標出周邊敏感區：水源地上空禁止飛行；有機農場、其他作物（尤其葉菜類）、養蜂、魚池要看風向留緩衝；道路停車場勿噴到車輛。',
+ 4:'④ 規劃航線：起降點和人員在上風處；從下風側（有機農場那邊）開始，平行於鄰田邊界一趟趟往上風推進，不朝其他農場飛；弱風時優先噴靠近敏感區的一側。'};
+let cur=1,auto=!rm,tm=0;
+function show(n){cur=n;el.querySelectorAll('.kl').forEach(g=>g.classList.toggle('on',+g.dataset.l<=n));el.querySelectorAll('#kSteps button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===n));$('kCap').textContent=C[n];}
+function tick(){clearTimeout(tm);if(auto)tm=setTimeout(()=>{show(cur%4+1);tick();},5000);}
+el.querySelectorAll('#kSteps button').forEach(b=>b.onclick=()=>{show(+b.dataset.s);tick();});
+$('kAuto').onclick=()=>{auto=!auto;$('kAuto').textContent=auto?'暫停自動播放':'自動播放';tick();};
+if(rm){$('kAuto').textContent='自動播放';show(4);}else{show(1);tick();}}
+
+if(document.getElementById('simM')){
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+const LA=[120,206],LB=[410,206],PA=[86,228],PB=[376,228];
+/* 每段：d 秒, dr 無人機位置, h 高度, pi 人員位置, c 說明, st 步驟, sp 噴灑, w 顯示錯誤示範, carry 搬運, lock 上鎖 */
+const K=[
+ {d:1.2,dr:[60,60],h:3,pi:PA,c:'田區 A 從下風處開始一趟一趟噴，操作手站在上風處的田埂上。',st:'作業中',sp:1},
+ {d:1.6,dr:[60,180],h:3,pi:PA,sp:1,c:'田區 A 從下風處開始一趟一趟噴，操作手站在上風處的田埂上。',st:'作業中'},
+ {d:.6,dr:[100,180],h:3,pi:PA,c:'轉彎、換行時停止噴灑。',st:'作業中'},
+ {d:1.6,dr:[100,60],h:3,pi:PA,sp:1,c:'繼續下一趟。',st:'作業中'},
+ {d:.6,dr:[140,60],h:3,pi:PA,c:'轉彎、換行時停止噴灑。',st:'作業中'},
+ {d:1.6,dr:[140,180],h:3,pi:PA,sp:1,c:'繼續下一趟。',st:'作業中'},
+ {d:.6,dr:[180,180],h:3,pi:PA,c:'轉彎、換行時停止噴灑。',st:'作業中'},
+ {d:1.6,dr:[180,60],h:3,pi:PA,sp:1,c:'田區 A 噴完。',st:'作業中'},
+ {d:2.6,dr:[180,60],h:3,pi:PA,w:1,c:'✗ 錯誤：田區 B 在電線另一邊，不可以直接飛越電線過去。',st:'錯誤示範'},
+ {d:2.2,dr:LA,h:2,pi:PA,c:'① 停止噴灑，飛回本田區的起降點上方。',st:'① 回起降點'},
+ {d:1.6,dr:LA,h:0,pi:PA,c:'② 先降落、停妥，再上鎖（電機停轉）。',st:'② 降落上鎖',lock:1},
+ {d:1.2,dr:LA,h:0,pi:[112,216],lock:1,c:'③ 確認停穩後，人員才走過去拿取無人機。',st:'③ 人員取機'},
+ {d:4.4,dr:[360,216],h:0,pi:[352,224],carry:1,lock:1,c:'④ 沿田埂通道搬運到田區 B，不跨越、不穿越電線與電線桿。',st:'④ 搬運移動'},
+ {d:1.4,dr:LB,h:0,pi:PB,lock:1,c:'⑤ 放到田區 B 的起降點，人員退回上風處、保持 20 公尺以上距離。',st:'⑤ 就定位'},
+ {d:1.6,dr:LB,h:3,pi:PB,c:'⑥ 確認周邊淨空、風速正常，再解鎖起飛。',st:'⑥ 起飛'},
+ {d:1.8,dr:[350,180],h:3,pi:PB,c:'⑦ 從下風處那一趟開始噴田區 B。',st:'⑦ 繼續作業'},
+ {d:1.8,dr:[350,60],h:3,pi:PB,sp:1,c:'⑦ 從下風處那一趟開始噴田區 B。',st:'⑦ 繼續作業'}];
+const T=K.reduce((a,k)=>a+k.d,0);let t=0,last=0,play=!rm,seen=false,raf=0,done=[];
+function at(tt){let acc=0,prev=K[0];for(const k of K){if(tt<=acc+k.d){const f=Math.min(1,(tt-acc)/k.d),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2,L=(a,b)=>a+(b-a)*e;
+ return{k,f,x:L(prev.dr[0],k.dr[0]),y:L(prev.dr[1],k.dr[1]),h:L(prev.h,k.h),px:L(prev.pi[0],k.pi[0]),py:L(prev.pi[1],k.pi[1])};}acc+=k.d;prev=k;}const k=K[K.length-1];return{k,f:1,x:k.dr[0],y:k.dr[1],h:k.h,px:k.pi[0],py:k.pi[1]};}
+function draw(){const o=at(t),k=o.k,lift=o.h*6;
+ $('mDrone').setAttribute('transform',`translate(${o.x} ${o.y})`);$('mBody').setAttribute('transform',`translate(0 ${-lift}) scale(${k.carry?.8:1})`);
+ $('mShadow').setAttribute('opacity',o.h>0.1?.18:0);$('mLock').setAttribute('opacity',k.lock?1:0);
+ $('mPilot').setAttribute('transform',`translate(${o.px} ${o.py})`);
+ $('mWrong').setAttribute('opacity',k.w?(.5+.5*Math.abs(Math.sin(t*4))):0);
+ const sp=$('mSpray');sp.textContent='';if(k.sp){for(let i=0;i<6;i++){const a=((t*2.5)+i/6)%1;sp.append(mk('circle',{cx:o.x+(i%3-1)*6,cy:o.y-lift+10+a*16,r:2,fill:'var(--blue)',opacity:1-a}));}
+  if(Math.round(t*20)%2===0){done.push([o.x,o.y]);if(done.length>500)done.shift();}}
+ const D=$('mDone');if(D.childElementCount!==done.length){D.textContent='';done.forEach(([x,y])=>D.append(mk('circle',{cx:x,cy:y,r:7,fill:'var(--blue)',opacity:.12})));}
+ $('mStep').textContent=k.st;if($('mCap').textContent!==k.c)$('mCap').textContent=k.c;}
+function loop(ts){if(!last)last=ts;const dt=Math.min(.05,(ts-last)/1000);last=ts;if(play){t+=dt;if(t>T+2){t=0;done=[];}}draw();raf=play&&seen?requestAnimationFrame(loop):0;}
+function go(){cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(loop);}
+$('mPlay').onclick=()=>{play=!play;$('mPlay').textContent=play?'暫停':'播放';if(play)go();};
+$('mRe').onclick=()=>{t=0;done=[];play=true;$('mPlay').textContent='暫停';go();};
+if(rm){t=T*.72;$('mPlay').textContent='播放';draw();}
+new IntersectionObserver(es=>es.forEach(e=>{seen=e.isIntersecting;if(seen&&play)go();else cancelAnimationFrame(raf);})).observe($('simM'));
+draw();}
+
+if(document.getElementById('simN')){
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const mk=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;};
+const M=[
+ {id:'XR TEEJET 11002 VS',parts:[['XR','噴頭類型','#2f6fd6','延伸範圍扇形'],['TEEJET','廠牌','#7a5af5',''],['110','噴霧角','#d93a3a','110°'],['02','流量','#f28c28','0.2 加侖/分'],['VS','材質','#2e9d4a','不鏽鋼']],a:110,q:.2,d:'—',note:'講義的標準範例：XR 類型、TeeJet 廠牌、110° 噴霧角、每分鐘 0.2 加侖、VS 不鏽鋼。'},
+ {id:'XR11001',parts:[['XR','噴頭類型','#2f6fd6','扇形'],['110','噴霧角','#d93a3a','110°'],['01','流量','#f28c28','0.1 加侖/分']],a:110,q:.1,d:'130～250 µm',note:'講義性能表中無人機使用的扇形噴頭之一，霧化粒徑 130～250 µm。'},
+ {id:'SF11002',parts:[['SF','噴頭系列','#2f6fd6','扇形'],['110','噴霧角','#d93a3a','110°'],['02','流量','#f28c28','0.2 加侖/分']],a:110,q:.2,d:'136～177 µm',note:'講義性能表中的扇形噴頭，霧化粒徑 136～177 µm。'},
+ {id:'8001 VS',parts:[['80','噴霧角','#d93a3a','80°'],['01','流量','#f28c28','0.1 加侖/分'],['VS','材質','#2e9d4a','不鏽鋼']],a:80,q:.1,d:'—',note:'講義實測每分鐘出水 264 mL；噴霧角小，噴幅較窄、較不易飄散。'},
+ {id:'11001 VS',parts:[['110','噴霧角','#d93a3a','110°'],['01','流量','#f28c28','0.1 加侖/分'],['VS','材質','#2e9d4a','不鏽鋼']],a:110,q:.1,d:'—',note:'講義實測每分鐘出水 300 mL。和 8001 流量碼相同，但噴霧角大、噴幅寬。'},
+ {id:'11006 VS',parts:[['110','噴霧角','#d93a3a','110°'],['06','流量','#f28c28','0.6 加侖/分'],['VS','材質','#2e9d4a','不鏽鋼']],a:110,q:.6,d:'—',note:'講義實測每分鐘出水 1452 mL。流量碼越大，孔越大、出水越多、霧滴通常越粗。'}];
+const box=$('nChips');let cur=0,t0=0;
+M.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=m.id;b.onclick=()=>show(i);box.appendChild(b);});
+function show(i){cur=i;const m=M[i];[...box.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ const C=$('nCode'),L=$('nLbl');C.textContent='';L.textContent='';
+ const w=m.parts.reduce((a,p)=>a+p[0].length*19+14,0);let x=(520-w)/2;
+ m.parts.forEach((p,k)=>{const pw=p[0].length*19;const g=mk('g',{class:'npart',style:`animation-delay:${k*.35}s`});
+  g.append(mk('rect',{x:x-4,y:18,width:pw+8,height:42,rx:8,fill:p[2],opacity:.16}),mk('text',{x:x,y:50,fill:p[2]},p[0]));C.appendChild(g);
+  const cx=x+pw/2,ly=k%2?128:100;const lg=mk('g',{class:'npart',style:`animation-delay:${k*.35}s`});
+  lg.append(mk('line',{x1:cx,y1:62,x2:cx,y2:ly-14,stroke:p[2],'stroke-width':1.5}),mk('text',{x:cx,y:ly,'text-anchor':'middle','font-weight':700,fill:p[2]},p[1]));
+  if(p[3])lg.append(mk('text',{x:cx,y:ly+15,'text-anchor':'middle',fill:'var(--ink)','font-size':11.5},p[3]));L.appendChild(lg);x+=pw+14;});
+ const half=m.a/2*Math.PI/180,W=2*Math.tan(half),px=Math.tan(half)*87;
+ $('nFan').setAttribute('d',`M130 83 L${130-px} 170 H${130+px}Z`);$('nW').setAttribute('x1',130-px);$('nW').setAttribute('x2',130+px);
+ $('nWT').textContent='約 '+W.toFixed(2)+' m';$('nAT').textContent=m.a+'°';
+ $('nA').textContent=m.a+'°';$('nQ').textContent=m.q+' 加侖/分 ≈ '+(m.q*3.785).toFixed(2)+' L/分';$('nWd').textContent='約 '+W.toFixed(2)+' m';$('nD').textContent=m.d;
+ $('nCap').textContent=m.note+' 理論噴幅＝2 × 高度 × tan(噴霧角÷2)，實際會受風、下旋氣流影響。';}
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drops(ts){const g=$('nDrops');g.textContent='';const m=M[cur],half=m.a/2*Math.PI/180,n=6+Math.round(m.q*20);
+ for(let k=0;k<n;k++){const f=((ts/1100)+k/n)%1,ang=(k/(n-1)-.5)*2*half*.95;g.append(mk('circle',{cx:130+f*87*Math.tan(ang),cy:83+f*87,r:2.2,fill:'var(--blue)',opacity:1-f*.6}));}
+ if(!rm)requestAnimationFrame(drops);}
+show(0);requestAnimationFrame(drops);}
+
+if(document.getElementById('simQ')){
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const f=(x,d=2)=>{const r=Math.round(x*10**d)/10**d;return r.toLocaleString('zh-TW',{maximumFractionDigits:d});};
+const PRE=[{n:'亞賜圃 40% 乳劑（水稻葉稻熱病）',D:1,B:20},{n:'亞賜圃 40% 乳劑（水稻穗稻熱病）',D:1.2,B:16.7}];
+let q=null,ok=0,all=0,done=false;
+function gen(){
+ const V=pick([10,15,20,30,40]);let P;
+ if(Math.random()<.4)P=pick(PRE);else{const D=pick([0.5,0.8,1,1.2,1.5,2]),B=pick([10,16,20,25,40]);P={n:'某液態藥劑（標示每公頃 '+D+' 公升、稀釋 '+B+' 倍）',D,B};}
+ const A=pick([0.5,0.8,1,1.5,2,3]),D=P.D,B=P.B,G=D*B,tot=D*A*B,n=Math.ceil(tot/V-1e-9),drugT=V/B;
+ const head=`無人機藥桶容量 <b>${V} 公升</b>；藥劑：${P.n}`+(P.n.startsWith('亞賜圃')?`，標示每公頃 ${D} 公升、稀釋 ${B} 倍`:'')+'。';
+ const T=[
+  {q:'每公頃要噴多少公升藥水（流量）？',u:'L/ha',a:G,s:[`流量＝每公頃用藥量 × 稀釋倍數＝${D} × ${B}＝<b>${f(G)} L/ha</b>`],fill:1},
+  {q:`裝滿一桶 ${V} 公升，要加多少<b>藥劑</b>？`,u:'mL',a:drugT*1000,d:0,s:[`一桶藥劑＝桶容量 ÷ 稀釋倍數＝${V} ÷ ${B}＝${f(drugT,3)} L`,`換成毫升：× 1000＝<b>${f(drugT*1000,0)} mL</b>`],fill:1},
+  {q:`裝滿一桶 ${V} 公升，要加多少<b>水</b>？`,u:'L',a:V-drugT,s:[`一桶藥劑＝${V} ÷ ${B}＝${f(drugT,3)} L`,`需水量＝${V} − ${f(drugT,3)}＝<b>${f(V-drugT)} L</b>`],fill:1},
+  {q:`要噴 <b>${A} 公頃</b>，總共需要多少公升<b>藥劑</b>？`,u:'L',a:D*A,s:[`藥劑量＝每公頃用藥量 × 面積＝${D} × ${A}＝<b>${f(D*A)} L</b>`],fill:1},
+  {q:`要噴 <b>${A} 公頃</b>，總藥水量多少公升？`,u:'L',a:tot,s:[`藥劑量＝${D} × ${A}＝${f(D*A)} L`,`總藥水量＝藥劑量 × 稀釋倍數＝${f(D*A)} × ${B}＝<b>${f(tot)} L</b>`],fill:Math.min(1,tot/V)},
+  {q:`要噴 <b>${A} 公頃</b>，需要裝幾桶（最後一桶沒滿也算一桶）？`,u:'桶',a:n,d:0,s:[`總藥水量＝${D} × ${A} × ${B}＝${f(tot)} L`,`桶數＝${f(tot)} ÷ ${V}＝${f(tot/V)} → 無條件進位＝<b>${n} 桶</b>`],fill:1},
+  {q:`裝滿一桶 ${V} 公升，可以噴多少公頃？`,u:'公頃',a:V/G,s:[`流量＝${D} × ${B}＝${f(G)} L/ha`,`可噴面積＝${V} ÷ ${f(G)}＝<b>${f(V/G)} 公頃</b>（約 ${f(V/G*10000,0)} 平方公尺）`],fill:1}];
+ if(n>1&&tot-(n-1)*V>0.01){const last=tot-(n-1)*V;T.push({q:`要噴 <b>${A} 公頃</b>，前面都裝滿桶，<b>最後一桶</b>要裝多少公升藥水？`,u:'L',a:last,s:[`總藥水量＝${D} × ${A} × ${B}＝${f(tot)} L`,`前 ${n-1} 桶共 ${f((n-1)*V)} L，最後一桶＝${f(tot)} − ${f((n-1)*V)}＝<b>${f(last)} L</b>`,`其中藥劑＝${f(last)} ÷ ${B}＝${f(last/B*1000,0)} mL，其餘加水`],fill:last/V});}
+ const t=pick(T);return Object.assign(t,{head,V,B});}
+function tank(fr,show){const H=140*fr,dr=show?Math.max(H/q.B,H>0?4:0):0;
+ $('qWater').setAttribute('y',168-H);$('qWater').setAttribute('height',H);$('qDrug').setAttribute('y',168-dr);$('qDrug').setAttribute('height',dr);}
+function next(){q=gen();done=false;$('qQ').innerHTML=q.head+'<br>'+q.q;$('qUnit').textContent=q.u;$('qA').value='';$('qFb').textContent='';$('qSol').hidden=true;$('qTankL').textContent=q.V+' L 藥桶';tank(0,false);}
+function sol(){$('qSol').innerHTML='<ol>'+q.s.map(x=>'<li>'+x+'</li>').join('')+'</ol>';$('qSol').hidden=false;tank(q.fill,true);}
+$('qChk').onclick=()=>{const v=parseFloat($('qA').value.replace(/,/g,''));if(isNaN(v)){$('qFb').textContent='請先輸入數字。';return;}
+ const good=Math.abs(v-q.a)<=Math.max(Math.abs(q.a)*0.01,q.d===0?0.5:0.01);
+ if(!done){all++;if(good)ok++;done=true;}$('qScore').textContent=`答對 ${ok}／${all}`;
+ $('qFb').textContent=good?'答對了！':'再想想，正確答案是 '+f(q.a,q.d===0?0:2)+' '+q.u+'。';$('qFb').className='qfb '+(good?'ok':'no');sol();};
+$('qA').onkeydown=e=>{if(e.key==='Enter')$('qChk').click();};
+$('qShow').onclick=()=>{if(!done){all++;done=true;$('qScore').textContent=`答對 ${ok}／${all}`;}sol();};
+$('qNext').onclick=next;next();}
+
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const mk=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;};
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---- E1 土壤 ---- */
+if($('simE')){
+const P=[['Dicamba',2,14],['2,4-D',20,10],['草脫淨',100,60],['草滅淨',130,60],['達有龍',480,90],['嘉磷塞',10000,30],['巴拉刈',100000,500]];
+const per=d=>d<30?'非持久性':d<=100?'中等持久性':d<=365?'持久性':'長持久性';
+const mob=k=>k<15?'極易移動':k<75?'易移動':k<500?'中等移動':k<=4000?'稍可移動':'不移動';
+const risk=(k,d)=>{const m=k<75?2:k<500?1:0,p=d>365?3:d>100?2:d>=30?1:0;return m>=1&&p>=1?(m+p>=3?'較高':'中'):'較低';};
+const box=$('simE').querySelector('.echips');let cur=2,t0=0,raf=0;
+const seeds=[...Array(60)].map((_,i)=>({x:30+((i*53)%230),r:((i*37)%100)/100}));
+P.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=p[0];b.onclick=()=>{cur=i;start();};box.appendChild(b);});
+function frame(ts){if(!t0)t0=ts;const [n,k,d]=P[cur];const day=Math.min(365,(ts-t0)/1000*45);
+ const left=Math.pow(.5,day/d),maxDepth=Math.min(1.08,(1.2-Math.log10(k+1)/5.2))*Math.min(1,day/120+.05);
+ const g=$('eDots');g.textContent='';const show=Math.round(60*left);
+ seeds.slice(0,show).forEach(s=>{const y=40+8+s.r*Math.max(0,maxDepth)*165;g.append(mk('circle',{cx:s.x,cy:Math.min(232,y),r:4,fill:y>208?'var(--mag)':'var(--amb)'}));});
+ $('eDay').textContent=Math.round(day)+' 天';$('eLeft').setAttribute('width',200*left);$('eLeftT').textContent='約剩 '+(left*100).toFixed(left<.1?1:0)+'%';
+ if(!rm&&day<365)raf=requestAnimationFrame(frame);}
+function start(){const [n,k,d]=P[cur];[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));
+ $('ePer').textContent=d+' 天 → '+per(d);$('eMob').textContent=k.toLocaleString()+' → '+mob(k);
+ const r=risk(k,d);$('eRisk').textContent=r;$('eRisk').setAttribute('fill',r==='較高'?'var(--mag)':r==='中'?'var(--amb)':'var(--grn)');
+ $('eCap').textContent=n+'：'+(r==='較高'?'移動性高又有一定持久性，最容易一路往下淋洗到地下水。':k>4000?'被土壤緊緊吸附幾乎不移動'+(d>365?'，但會在表土留很久。':'，不易進入地下水。'):d<30?'移動性高但分解得快，大部分在到達地下水前就分解掉了。':'中等移動、中等持久，要注意砂質土、地下水淺的地方。');
+ cancelAnimationFrame(raf);t0=0;if(rm)frame(1e9);else raf=requestAnimationFrame(frame);}
+$('ePlay').onclick=start;start();
+/* ---- E2 逕流與緩衝帶 ---- */
+let rt=0;
+function runoff(){const rain=$('eRainOn').checked,buf=+$('eBuf').value,w=buf*2.6;
+ $('eBufT').textContent=buf+' 公尺';$('eBufR').setAttribute('width',w);$('eRiver').setAttribute('x',300+w);$('eRiver').setAttribute('width',Math.max(0,210-w));$('eBufL').textContent=buf?'緩衝帶':'';
+ $('eRain').setAttribute('opacity',rain?1:0);
+ $('eCap2').textContent=(rain?'施藥後遇雨，可能經逕流流失 20～30% 的施用藥量。':'水田施藥後若沒下雨，流失量常小於施用量的 5%。')+(buf>=60?' 緩衝帶已達建議的 60 公尺以上，大部分逕流在草帶就被攔下。':buf?' 緩衝帶能攔下部分逕流，一般建議至少 60 公尺。':' 沒有緩衝帶，逕流直接流進水體。');}
+function drops(ts){const g=$('eRun');g.textContent='';const rain=$('eRainOn').checked,buf=+$('eBuf').value,n=rain?14:3,stop=300+buf*2.6*(buf>=60?.35:1);
+ for(let i=0;i<n;i++){const p=((ts/2600)+i/n)%1,x=60+p*(buf>=60?stop-60:440);const y=x<300?40+(x-10)/290*60+6:106;if(x>stop&&buf>=60)continue;
+  g.append(mk('circle',{cx:x,cy:y,r:3.5,fill:x>300+buf*2.6?'var(--mag)':'var(--amb)'}));}
+ if(!rm)requestAnimationFrame(drops);}
+$('eRainOn').onchange=runoff;$('eBuf').oninput=runoff;runoff();requestAnimationFrame(drops);}
+/* ---- F 上風下風 ---- */
+if($('simF')){
+const X=[350,310,270,230,190,170],top=60,bot=230;let pts=[];
+X.forEach((x,i)=>{pts.push(i%2?[x,bot]:[x,top]);pts.push(i%2?[x,top]:[x,bot]);});
+$('fPath').setAttribute('d','M'+pts.map(p=>p.join(' ')).join('L'));
+const segs=[];for(let i=0;i<pts.length-1;i++)segs.push([pts[i],pts[i+1],i%2===0]);
+const T=segs.reduce((a,[p,q])=>a+Math.hypot(q[0]-p[0],q[1]-p[1]),0);let t0=0;
+function windArrows(w,ts){const g=$('fWind');g.textContent='';const n=w<=0?0:4;
+ for(let i=0;i<n;i++){const off=rm?0:((ts/1000)*w*18+i*130)%520;const y=40+i*60;g.append(mk('line',{x1:off-40,y1:y,x2:off,y2:y,stroke:'var(--blue)','stroke-width':2,'marker-end':'url(#far)',opacity:.6}));}}
+function frame(ts){if(!t0)t0=ts;const w=+$('fW').value;let d=rm?T*.55:((ts-t0)/1000*70)%T;let pos=pts[0],idx=0,spray=false;
+ for(let i=0;i<segs.length;i++){const [p,q,sp]=segs[i],L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<=L){const f=d/L;pos=[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f];idx=i;spray=sp;break;}d-=L;}
+ $('fDrone').setAttribute('transform',`translate(${pos[0]} ${pos[1]})`);
+ const done=$('fDone');done.textContent='';segs.slice(0,idx).forEach(([p,q,sp])=>{if(sp)done.append(mk('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'var(--grn)','stroke-width':16,opacity:.35}));});
+ const dr=$('fDrift');dr.textContent='';
+ if(spray&&w<=3){const len=6+w*w*9;for(let k=0;k<7;k++){const a=((ts/120)+k*1.7)%1;dr.append(mk('circle',{cx:pos[0]+a*len,cy:pos[1]+(k-3)*3+(rm?0:Math.sin(ts/200+k)*2),r:2.6*(1-a*.5),fill:'var(--amb)',opacity:1-a*.7}));}}
+ windArrows(w,ts);if(!rm)requestAnimationFrame(frame);}
+function upd(){const w=+$('fW').value;$('fWT').textContent=w+' m/s';
+ $('fCap').textContent=w>3?'風速超過 3 m/s：停止作業！藥霧會飄出田區，波及下風處的鄰田、水源和人。':w>2?'接近上限：降低飛行速度與高度、優先噴靠近敏感區的一側，隨時注意風速。':w===0?'無風：霧滴大多直接落下（仍要注意高溫會加速蒸散）。':'風速 3 m/s 以內可以作業：從下風處那一趟開始，逐趟往上風處推進，藥霧會往已噴過的區域飄。';
+ $('simF').classList.toggle('stop',w>3);}
+$('fDrone').style.opacity=1;$('fW').oninput=()=>{upd();$('fDrone').style.opacity=+$('fW').value>3?.35:1;};upd();requestAnimationFrame(frame);}
+}
+
+function initSims(){
+/* ===== 模擬 A：精準施藥 ===== */
+{
+const $=id=>document.getElementById(id);
+const svg=$('saSvg'),FX=20,FY=34,FW=440,FH=196,M=30,SC=FW/M; /* 田寬 30 公尺 */
+const LEN=FH/SC; /* 田長（公尺） */
+let t0=0,raf=0,seg=[];
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function val(id){return +$(id).value;}
+function upd(){
+ ['saW','saS','saV','saF','saWind'].forEach(k=>$(k+'o').textContent=$(k).value);
+ const w=val('saW'),sp=val('saS'),v=val('saV'),f=val('saF'),wd=val('saWind');
+ const lha=f/(v*60*sp)*10000;
+ $('saLha').textContent=lha.toFixed(1)+' L/ha';
+ const ov=w-sp;let st,cl;
+ if(ov>0.25){st='重複噴';cl='warn';}else if(ov<-0.01){st='漏噴';cl='warn';}else{st='接縫剛好';cl='good';}
+ $('saSt').textContent=st;$('saSt').className=cl;
+ $('saWs').textContent=wd>3?'停止作業':wd>2?'接近上限':'可作業';$('saWs').className=wd>3?'warn':wd>2?'':'good';
+ let n='';
+ if(st==='重複噴')n='噴幅比橫移距離寬 '+ov.toFixed(1)+' 公尺：重疊區拿到兩倍藥量，浪費也可能藥害。';
+ else if(st==='漏噴')n='橫移距離比噴幅寬 '+(-ov).toFixed(1)+' 公尺：兩趟之間留下沒噴到的帶狀區，防治效果差。';
+ else n='噴幅和橫移距離相同，兩趟剛好接上。';
+ n+=' 速度越快、橫移越寬，每公頃拿到的藥越少；流量越大則越多。';
+ if(wd>3)n+=' 風速超過每秒 3 公尺，講義規定停止作業：藥霧會被吹到下風處的非目標區。';
+ $('saNote').textContent=n;
+ start();}
+function start(){cancelAnimationFrame(raf);t0=performance.now();raf=requestAnimationFrame(frame);}
+function frame(now){
+ const w=val('saW'),sp=val('saS'),v=val('saV'),wd=val('saWind');
+ const speedVis=v*2.2; /* 加速 2.2 倍播放 */
+ const passes=Math.max(1,Math.floor((M-0.001)/sp)+ (M%sp>0.01?1:0));
+ const passT=LEN/speedVis, turnT=sp/speedVis+0.25;
+ const total=passes*passT+(passes-1)*turnT;
+ let el=rm?total:(now-t0)/1000; if(el>total)el=total;
+ const drift=wd*0.9; /* 每秒 1 公尺風速 → 往下風偏約 0.9 公尺 */
+ let h=`<rect x="${FX}" y="${FY}" width="${FW}" height="${FH}" fill="color-mix(in srgb,var(--grn) 14%,var(--bg))" stroke="var(--grn)" stroke-width="1.5"/>`;
+ for(let r=1;r<10;r++)h+=`<line x1="${FX}" x2="${FX+FW}" y1="${FY+FH*r/10}" y2="${FY+FH*r/10}" stroke="var(--grn)" stroke-opacity=".18"/>`;
+ let dx=FX,dy=FY,acc=0,turning=false;
+ for(let k=0;k<passes;k++){
+  const cx=FX+(sp*k+sp/2)*SC;
+  const pStart=acc,pEnd=acc+passT;
+  if(el<=pStart)break;
+  const frac=Math.min(1,(el-pStart)/passT);
+  const down=k%2===0,len=FH*frac;
+  const y=down?FY:FY+FH-len;
+  const bx=cx-w/2*SC+drift*SC*0.6;
+  h+=`<rect x="${bx}" y="${y}" width="${w*SC}" height="${len}" fill="var(--blue)" fill-opacity="${wd>3?0.18:0.32}"/>`;
+  if(wd>0)h+=`<rect x="${bx+w*SC}" y="${y}" width="${drift*SC*0.8}" height="${len}" fill="var(--mag)" fill-opacity=".14"/>`;
+  dx=cx;dy=down?FY+len:FY+FH-len;acc=pEnd;turning=false;
+  if(frac>=1&&k<passes-1){const tt=Math.min(1,(el-pEnd)/turnT);if(el>pEnd){dx=cx+sp*SC*Math.max(0,tt);dy=down?FY+FH:FY;turning=tt<1;}acc+=turnT;}
+ }
+ /* 接縫標示 */
+ for(let k=0;k<passes-1;k++){const xe=FX+(sp*k+sp/2+w/2)*SC,xn=FX+(sp*(k+1)+sp/2-w/2)*SC;
+  if(xe-xn>2)h+=`<rect x="${xn}" y="${FY+FH+4}" width="${xe-xn}" height="6" fill="var(--mag)"/>`;
+  else if(xn-xe>2)h+=`<rect x="${xe}" y="${FY+FH+4}" width="${xn-xe}" height="6" fill="var(--amb)"/>`;}
+ /* 無人機 */
+ h+=`<g transform="translate(${dx} ${Math.max(FY,Math.min(FY+FH,dy))})"><path d="M-10-10L10 10M10-10L-10 10" stroke="var(--ink)" stroke-width="2.5"/><rect x="-5" y="-5" width="10" height="10" rx="2" fill="var(--ink)"/>${[[-10,-10],[10,-10],[-10,10],[10,10]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="none" stroke="var(--blue)" stroke-width="2"/>`).join('')}</g>`;
+ if(turning)h+=`<text x="${dx}" y="${dy>FY+FH/2?FY+FH-14:FY+22}" text-anchor="middle" font-size="12" fill="var(--amb)">轉彎：停止噴灑</text>`;
+ /* 風向 */
+ if(wd>0){const L=20+wd*14;h+=`<line x1="${FX+FW-L-6}" y1="16" x2="${FX+FW-6}" y2="16" stroke="var(--mag)" stroke-width="3"/><path d="M${FX+FW-6} 16l-8-5v10z" fill="var(--mag)"/><text x="${FX+FW-L-12}" y="20" text-anchor="end" font-size="12" fill="var(--mag)">風 ${wd} m/s</text>`;}
+ h+=`<text x="${FX}" y="20" font-size="12" fill="var(--mut)">田寬 30 公尺（俯視）</text>`;
+ h+=`<text x="${FX}" y="${FY+FH+26}" font-size="12" fill="var(--mut)">下方色條：</text><rect x="${FX+66}" y="${FY+FH+17}" width="14" height="6" fill="var(--mag)"/><text x="${FX+84}" y="${FY+FH+26}" font-size="12" fill="var(--mut)">重複噴</text><rect x="${FX+130}" y="${FY+FH+17}" width="14" height="6" fill="var(--amb)"/><text x="${FX+148}" y="${FY+FH+26}" font-size="12" fill="var(--mut)">漏噴</text>`;
+ svg.innerHTML=h;
+ if(el<total)raf=requestAnimationFrame(frame);}
+['saW','saS','saV','saF','saWind'].forEach(k=>$(k).addEventListener('input',upd));
+$('saGo').onclick=start;
+const cs=$('simA').closest('details');cs.addEventListener('toggle',()=>{if(cs.open)start();});
+upd();
+}
+
+/* ===== 模擬 B：混合可行性測試 ===== */
+{
+const $=id=>document.getElementById(id);
+const svg=$('sbSvg');
+const DR=[['甲','WP 可濕性粉劑',1000,'#c9c4b8'],['乙','SC 水懸劑',2000,'#d9b27a'],['丙','EC 乳劑',20,'#f4f1e6']];
+let ok=true,st=0,auto=0,anim=0;
+function rows(){$('sbRows').innerHTML=DR.map((d,i)=>`<tr><td>${d[0]}</td><td>${d[1].split(" ")[0]}</td><td><input type="number" id="sbD${i}" min="1" step="1" value="${d[2]}" aria-label="${d[0]} 稀釋倍數"></td><td><b id="sbA${i}"></b></td></tr>`).join('');
+ DR.forEach((d,i)=>$('sbD'+i).addEventListener('input',calc));calc();}
+function calc(){DR.forEach((d,i)=>{const n=+$('sbD'+i).value;$('sbA'+i).textContent=n>0?(Math.round(100/n*100)/100)+' mL':'—';});}
+const S=[
+ ['計算取用量','最終體積 100 mL ÷ 稀釋倍數＝取用量。上面的表可以改倍數試算；例：EC 稀釋 20 倍 → 5 mL。'],
+ ['穿戴防護','依標示的危害防範圖式穿戴：手套、護目鏡或面罩、口罩，口訣「頭眼口手腳身」。'],
+ ['先裝水','透明無色瓶先裝 1/3～1/2 的配藥用水，避免藥劑黏在瓶底。'],
+ ['加入可濕性粉劑（WP）','固體劑型先加，加完攪拌到完全均勻再加下一劑。'],
+ ['加入水懸劑（SC）','接著加水懸劑，同樣攪拌均勻。'],
+ ['加入乳劑（EC）','乳劑最後加（若有溶液 SL、展著劑，放在 SC 之後、EC 之前）。'],
+ ['加水定量','加水到 100 mL，瓶子保留約 1/3 空間，蓋緊。'],
+ ['上下倒置 10 次','一秒上、一秒下，共 10 次，然後靜置並記錄完成時間。'],
+ ['靜置觀察','第 5 分鐘與第 30 分鐘觀察有無沉澱、分層、絮聚、凝集、膠結、稠化。'],
+ ['判定結果','']];
+function liquid(){/* 依步驟回傳液層 */
+ const L=[];if(st>=2)L.push(['#cfe6f7',st>=6?150:80]);
+ if(st>=3)L.push(['#c9c4b8',10]);if(st>=4)L.push(['#d9b27a',8]);if(st>=5)L.push(['#f4f1e6',8]);return L;}
+function draw(rot,cnt,clock){
+ const bx=170,by=40,bw=110,bh=200;let h='';
+ h+=`<g transform="rotate(${rot||0} ${bx+bw/2} ${by+bh/2})">`;
+ h+=`<rect x="${bx+30}" y="${by-18}" width="50" height="20" rx="4" fill="var(--mut)"/>`;
+ h+=`<clipPath id="sbClip"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="14"/></clipPath><g clip-path="url(#sbClip)">`;
+ let y=by+bh;
+ if(st>=8&&!(rot)){ /* 靜置後 */
+  if(ok){h+=`<rect x="${bx}" y="${by+bh-176}" width="${bw}" height="176" fill="#ece3cf"/>`;}
+  else{h+=`<rect x="${bx}" y="${by+bh-176}" width="${bw}" height="22" fill="#f6efd9"/><rect x="${bx}" y="${by+bh-154}" width="${bw}" height="128" fill="#d8e8f2"/><rect x="${bx}" y="${by+bh-26}" width="${bw}" height="26" fill="#9c8f77"/>`;
+   for(let k=0;k<14;k++)h+=`<circle cx="${bx+8+k*7.5}" cy="${by+bh-160+(k%3)*4}" r="3" fill="#e2c46a"/>`;}
+ }else if(st>=7){h+=`<rect x="${bx}" y="${by+bh-176}" width="${bw}" height="176" fill="#e9e1cd"/>`;}
+ else{liquid().forEach(l=>{y-=l[1];h+=`<rect x="${bx}" y="${y}" width="${bw}" height="${l[1]}" fill="${l[0]}"/>`;});}
+ h+=`</g><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="14" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+ [1/3,1/2,2/3].forEach((f,i)=>{const yy=by+bh-bh*f;h+=`<line x1="${bx}" x2="${bx+12}" y1="${yy}" y2="${yy}" stroke="var(--ink)"/>`;});
+ h+=`</g>`;
+ /* 側邊標示 */
+ h+=`<text x="${bx+bw+18}" y="${by+bh-bh/3+4}" font-size="12" fill="var(--mut)">1/3</text><text x="${bx+bw+18}" y="${by+bh-bh/2+4}" font-size="12" fill="var(--mut)">1/2</text>`;
+ if(st>=3&&st<=5){const nm=['WP','SC','EC'][st-3];h+=`<path d="M${bx+bw/2} 4 v24" stroke="var(--blue)" stroke-width="3" stroke-dasharray="4 4"/><text x="${bx+bw/2+10}" y="18" font-size="14" font-weight="700" fill="var(--blue)">加入 ${nm}</text>`;}
+ if(cnt!=null)h+=`<text x="60" y="140" text-anchor="middle" font-family="Barlow Condensed" font-size="44" font-weight="700" fill="var(--blue)">${cnt}</text><text x="60" y="164" text-anchor="middle" font-size="13" fill="var(--mut)">倒置次數</text>`;
+ if(clock!=null){h+=`<circle cx="60" cy="130" r="34" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><line x1="60" y1="130" x2="${60+28*Math.sin(clock/30*2*Math.PI)}" y2="${130-28*Math.cos(clock/30*2*Math.PI)}" stroke="var(--mag)" stroke-width="3"/><text x="60" y="186" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${Math.floor(clock)} 分鐘</text>`;}
+ if(st===9){const c=ok?'var(--grn)':'var(--mag)';h+=`<rect x="300" y="96" width="168" height="64" rx="10" fill="var(--bg)" stroke="${c}" stroke-width="2.5"/><text x="384" y="124" text-anchor="middle" font-size="17" font-weight="700" fill="${c}">${ok?'可以混合（＋）':'不可混合（－）'}</text><text x="384" y="146" text-anchor="middle" font-size="12" fill="var(--mut)">${ok?'均勻乳液，無沉澱分層':'浮油、分層、底部沉澱'}</text>`;
+  if(!ok){h+=`<text x="300" y="60" font-size="12" fill="var(--mag)">← 浮油（乳化不良）</text><text x="300" y="232" font-size="12" fill="var(--mag)">← 沉澱</text>`;}}
+ svg.innerHTML=h;}
+function render(){cancelAnimationFrame(anim);
+ $('sbPos').textContent=(st+1)+'／'+S.length;$('sbPrev').disabled=st===0;$('sbNext').disabled=st===S.length-1;
+ let txt=S[st][1];
+ if(st===9)txt=ok?'第 5 分鐘和第 30 分鐘都沒有沉澱、分層、絮聚 → 判定「可以混合」。若 30 分鐘才有顆粒沉澱、倒置 5 次能恢復，可混合但須持續攪拌使用。':'出現浮油、分層與底部沉澱 → 判定「不可混合」。常見原因：WP 載體吸走 EC 的乳化劑，或加藥順序錯誤。';
+ $('sbTxt').textContent=S[st][0]+'：'+txt;
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(st===7&&!rm){const t0=performance.now();const f=now=>{const e=(now-t0)/1000,n=Math.min(10,Math.floor(e/0.5));const ph=(e/0.5)%1;const rot=n<10?(Math.floor(e/0.5)%2?180-180*ph:180*ph):0;draw(rot,Math.min(10,n));if(n<10)anim=requestAnimationFrame(f);else draw(0,10);};anim=requestAnimationFrame(f);}
+ else if(st===8&&!rm){const t0=performance.now();const f=now=>{const m=Math.min(30,(now-t0)/1000*10);draw(0,null,m);if(m<30)anim=requestAnimationFrame(f);};anim=requestAnimationFrame(f);}
+ else draw(0,st===7?10:null,st===8?30:null);}
+$('sbPrev').onclick=()=>{if(st>0){st--;render();}};
+$('sbNext').onclick=()=>{if(st<S.length-1){st++;render();}};
+function stopAuto(){clearTimeout(auto);auto=0;$('sbAuto').textContent='自動播放';$('sbAuto').classList.remove('on');}
+function tick(){if(st<S.length-1){st++;render();auto=setTimeout(tick,st===7?6000:st===8?4500:3500);}else stopAuto();}
+$('sbAuto').onclick=()=>{if(auto){stopAuto();return;}st=0;render();$('sbAuto').textContent='停止';$('sbAuto').classList.add('on');auto=setTimeout(tick,3500);};
+function sc(v){ok=v;$('sbOk').classList.toggle('on',v);$('sbNg').classList.toggle('on',!v);render();}
+$('sbOk').onclick=()=>sc(true);$('sbNg').onclick=()=>sc(false);
+rows();render();
+}
+}
+
+/* ===== 章節動畫 ===== */
+{
+const D=(x,y,k,c,extra)=>{k=k||1;c=c||'var(--blue)';const a=22*k,r=11*k;
+ return `<g transform="translate(${x} ${y})"><g class="hov">${extra||''}<path d="M${-a} ${-a*.55}L${a} ${a*.55}M${a} ${-a*.55}L${-a} ${a*.55}" stroke="var(--ink)" stroke-width="${3*k}" stroke-linecap="round"/>`+
+ [[-a,-a*.55],[a,-a*.55],[-a,a*.55],[a,a*.55]].map(p=>`<ellipse class="rt" cx="${p[0]}" cy="${p[1]-4*k}" rx="${r}" ry="${2.2*k}" fill="${c}" opacity=".75"/><circle cx="${p[0]}" cy="${p[1]}" r="${2.6*k}" fill="var(--ink)"/>`).join('')+
+ `<rect x="${-9*k}" y="${-6*k}" width="${18*k}" height="${12*k}" rx="${3*k}" fill="var(--ink)"/><circle cx="${6*k}" cy="0" r="${1.6*k}" fill="var(--mag)" class="blink"/></g></g>`;};
+const set=(id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=`<svg viewBox="0 0 400 150">${h}</svg>`;};
+const T=(x,y,t,c,a)=>`<text x="${x}" y="${y}" font-size="13" fill="${c||'var(--mut)'}" text-anchor="${a||'start'}" font-family="Noto Sans TC,sans-serif">${t}</text>`;
+/* 1 認識基礎：大無人機＋零件標示 */
+set('a1',`<ellipse cx="200" cy="138" rx="70" ry="6" fill="var(--line)"/>`+D(200,70,2.1)+
+ `<path d="M150 44 L96 22" stroke="var(--mut)"/>${T(92,24,'螺旋槳','var(--blue)','end')}`+
+ `<path d="M246 82 L306 112" stroke="var(--mut)"/>${T(310,116,'馬達')}`+
+ `<path d="M200 70 L300 30" stroke="var(--mut)"/>${T(304,34,'飛控')}`+
+ `<path d="M190 76 L100 114" stroke="var(--mut)"/>${T(96,118,'電池','var(--mut)','end')}`);
+/* 2 合法與安全：400 呎天花板、禁航區、綠區 */
+set('a2',`<line x1="10" x2="390" y1="24" y2="24" stroke="var(--mag)" stroke-width="2" stroke-dasharray="8 6"/>${T(14,18,'400 呎（約 120 公尺）','var(--mag)')}`+
+ `<rect x="10" y="128" width="380" height="14" rx="3" fill="color-mix(in srgb,var(--grn) 30%,var(--bg))"/>`+
+ `<g><circle cx="335" cy="88" r="34" fill="color-mix(in srgb,var(--mag) 12%,var(--bg))" stroke="var(--mag)" stroke-width="2"/><path d="M314 67 L356 109" stroke="var(--mag)" stroke-width="3"/><path d="M322 92h26l6-5h4l-3 7 3 7h-4l-6-5h-26z" fill="var(--mag)"/>${T(335,140,'禁航區','var(--mag)','middle')}</g>`+
+ `<g class="drift">${D(60,82,1,'var(--grn)')}</g>${T(30,140,'可飛區域','var(--grn)')}`);
+/* 3 實際操作：8 字航線＋遙控器 */
+const p8='M200 75 C 240 30, 300 30, 300 75 S 240 120, 200 75 S 100 30, 100 75 S 160 120, 200 75';
+set('a3',`<path d="${p8}" fill="none" stroke="var(--amb)" stroke-width="2.5" stroke-dasharray="7 6"/>`+
+ `<circle cx="200" cy="75" r="13" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>${T(200,80,'H','var(--ink)','middle')}`+
+ `<g><animateMotion dur="9s" repeatCount="indefinite" path="${p8}" rotate="auto"/>${D(0,0,.75,'var(--amb)')}</g>`+
+ `<g transform="translate(22 108)"><rect width="66" height="36" rx="10" fill="var(--ink)"/><circle cx="18" cy="18" r="9" fill="var(--panel)"/><circle cx="48" cy="18" r="9" fill="var(--panel)"/><circle class="stk" cx="18" cy="18" r="4" fill="var(--amb)"/><circle class="stk" style="animation-delay:-1.5s" cx="48" cy="18" r="4" fill="var(--amb)"/></g>${T(96,140,'8 字水平圓','var(--amb)')}`);
+/* 4 路線：空拍、巡檢、農噴 */
+let bld='';[[18,78,30],[52,96,26],[82,70,34]].forEach(b=>bld+=`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${142-b[1]}" fill="color-mix(in srgb,var(--blue) 25%,var(--bg))"/>`);
+let crops='';for(let i=0;i<9;i++)crops+=`<path d="M${280+i*12} 142 q-4 -14 0 -22 q4 8 0 22" fill="var(--grn)"/>`;
+let mist='';[-14,-6,2,10].forEach(o=>mist+=`<line class="drop" x1="${330+o}" y1="70" x2="${330+o*1.6}" y2="118" stroke="var(--mag)" stroke-width="2.5"/>`);
+set('a4',bld+`<g>${D(60,40,.85,'var(--blue)',`<path d="M-4 8h8v6h-8z" fill="var(--ink)"/><path d="M0 14 L-24 60 L24 60Z" fill="var(--blue)" opacity=".12"/>`)}</g>${T(60,14,'空拍','var(--blue)','middle')}`+
+ `<path d="M190 142 L205 46 L220 142 M196 110h18 M199 84h12 M184 60h42" stroke="var(--grn)" stroke-width="2.5" fill="none"/><path d="M184 60 Q160 70 140 64 M226 60 Q250 70 270 64" stroke="var(--mut)" fill="none"/>`+
+ `<g class="drift" style="animation-duration:5s">${D(170,32,.7,'var(--grn)')}</g>${T(205,14,'巡檢','var(--grn)','middle')}`+
+ crops+mist+D(330,58,.95,'var(--mag)')+T(330,14,'農噴','var(--mag)','middle'));
+}
+
+/* ===== 術科動畫（依民航局 AC 107-005D 附錄4 基本級流程示意） ===== */
+{
+const NS='http://www.w3.org/2000/svg';
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mk=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;};
+/* 場地 A：近看（1 公尺≈15 px）；場地 B：遠看（1 公尺≈5 px） */
+const A={H:[270,240],P3:[180,240],P7:[360,240],P4:[270,150],P1:[180,60],P2:[90,150],P5:[360,60],P6:[450,150],cl:[180,150],cr:[360,150],r:90,ri:34};
+const B={H:[270,250],P3:[240,250],P7:[300,250],cl:[240,220],cr:[300,220],r:30,ri:12};
+const go321='口誦「3、2、1、Go」，機頭朝外從 H 起飛，升到約 1～2 公尺。';
+const S=[];
+/* 1 定點起降及四面停懸 */
+S.push({n:'定點起降與四面停懸',f:A,max:3,seg:[
+ {p:A.H,y:0,h:0,d:1.2,c:'起飛前：機頭朝外（遠離操作手），確認周遭淨空。'},
+ {p:A.H,y:0,h:1.5,d:2,c:go321},
+ {p:A.H,y:0,h:1.5,d:2.2,c:'朝外停懸。',t:'停懸 ≥ 5 秒'},
+ {p:A.H,y:90,h:1.5,d:1.2,c:'機頭順時針轉 90°。'},
+ {p:A.H,y:90,h:1.5,d:2.2,c:'側面停懸（機頭朝右）。',t:'停懸 ≥ 5 秒'},
+ {p:A.H,y:180,h:1.5,d:1.2,c:'再順時針轉 90°。'},
+ {p:A.H,y:180,h:1.5,d:2.2,c:'朝內停懸：機頭對著自己，左右前後都要反過來想。',t:'停懸 ≥ 5 秒'},
+ {p:A.H,y:270,h:1.5,d:1.2,c:'再順時針轉 90°。'},
+ {p:A.H,y:270,h:1.5,d:2.2,c:'另一側停懸（機頭朝左）。',t:'停懸 ≥ 5 秒'},
+ {p:A.H,y:360,h:1.5,d:1.2,c:'轉回朝外。'},
+ {p:A.H,y:360,h:1.5,d:2,c:'朝外停懸。',t:'停懸 ≥ 5 秒'},
+ {p:A.H,y:360,h:0,d:2.2,c:'朝外降回 H，腳架不得超出標示範圍，口誦「結束」。'}]});
+/* 2 側面懸停及前進、後退：機頭朝左、朝右各四段停懸 */
+{const h=1.5,F='前進 6 公尺',K='後退 12 公尺';
+S.push({n:'側面懸停與前進後退',f:A,max:3,seg:[
+ {p:A.H,y:0,h:0,d:1,c:'機頭朝外，準備起飛。'},
+ {p:A.H,y:0,h,d:1.8,c:go321},
+ {p:A.H,y:-90,h,d:1.2,c:'機頭轉向左，變成側面對著操作手。'},
+ {p:A.H,y:-90,h,d:1.8,c:'H 上方側面定點停懸。',t:'① 停懸 ≥ 5 秒'},
+ {p:A.P3,y:-90,h,d:2.4,c:F+'（往機頭方向，看起來是往左）到 P3 上方。'},
+ {p:A.P3,y:-90,h,d:1.8,c:'P3 上方側面停懸，不要衝過頭。',t:'② 停懸 ≥ 5 秒'},
+ {p:A.P7,y:-90,h,d:4,c:K+'到 P7 上方：機頭方向不變，等速倒退。'},
+ {p:A.P7,y:-90,h,d:1.8,c:'P7 上方側面停懸。',t:'③ 停懸 ≥ 5 秒'},
+ {p:A.H,y:-90,h,d:2.4,c:F+'回到 H 上方。'},
+ {p:A.H,y:-90,h,d:1.8,c:'H 上方側面停懸。',t:'④ 停懸 ≥ 5 秒'},
+ {p:A.H,y:0,h,d:1,c:'機頭轉回朝外……'},
+ {p:A.H,y:90,h,d:1,c:'……再轉向右，換另一側練。'},
+ {p:A.H,y:90,h,d:1.8,c:'H 上方側面停懸（機頭朝右）。',t:'⑤ 停懸 ≥ 5 秒'},
+ {p:A.P7,y:90,h,d:2.4,c:F+'（這次往右）到 P7 上方。'},
+ {p:A.P7,y:90,h,d:1.8,c:'P7 上方側面停懸。',t:'⑥ 停懸 ≥ 5 秒'},
+ {p:A.P3,y:90,h,d:4,c:K+'到 P3 上方。'},
+ {p:A.P3,y:90,h,d:1.8,c:'P3 上方側面停懸。',t:'⑦ 停懸 ≥ 5 秒'},
+ {p:A.H,y:90,h,d:2.4,c:F+'回到 H 上方。'},
+ {p:A.H,y:90,h,d:1.8,c:'H 上方側面停懸。',t:'⑧ 停懸 ≥ 5 秒'},
+ {p:A.H,y:0,h,d:1.2,c:'機頭轉回朝外。'},
+ {p:A.H,y:0,h:0,d:2,c:'朝外降回 H，腳架不得超出標示範圍，口誦「結束」。'}]});}
+/* 3 8 字水平圓 */
+{const sg=[{p:A.H,y:0,h:0,d:1,c:'機頭朝外，準備起飛。'},{p:A.H,y:0,h:1.5,d:1.8,c:go321},{p:A.H,y:0,h:1.5,d:1.8,c:'H 上方朝外停懸。',t:'停懸 ≥ 5 秒'},{p:A.P4,y:0,h:1.5,d:2,c:'前進到中央交叉點 P4。'}];
+ const N=48;for(let i=1;i<=N;i++){const th=i/N*2*Math.PI;sg.push({p:[A.cl[0]+A.r*Math.cos(th),A.cl[1]-A.r*Math.sin(th)],y:-th*180/Math.PI,h:1.5,d:.16,c:'左圓逆時針：P4 → P1 → P2 → P3 → P4，機頭一律朝飛行方向。'});}
+ for(let i=1;i<=N;i++){const th=Math.PI-i/N*2*Math.PI;sg.push({p:[A.cr[0]+A.r*Math.cos(th),A.cr[1]-A.r*Math.sin(th)],y:-360+Math.atan2(Math.sin(th),-Math.cos(th))*180/Math.PI,h:1.5,d:.16,c:'右圓順時針：P4 → P5 → P6 → P7 → P4，兩圓等高、等速、大小對稱。'});}
+ sg.push({p:A.H,y:-360,h:1.5,d:2,c:'後退回到 H 上方。'},{p:A.H,y:-360,h:1.5,d:1.6,c:'機頭朝外停懸，口誦「結束」。',t:'停懸'});
+ S.push({n:'8 字水平圓',f:A,max:3,seg:sg});}
+/* 4 高度保持五邊飛行（遠看場地 B，空域約 80×20 公尺） */
+const L=70,R=470,T=150,Y=250;
+const five=[
+ {p:B.H,y:0,h:0,d:1,c:'機頭朝外，準備起飛。'},
+ {p:B.H,y:0,h:1.5,d:1.6,c:go321},
+ {p:B.H,y:0,h:1.5,d:1.6,c:'H 上方朝外停懸。',t:'停懸 ≥ 5 秒'},
+ {p:B.H,y:-90,h:1.5,d:1.2,c:'機頭轉向頂風方向（迎著風）。'},
+ {p:[L,Y],y:-90,h:20,d:3.6,c:'第一邊：沿 P3–P7 延伸線迎風飛出，同時爬升到約 20 公尺。'},
+ {p:[L,Y],y:0,h:20,d:1,c:'轉角：先轉機頭，再前進，姿態變化要和緩。'},
+ {p:[L,T],y:0,h:20,d:2.2,c:'第二邊：往外側飛。高度條要一直停在同一格。'},
+ {p:[L,T],y:90,h:20,d:1,c:'轉角：機頭轉向右。'},
+ {p:[R,T],y:90,h:20,d:4.6,c:'第三邊：順風長邊，等高、等速。'},
+ {p:[R,T],y:180,h:20,d:1,c:'轉角：機頭轉向自己。'},
+ {p:[R,Y],y:180,h:20,d:2.2,c:'第四邊：機頭朝內飛回延伸線，左右操作相反，不可飛到操作手後方。'},
+ {p:[R,Y],y:270,h:20,d:1,c:'轉角：機頭再轉向頂風方向。'}];
+S.push({n:'高度保持五邊飛行',f:B,max:25,ref:20,wind:1,seg:five.concat([
+ {p:B.H,y:270,h:1.5,d:4.2,c:'第五邊：迎風進場，通過 P3–P7 連線上方，逐步下降。'},
+ {p:B.H,y:360,h:1.5,d:1.2,c:'機頭轉回朝外。'},
+ {p:B.H,y:360,h:1.5,d:2,c:'H 上方約 1～2 公尺停懸，口誦「結束」，待命做緊急處置。',t:'停懸'}])});
+/* 5 緊急處置程序（005D：降落於較近一側八字內圈） */
+const E=[380,T];
+S.push({n:'緊急處置程序',f:B,max:25,ref:20,wind:1,seg:five.slice(0,9).map((g,i)=>i===8?Object.assign({},g,{p:E,d:2.6,c:'照五邊航線飛行，隨時待命。'}):g).concat([
+ {p:E,y:90,h:20,d:2,c:'監評人員喊「緊急返航」：口誦「3、2、1、Go」，立即原處停懸。',alert:1,t:'原處停懸'},
+ {p:E,y:90,h:20,d:2,c:'判斷較近的一側：飛機在中線右半邊 → 選右側八字內圈。',alert:1,t:'判斷'},
+ {p:B.cr,y:90,h:1.5,d:5,c:'以合理下滑角穩定進場到內圈上方約 1～2 公尺；機頭不必朝前進方向，也不用停懸 5 秒。'},
+ {p:B.cr,y:90,h:0,d:2.4,c:'調整下降率降落在內圈裡，不得壓到標線或撞到角錐，口誦「結束」。'}])});
+[S[1],S[2]]=[S[2],S[1]];
+/* ===== 高級 G1／G2／G3 ===== */
+const G=[];const hv='停懸 ≥ 5 秒';
+const sq=g=>{g.append(mk('path',{d:`M${A.P3} L${A.P1} L${A.P5} L${A.P7}Z`,fill:'none',stroke:'var(--blue)','stroke-width':1.5,'stroke-dasharray':'2 4',opacity:.8}),mk('text',{x:270,y:52,'text-anchor':'middle',class:'pcl'},'12 × 12 公尺'));};
+G.push({n:'矩形航線（三組）',f:A,max:3,lights:1,noFig:1,ex:sq,seg:[
+ {p:A.H,y:0,h:0,d:1,c:'G1 燈號識別、G2 精準循跡、G3 只能用姿態模式；路線三組相同。'},
+ {p:A.H,y:0,h:1.5,d:1.8,c:'口誦「3、2、1、Go」，機頭朝外從 H 升到約 1～2 公尺。'},
+ {p:A.H,y:0,h:1.5,d:1.6,c:'H 上方停懸。G1 要靠機身燈號（紅、綠航行燈、白色閃光）判斷方向。',t:hv},
+ {p:A.H,y:-90,h:1.5,d:1,c:'機頭轉向左。'},
+ {p:A.P3,y:-90,h:1.5,d:2,c:'飛到 P3，機頭一律朝飛行方向。'},{p:A.P3,y:-90,h:1.5,d:1.4,c:'P3 上方停懸。',t:hv},
+ {p:A.P3,y:0,h:1.5,d:.9,c:'先停穩、再轉機頭朝下一個角錐。'},{p:A.P1,y:0,h:1.5,d:2.8,c:'第一圈順時針：P3 → P1。'},{p:A.P1,y:0,h:1.5,d:1.4,c:'P1 上方停懸。',t:hv},
+ {p:A.P1,y:90,h:1.5,d:.9,c:'轉向 P5。'},{p:A.P5,y:90,h:1.5,d:2.8,c:'P1 → P5，高度保持穩定。'},{p:A.P5,y:90,h:1.5,d:1.4,c:'P5 上方停懸。',t:hv},
+ {p:A.P5,y:180,h:1.5,d:.9,c:'轉向 P7（機頭朝自己）。'},{p:A.P7,y:180,h:1.5,d:2.8,c:'P5 → P7，左右操作相反。'},{p:A.P7,y:180,h:1.5,d:1.4,c:'P7 上方停懸。',t:hv},
+ {p:A.P7,y:270,h:1.5,d:.9,c:'轉向 H。'},{p:A.H,y:270,h:1.5,d:1.6,c:'飛回 H。'},
+ {p:A.H,y:450,h:1.5,d:1.2,c:'在 H 轉向右，準備第二圈（逆時針）。'},{p:A.P7,y:450,h:1.5,d:1.6,c:'第二圈逆時針：H → P7。'},{p:A.P7,y:450,h:1.5,d:1.4,c:'P7 上方停懸。',t:hv},
+ {p:A.P7,y:360,h:1.5,d:.9,c:'轉向 P5。'},{p:A.P5,y:360,h:1.5,d:2.8,c:'P7 → P5。'},{p:A.P5,y:360,h:1.5,d:1.4,c:'P5 上方停懸。',t:hv},
+ {p:A.P5,y:270,h:1.5,d:.9,c:'轉向 P1。'},{p:A.P1,y:270,h:1.5,d:2.8,c:'P5 → P1。'},{p:A.P1,y:270,h:1.5,d:1.4,c:'P1 上方停懸。',t:hv},
+ {p:A.P1,y:180,h:1.5,d:.9,c:'轉向 P3。'},{p:A.P3,y:180,h:1.5,d:2.8,c:'P1 → P3。'},{p:A.P3,y:180,h:1.5,d:1.4,c:'P3 上方停懸。',t:hv},
+ {p:A.P3,y:90,h:1.5,d:.9,c:'轉向 H。'},{p:A.H,y:90,h:1.5,d:1.6,c:'飛回 H。'},
+ {p:A.H,y:0,h:1.5,d:1.2,c:'機頭轉回朝外。'},{p:A.H,y:0,h:1.5,d:1.6,c:'停懸並口誦「結束」。',t:'結束'}]});
+G.push({n:'G1 看畫面飛（儀表飛行）',f:A,max:12,ref:10,pilot:'操作手（背對場地）',noFig:1,ex:sq,seg:[
+ {p:A.H,y:0,h:0,d:1,c:'G1 專屬：操作手背對場地，只能看遙控器畫面飛。'},
+ {p:A.H,y:0,h:1.5,d:1.8,c:'口誦「3、2、1、Go」，機頭朝外升到約 1～2 公尺。'},{p:A.H,y:0,h:1.5,d:1.6,c:'H 上方停懸。',t:hv},
+ {p:A.H,y:-90,h:1.5,d:1,c:'轉身背對場地，靠畫面判斷位置。'},
+ {p:A.P3,y:-90,h:1.5,d:2,c:'看畫面飛到 P3。'},{p:A.P3,y:-90,h:1.5,d:1.4,c:'P3 上方停 5 秒，畫面要看得到角錐。',t:hv},
+ {p:A.P1,y:0,h:1.5,d:3,c:'P3 → P1。'},{p:A.P1,y:0,h:1.5,d:1.4,c:'P1 上方停懸。',t:hv},
+ {p:A.P5,y:90,h:1.5,d:3,c:'P1 → P5。'},{p:A.P5,y:90,h:1.5,d:1.4,c:'P5 上方停懸。',t:hv},
+ {p:A.P7,y:180,h:1.5,d:3,c:'P5 → P7。'},{p:A.P7,y:180,h:1.5,d:1.6,c:'P7 上方口誦「結束」，原地停懸等指示。',t:'結束'},
+ {p:A.P7,y:180,h:10,d:2.6,c:'接著口誦「3、2、1、Go」，切換任務模式開始自動飛航線（G1 圖卡 40×20 公尺、高 10 公尺）。'},
+ {p:A.P7,y:180,h:10,d:1.6,c:'自動飛航線完成後，依指示降回 H，再口試緊急處置。'}]});
+{const L=180,R=360,T=40,Bt=220,xs=[180,216,252,288,324,360],sg=[
+ {p:A.H,y:0,h:0,d:1,c:'G2 專屬：自動飛航線途中依指示投放或噴灑（不考看畫面飛）。'},
+ {p:A.H,y:0,h:1.5,d:1.8,c:'口誦「3、2、1、Go」，機頭朝外升到約 1～2 公尺。'},{p:A.H,y:0,h:1.5,d:1.6,c:'H 上方停懸。',t:hv},
+ {p:[L,Bt],y:-60,h:3,d:2.4,c:'切換任務模式，飛向圖卡起點（G2 圖卡 20×20 公尺、高 3 公尺）。全程不可斷訊或失去定位。'}];
+ xs.forEach((x,i)=>{const up=i%2===0,sp=i===2||i===3;sg.push({p:[x,up?T:Bt],y:up?0:180,h:3,d:2.6,c:sp?'監評指示：開始噴灑（或投放）！保持任務模式等速飛行。':'任務模式自動飛航線，每條航線相隔 4 公尺。',spray:sp});
+  if(i<xs.length-1)sg.push({p:[xs[i+1],up?T:Bt],y:90,h:3,d:.8,c:'換到下一條航線。'});});
+ sg.push({p:[R,Bt],y:180,h:3,d:1.6,c:'航線飛完，口誦「結束」並在空中停懸。',t:'結束'},{p:A.H,y:270,h:1.5,d:2.6,c:'依指示降回 H。'},{p:A.H,y:360,h:1.5,d:1,c:'G2 要機頭朝外降落。'},{p:A.H,y:360,h:0,d:1.8,c:'落在 H，口誦「結束」，接著口試緊急處置。'});
+ G.push({n:'G2 自動航線＋噴灑',f:A,max:5,ref:3,noFig:1,ex:g=>{g.append(mk('rect',{x:L,y:T,width:R-L,height:Bt-T,fill:'color-mix(in srgb,var(--grn) 10%,transparent)',stroke:'var(--grn)','stroke-dasharray':'5 4'}),mk('text',{x:R+6,y:T+12,class:'pcl'},'圖卡 20 × 20 m'));},seg:sg});}
+{const orbit=(c,p0,dir,n,cap)=>{const r=Math.hypot(p0[0]-c[0],p0[1]-c[1]),a0=Math.atan2(-(p0[1]-c[1]),p0[0]-c[0]),out=[];for(let i=1;i<=n;i++){const a=a0+dir*i/n*2*Math.PI,x=c[0]+r*Math.cos(a),y=c[1]-r*Math.sin(a);out.push({p:[x,y],y:Math.atan2(c[0]-x,-(c[1]-y))*180/Math.PI,h:4,d:.14,c:cap});}return out;};
+ const CA=[130,100],CB=[410,100];
+ G.push({n:'G3 看畫面繞興趣點',f:A,max:25,ref:20,band:[3,5],pilot:'操作手（背對場地）',noFig:1,ex:g=>{[[CA,'A'],[CB,'B']].forEach(([c,l])=>{g.append(mk('circle',{cx:c[0],cy:c[1],r:64,fill:'none',stroke:'var(--mag)','stroke-dasharray':'3 4',opacity:.6}),mk('circle',{cx:c[0],cy:c[1],r:14,fill:'color-mix(in srgb,var(--mag) 20%,var(--bg))',stroke:'var(--mag)','stroke-width':2}),mk('text',{x:c[0],y:c[1]+5,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'var(--mag)'},l));});},seg:[
+ {p:A.H,y:0,h:0,d:1,c:'G3 專屬：背對場地看畫面，繞興趣點 A、B 拍攝（高度 3～5 公尺）。'},
+ {p:A.H,y:0,h:1.5,d:1.8,c:'口誦「3、2、1、Go」，機頭朝外升到約 1～2 公尺。'},{p:A.H,y:0,h:1.5,d:1.6,c:'H 上方停懸。',t:hv},
+ {p:A.P1,y:-30,h:4,d:3,c:'看畫面飛到 P1 上方，升到 3～5 公尺。'},
+ ...orbit(CA,A.P1,-1,40,'繞 A 順時針一圈：機頭（鏡頭）一直對著 A，讓 A 保持在畫面中央。'),
+ ...orbit(CA,A.P1,1,40,'再逆時針一圈。'),
+ {p:CA,y:-140,h:4,d:2,c:'飛到 A 上方。'},{p:CA,y:-140,h:0,d:1.8,c:'降落在 A。'},
+ {p:CA,y:-140,h:4,d:1.6,c:'從 A 起飛。'},{p:A.P5,y:30,h:4,d:3.4,c:'飛到 P5 上方。'},
+ ...orbit(CB,A.P5,-1,40,'繞 B 順時針一圈，B 保持在畫面中央。'),
+ ...orbit(CB,A.P5,1,40,'再逆時針一圈。'),
+ {p:CB,y:140,h:4,d:2,c:'飛到 B 上方。'},{p:CB,y:140,h:0,d:1.8,c:'降落在 B。'},
+ {p:CB,y:140,h:20,d:3,c:'從 B 切換任務模式，自動飛航線（G3 圖卡 40×20 公尺、高 20 公尺）。'},
+ {p:CB,y:140,h:20,d:1.6,c:'完成後依指示降回 H（機頭朝外），再口試緊急處置。'}]});}
+function RUN(el,S){const $=k=>el.querySelector('[data-k="'+k+'"]');
+/* 角度連續化 */
+S.forEach(s=>{let prev=0;s.seg.forEach(g=>{let y=g.y;while(y-prev>180)y-=360;while(y-prev<-180)y+=360;g.y=y;prev=y;});});
+const tabs=el.querySelector('.ptabs');let cur=0,t=0,last=0,playing=!rm,raf=0,trail=[],seen=false;
+S.forEach((s,i)=>{const B_=document.createElement('button');B_.type='button';B_.setAttribute('role','tab');B_.textContent=(i+1)+'. '+s.n;B_.onclick=()=>load(i);tabs.appendChild(B_);});
+function cone(g,[x,y],l,big){g.append(mk('path',{d:`M${x-5} ${y+5} L${x} ${y-8} L${x+5} ${y+5}Z`,fill:'var(--amb)'}));if(l&&big)g.append(mk('text',{x:x,y:y+20,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'var(--amb)'},l));}
+function marks(s){const g=$('pMarks'),f=s.f,big=f===A;g.textContent='';el.classList.toggle('lights',!!s.lights);$('pPilotT').textContent=s.pilot||'操作手';
+ if(!s.noFig)[f.cl,f.cr].forEach(c=>{g.append(mk('circle',{cx:c[0],cy:c[1],r:f.r,fill:'none',stroke:'var(--line)','stroke-width':big?2:1.5}),mk('circle',{cx:c[0],cy:c[1],r:f.ri,fill:'color-mix(in srgb,var(--mag) 8%,transparent)',stroke:'var(--mag)','stroke-width':1.5,'stroke-dasharray':'4 3'}));});
+ if(big){cone(g,f.P1,'P1',1);cone(g,f.P5,'P5',1);if(!s.noFig){cone(g,f.P2,'P2',1);cone(g,f.P4,'P4',1);cone(g,f.P6,'P6',1);}}if(s.ex)s.ex(g);
+ cone(g,f.P3,'P3',big);cone(g,f.P7,'P7',big);
+ const [hx,hy]=f.H,hr=big?18:9;g.append(mk('rect',{x:hx-hr,y:hy-hr,width:hr*2,height:hr*2,fill:'none',stroke:'var(--grn)','stroke-width':2}),mk('text',{x:hx,y:hy+(big?6:4),'text-anchor':'middle','font-size':big?17:11,'font-weight':700,fill:'var(--grn)'},'H'));
+ if(!big){g.append(mk('line',{x1:20,y1:Y,x2:520,y2:Y,stroke:'var(--grn)','stroke-width':1,'stroke-dasharray':'2 5'}),mk('text',{x:24,y:Y-6,class:'pcl'},'P3–P7 延伸線'),mk('line',{x1:270,y1:40,x2:270,y2:290,stroke:'var(--mut)','stroke-width':1,'stroke-dasharray':'2 6',opacity:.6}),mk('text',{x:276,y:52,class:'pcl'},'中線'),
+   mk('text',{x:R,y:T-10,'text-anchor':'end',class:'pcl'},'空域約 80 × 20 公尺（級別 I）'));}
+ if(s.wind){const w=mk('g',{transform:'translate(330 24)'});w.append(mk('line',{x1:0,y1:0,x2:60,y2:0,stroke:'var(--blue)','stroke-width':2.5}),mk('path',{d:'M60 0 l-10 -6 v12z',fill:'var(--blue)'}),mk('text',{x:70,y:5,'font-size':12,fill:'var(--blue)'},'風向（第一、五邊迎風往左）'));g.append(w);}
+ g.append(mk('line',{x1:0,y1:280,x2:540,y2:280,stroke:'var(--mag)','stroke-width':1.5,'stroke-dasharray':'6 4'}),mk('text',{x:534,y:296,'text-anchor':'end',class:'pcl'},'操作手安全線（不可飛越到後方）'));
+ $('pPath').setAttribute('d','M'+s.seg.map(g=>g.p.map(v=>v.toFixed(1)).join(' ')).join('L'));
+ const tk=$('pTicks');tk.textContent='';const st=s.max>5?5:1;for(let v=0;v<=s.max;v+=st)tk.append(mk('text',{x:12,y:240-v/s.max*240+4,'text-anchor':'end'},v));
+ const by=v=>240-v/s.max*240;const bd=s.band||[1,2];$('pBand').setAttribute('y',by(bd[1]));$('pBand').setAttribute('height',by(bd[0])-by(bd[1]));
+ if(s.ref){$('pRef').setAttribute('y1',by(s.ref));$('pRef').setAttribute('y2',by(s.ref));$('pRefT').setAttribute('y',by(s.ref)+4);$('pRefT').textContent='約 '+s.ref;$('pRef').style.display='';}else{$('pRef').style.display='none';$('pRefT').textContent='';}}
+const tot=s=>s.seg.reduce((a,g)=>a+g.d,0);
+function at(s,tt){let acc=0,prev=s.seg[0];for(const g of s.seg){if(tt<=acc+g.d){const f=g===s.seg[0]?1:Math.min(1,(tt-acc)/g.d),e=g.d<.3?f:(f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2);
+  const Lp=(a,b)=>a+(b-a)*e;return{x:Lp(prev.p[0],g.p[0]),y:Lp(prev.p[1],g.p[1]),yaw:Lp(prev.y,g.y),h:Lp(prev.h,g.h),g};}acc+=g.d;prev=g;}
+ const g=s.seg[s.seg.length-1];return{x:g.p[0],y:g.p[1],yaw:g.y,h:g.h,g};}
+function draw(){const s=S[cur],o=at(s,t),big=s.f===A;
+ const sc=(big?1:.62)*(1+o.h/s.max*.35);$('pBody').setAttribute('transform',`rotate(${o.yaw}) scale(${sc})`);
+ const sh=Math.min(o.h,3)*(big?5:2);$('pShadow').setAttribute('transform',`translate(${sh} ${sh}) scale(${big?1:.62})`);$('pDrone').setAttribute('transform',`translate(${o.x} ${o.y})`);
+ const H=Math.max(0,o.h)/s.max*240;$('pAlt').setAttribute('y',240-H);$('pAlt').setAttribute('height',H);$('pAltT').textContent=o.h.toFixed(1)+' m';
+ $('pAlert').setAttribute('opacity',o.g.alert?(0.4+0.6*Math.abs(Math.sin(t*6))):0);
+ $('pTimer').textContent=o.g.t||'';
+ {const sp=$('pSpray');sp.textContent='';if(o.g.spray)for(let k=0;k<10;k++){const a=((t*3)+k/10)%1;sp.append(mk('circle',{cx:o.x+(k%5-2)*7,cy:o.y+8+a*26,r:2.4,fill:'var(--blue)',opacity:1-a}));}}
+ if($('pCap').textContent!==o.g.c)$('pCap').textContent=o.g.c;
+ if(o.h>0.05){trail.push(o.x.toFixed(1)+' '+o.y.toFixed(1));if(trail.length>400)trail.shift();}
+ $('pTrail').setAttribute('d',trail.length>1?'M'+trail.join('L'):'');}
+function loop(ts){if(!last)last=ts;const dt=Math.min(.05,(ts-last)/1000);last=ts;
+ if(playing){t+=dt;if(t>tot(S[cur])+1.5){t=0;trail=[];}}draw();raf=playing&&seen?requestAnimationFrame(loop):0;}
+function go(){cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(loop);}
+function load(i){cur=i;t=0;trail=[];[...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));marks(S[i]);
+ if(rm){t=tot(S[i]);trail=S[i].seg.map(g=>g.p.join(' '));draw();$('pCap').textContent=S[i].n+'：按「播放」觀看動畫。';}else go();}
+$('pPlay').onclick=()=>{playing=!playing;$('pPlay').textContent=playing?'暫停':'播放';el.classList.toggle('off',!playing);if(playing)go();};
+$('pRe').onclick=()=>{t=0;trail=[];playing=true;$('pPlay').textContent='暫停';el.classList.remove('off');go();};
+if(rm){$('pPlay').textContent='播放';el.classList.add('off');}
+new IntersectionObserver(es=>{es.forEach(e=>{seen=e.isIntersecting;if(seen&&playing)go();else cancelAnimationFrame(raf);});}).observe(el);
+load(0);
+}
+RUN(document.getElementById('simP'),S);RUN(document.getElementById('simG'),G);
+}
+/* ===== 權限：由 auth.js（Firebase 登入）取得內容後呼叫 ===== */
+window.__uavUnlock=function(html){const slot=document.getElementById('subjSlot');if(slot.dataset.on)return;slot.dataset.on='1';
+ slot.innerHTML=html;try{initSims();}catch(e){console.error(e);}try{initSims2();}catch(e){console.error(e);}try{fromHash();}catch(e){}};
+</script>
+<script type="module" src="auth.js"></script>
+</body>
+</html>

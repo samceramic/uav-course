@@ -1,6 +1,6 @@
 /* 無人機初學者入門：登入與學員管理（Firebase Authentication + Cloud Firestore）
    設定請改 firebase-config.js；資料庫權限見 firestore.rules。 */
-import { firebaseConfig, STUDENT_EMAIL_DOMAIN } from './firebase-config.js';
+import { firebaseConfig, STUDENT_EMAIL_DOMAIN, TEACHER_EMAIL_DOMAIN } from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, updatePassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, Timestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
@@ -47,21 +47,21 @@ let mode = 's', role = null, teacherReady = false, unsubs = [];
 function loginForm(m) {
   mode = m;
   $('sBtn').classList.toggle('on', m === 's'); $('tBtn').classList.toggle('on', m === 't');
-  say(m === 's' ? '學員請用老師給的「學號」和「密碼」登入。' : '老師請用管理者建立的 Email 和密碼登入。');
+  say(m === 's' ? '學員請用老師給的「學號」和「密碼」登入。' : '老師請輸入帳號和密碼登入。');
   act.textContent = '';
   const f = document.createElement('div'); f.className = 'codein lgin';
   const mk = (id, lbl, type, ph, ac) => { const l = document.createElement('label'); l.htmlFor = id; l.textContent = lbl; const i = document.createElement('input'); i.id = id; i.type = type; i.placeholder = ph; i.autocomplete = ac; f.append(l, i); return i; };
-  const u = m === 's' ? mk('lgU', '學號', 'text', '例如：A001', 'username') : mk('lgU', 'Email', 'email', 'teacher@example.com', 'username');
+  const u = m === 's' ? mk('lgU', '學號', 'text', '例如：A001', 'username') : mk('lgU', '帳號', 'text', '例如：admin', 'username');
   const p = mk('lgP', '密碼', 'password', '', 'current-password');
   const b = document.createElement('button'); b.type = 'button'; b.className = 'on'; b.textContent = '登入';
   const e = document.createElement('p'); e.className = 'gerr'; e.setAttribute('role', 'alert');
   f.append(b); act.append(f, e);
   const go = async () => {
     e.textContent = ''; const uv = u.value.trim(), pv = p.value;
-    if (!uv || !pv) { e.textContent = m === 's' ? '請輸入學號和密碼。' : '請輸入 Email 和密碼。'; return; }
+    if (!uv || !pv) { e.textContent = m === 's' ? '請輸入學號和密碼。' : '請輸入帳號和密碼。'; return; }
     b.disabled = true; e.textContent = '登入中…';
     try {
-      let email = uv;
+      let email = uv.includes('@') ? uv : uv.toLowerCase() + '@' + (TEACHER_EMAIL_DOMAIN || 'uav-cours.firebaseapp.com');
       if (m === 's') {
         if (!sidOk(uv)) { throw { code: 'auth/invalid-credential' }; }
         const L = await getDoc(doc(db, 'logins', sidKey(uv)));
@@ -126,7 +126,7 @@ onAuthStateChanged(auth, async user => {
     $('oBtn').hidden = false; $('pwBtn').hidden = false; $('sBtn').hidden = true;
     if (a.exists()) {
       role = 'teacher'; $('tBtn').textContent = '👩‍🏫 學員管理'; $('tBtn').classList.add('on');
-      say('已用老師身分登入（' + (user.email || '') + '），可以查看全部內容；按「學員管理」新增、修改、刪除學員。', 'ok');
+      say('已用老師身分登入（' + String(user.email || '').replace('@' + TEACHER_EMAIL_DOMAIN, '') + '），可以查看全部內容；按「學員管理」新增、修改、刪除學員。', 'ok');
       if (!teacherReady) { teacherReady = true; teacherUI(); }
       openContent(); return;
     }

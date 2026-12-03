@@ -449,6 +449,55 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 .dash{stroke-dasharray:6 6;animation:ds .8s linear infinite}
 @keyframes ds{to{stroke-dashoffset:-12}}
 @media print{.tools,.map{display:none}details.it>.body{display:grid}}
+.ltree .tbx{overflow-x:auto}.ltree svg{width:100%;min-width:640px;height:auto;display:block}
+.ltn rect{stroke-width:2;transition:opacity .25s,stroke-width .25s}.ltn g{cursor:pointer;transition:opacity .25s}.ltn g:focus{outline:none}.ltn g:focus rect{stroke-dasharray:5 3}
+.ltn text{text-anchor:middle;stroke:none}.ltn .t{font-weight:700;font-size:15px}.ltn .m{font-size:12.5px;fill:var(--mut)}
+.ltree .k-b{fill:light-dark(#e6f0fb,#152638);stroke:var(--blue)}.ltree .k-a{fill:light-dark(#fff1e2,#2c2010);stroke:var(--amb)}.ltree .k-c{fill:light-dark(#fde7f2,#2e1424);stroke:var(--mag)}.ltree .k-g{fill:light-dark(#eaf5e6,#17281a);stroke:var(--grn)}.ltree .k-x{fill:var(--bg);stroke:var(--ink)}
+.ltn text.t{fill:var(--ink)}.ltn .sel rect{stroke-width:4}.ltn .dim{opacity:.38}
+.lte path{color:var(--line);stroke:var(--line);transition:stroke .25s}.lte path.lit{color:var(--mag);stroke:var(--mag);stroke-dasharray:8 5;animation:ltd 1s linear infinite}
+@keyframes ltd{to{stroke-dashoffset:-13}}@media(prefers-reduced-motion:reduce){.lte path.lit{animation:none}}
+.ltl text{fill:var(--mut);stroke:none}.ltlg text{fill:var(--ink);stroke:none}
+.ltout{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:8px}.ltout h5{margin:0 0 4px;font-size:16px;color:var(--mag)}.ltout p{margin:4px 0}.ltout ul{margin:4px 0 4px 1.2em;padding:0}.ltnx{font-weight:700}.ltpath{font-size:13.5px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:10px 0}
+.lcard{all:unset;cursor:pointer;display:block;perspective:900px}.lcard:focus-visible .in{outline:3px solid var(--blue);outline-offset:3px}
+.lcard .in{display:block;position:relative;aspect-ratio:1.586;transition:transform .6s;transform-style:preserve-3d;border-radius:12px}
+.lcard.flip .in{transform:rotateY(180deg)}@media(prefers-reduced-motion:reduce){.lcard .in{transition:none}}
+.lcard .fr,.lcard .bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;padding:10px 12px;box-sizing:border-box;overflow:hidden;color:#1d2833;box-shadow:0 2px 6px rgba(0,0,0,.18);border:1.5px solid rgba(0,0,0,.15)}
+.lcard .bk{transform:rotateY(180deg);font-size:11px;line-height:1.35}
+.c-l .fr,.c-l .bk{background:linear-gradient(135deg,#fde3e7,#f6b9c3)}.c-g .fr,.c-g .bk{background:linear-gradient(135deg,#e3f6e5,#a9dfb0)}.c-p .fr,.c-p .bk{background:linear-gradient(135deg,#fff3d6,#f2cf7a)}
+.lcard .ch{display:block;font-size:12px;font-weight:700}.lcard .ti{display:block;font-size:14.5px;font-weight:800;margin-top:2px}.lcard .en{display:block;width:64%;font-size:8px;letter-spacing:.04em;opacity:.75}
+.lcard .rows{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin-top:8px;width:62%}.lcard .rows i{font-style:normal;font-size:10.5px;padding-top:6px;border-bottom:1px solid rgba(0,0,0,.25);padding-bottom:1px}
+.lcard .ph{position:absolute;right:12px;top:52px;width:26%;aspect-ratio:.78;border:1.5px dashed rgba(0,0,0,.4);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;opacity:.7}
+.lcard .wm{position:absolute;right:-30px;bottom:18px;transform:rotate(-24deg);background:rgba(176,19,111,.85);color:#fff;font-size:11px;font-weight:700;padding:2px 34px;letter-spacing:.1em}
+.lcard .h{display:block;font-weight:700;margin-top:4px;border-bottom:1px solid rgba(0,0,0,.25)}.lcard .tx{display:block;margin:2px 0 4px}
+.lcard .gr{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}.lcard .gr b{display:block;border-bottom:1px solid rgba(0,0,0,.25);margin-bottom:2px}.lcard .gr em{display:block;font-style:normal;font-size:10.5px}
+.lcard .sg{position:absolute;left:12px;bottom:8px;width:55%;font-size:9.5px;border-top:1px solid rgba(0,0,0,.4);padding-top:2px}
+.lcard .cap{display:block;text-align:center;font-weight:700;margin-top:6px;color:var(--ink)}.lcard .cap small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.eqflow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:6px 0 8px}.eqflow span{flex:1 1 8em;background:var(--bg);border:1.5px solid var(--mag);border-radius:10px;padding:6px 8px;font-weight:700;text-align:center}.eqflow small{display:block;font-weight:400;font-size:12.5px;color:var(--mut)}.eqflow i{align-self:center;font-style:normal;color:var(--mag);font-weight:700}
+.eqbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}.eqbar button{font:inherit;padding:5px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.eqbar button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.eqtabs{display:flex;flex-wrap:wrap;gap:6px}.eqtabs button{font:inherit;font-size:14px;padding:5px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.eqtabs button small{margin-left:4px;font-size:11px;color:var(--mag);font-weight:700}.eqtabs button.on{border-color:var(--mag);background:var(--mag);color:#fff}.eqtabs button.on small{color:#fff}
+.eqctl{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px}.eqseg{display:inline-flex;border:1.5px solid var(--blue);border-radius:8px;overflow:hidden}.eqseg button{font:inherit;font-size:14px;padding:4px 12px;border:0;background:var(--bg);color:var(--blue);cursor:pointer}.eqseg button.on{background:var(--blue);color:#fff}
+.eqchat{display:flex;flex-direction:column;gap:8px;margin:8px 0;min-height:4em}
+.eqb{max-width:86%;padding:8px 12px;border-radius:14px;line-height:1.55;animation:eqin .3s ease}.eqb b{display:block;font-size:12px;margin-bottom:2px;opacity:.75}
+.eq-q{align-self:flex-start;background:var(--bg);border:1.5px solid var(--line);border-bottom-left-radius:4px}.eq-a{align-self:flex-end;background:light-dark(#e6f0fb,#152638);border:1.5px solid var(--blue);border-bottom-right-radius:4px}.eq-a.eqw{background:var(--amb-bg);border-color:var(--amb)}
+.eqhint{align-self:center;font-size:13.5px;color:var(--mut);border:1.5px dashed var(--line);border-radius:10px;padding:6px 10px}
+@keyframes eqin{from{opacity:0;transform:translateY(6px)}}@media(prefers-reduced-motion:reduce){.eqb{animation:none}}
+.eqkw{margin:6px 0}.eqchip{display:inline-block;margin:2px 4px;padding:1px 8px;border-radius:999px;background:var(--amb-bg);border:1px solid var(--amb);font-size:13.5px}
+.drec{margin:6px 0 16px}.drtabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.drtabs button{font:inherit;font-size:14.5px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.drtabs button.on{background:var(--mag);border-color:var(--mag);color:#fff}
+.drg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:6px}
+.drc{background:var(--bg);border:1.5px solid var(--line);border-top:4px solid var(--blue);border-radius:10px;padding:10px 12px;animation:eqin .3s ease}.drc.alt{border-top-color:var(--grn)}.drc.tw{border-top-color:var(--amb)}
+.drc b{display:block;font-size:16px}.drw{display:inline-block;margin:4px 0;font-size:12.5px;padding:1px 8px;border-radius:999px;background:var(--panel);color:var(--mut)}.drc p{margin:4px 0 0}
+.drn{margin:10px 0 0;padding:8px 12px;border-left:3px solid var(--mag);background:var(--bg);border-radius:0 8px 8px 0}
+.credit{margin-top:10px;font-weight:700}
+.vtabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.vtabs button{font:inherit;font-size:14px;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.vtabs button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14.5em,1fr));gap:12px}
+.vcard{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;padding-bottom:10px;transition:transform .15s,border-color .15s}.vcard:hover,.vcard:focus-visible{transform:translateY(-2px);border-color:var(--vc)}
+.vth{position:relative;display:block;aspect-ratio:16/9;background:linear-gradient(135deg,var(--vc),color-mix(in srgb,var(--vc) 45%,#000));overflow:hidden}.vth img{width:100%;height:100%;object-fit:cover;display:block}
+.vth.noimg{aspect-ratio:16/6}.vic{position:absolute;left:12px;bottom:8px;font-size:34px;opacity:.9}.vpb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;padding-left:4px;box-sizing:border-box}
+.vtg{align-self:flex-start;margin:8px 10px 0;font-size:12px;font-weight:700;color:#fff;background:var(--vc);border-radius:999px;padding:1px 8px}
+.vcard b{margin:0 10px;font-size:15px;line-height:1.4}.vcard small{margin:0 10px;color:var(--mut);font-size:13px;line-height:1.45}.vlk{margin:2px 10px 0;font-size:12.5px;color:var(--blue);font-weight:700}
+.vplay{margin-top:12px}.vfr{position:relative}.vfr iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;display:block;background:#000}.vopen{display:inline-block;margin:6px 0;font-weight:700}.vclose{font:inherit;padding:5px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+@media(prefers-reduced-motion:reduce){.vcard{transition:none}}
 .lgin input{text-transform:none;letter-spacing:0;font-size:16px;width:13em}.lgin input[type=file]{border:0;width:auto;padding:0;background:none}</style>
 </head>
 <body>
@@ -472,7 +521,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 </ul><p class="chk"><b>待核對</b>　教材酬載重量分級表的各級數字，尚未找到現行法規對照。</p></div>
 <div class="lab"><h4>四種機型</h4><div class="tabs" id="t1"></div><svg id="i1s" viewBox="0 0 120 80" width="200" height="133" style="fill:var(--mut)"></svg><p id="d1"></p></div></div></details>
 
-<details class="it" id="i2"><summary><b>2</b><span><strong>應用領域</strong><small>十大應用、各領域需要的資格</small></span></summary><div class="body"><div><ul>
+<details class="it" id="i2"><summary><b>2</b><span><strong>應用領域</strong><small>十大應用、各領域需要的資格・應用影片</small></span></summary><div class="body"><div><ul>
 <li>十大應用：航拍、精準農業、地理測繪、野生動物監測、防疫監控、環境保護、搶救及管理、物流運輸、治安維護、氣象。<em class="s">產業應用及發展簡報</em></li>
 <li>任務設備決定用途：攝影機、光電吊艙、雷達、感測器等；用途再決定證照組別與要不要申請活動許可。<em class="s">PRN-007</em></li>
 <li>農業植保：教材估計約可節省 50% 農藥、90% 用水，不需專用起降場。可噴藥、播種、巡田與病蟲監察。<em class="s">產業應用及發展簡報</em></li>
@@ -484,7 +533,14 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 <tr><td>巡檢、測繪</td><td>法人＋專業操作證；視作業條件加 G1</td></tr>
 <tr><td>農噴、大樓清洗</td><td>屬噴灑：法人＋高級 G2＋能力審查與活動許可；農噴另需農藥代噴技術人員證書</td></tr>
 <tr><td>公務、災害防救</td><td>政府機關經民航局同意，可不受部分限制 <em class="s">§99-16</em></td></tr>
-</tbody></table></div><p class="chk" style="margin-top:6px"><b>注意</b>　大樓清洗需 G2 是依法條字面判斷，不是官方針對大樓清洗的專門規定。</p></div></div></details>
+</tbody></table></div><p class="chk" style="margin-top:6px"><b>注意</b>　大樓清洗需 G2 是依法條字面判斷，不是官方針對大樓清洗的專門規定。</p></div><div class="lab vids" style="grid-column:1/-1">
+<h4>看影片認識無人機應用</h4>
+<p class="tlbl">點影片卡片觀看（新聞與公開頻道的 YouTube 影片，會另開 YouTube；部分網站版可直接在頁面播放）。</p>
+<div class="vtabs" role="tablist"></div>
+<div class="vgrid"></div>
+<div class="vplay" hidden><div class="vfr"></div><button type="button" class="vclose">關閉影片</button></div>
+</div>
+</div></details>
 
 <details class="it" id="i3"><summary><b>3</b><span><strong>基本構造</strong><small>系統三部分、飛控</small></span></summary><div class="body"><div><ul>
 <li>遙控無人機系統由三部分組成：機體、遙控設備、通訊及控制信號鏈路。<em class="s">P11 p3；管理規則 §2</em></li>
@@ -535,7 +591,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 <tr><td>未註冊或未標明註冊號碼；違反地方公告；其他操作限制</td><td class="fine">3～15 萬</td></tr>
 </tbody></table></div><p>各級都可能被沒入無人機。依民航局法令宣導資料整理。</p></div></div></details>
 
-<details class="it" id="i7"><summary><b>7</b><span><strong>註冊與操作證</strong><small>重量對照、證照級別、效期</small></span></summary><div class="body"><div><ul>
+<details class="it" id="i7"><summary><b>7</b><span><strong>註冊與操作證</strong><small>重量對照、操作證樣張、證照技能樹、學術科考試規範</small></span></summary><div class="body"><div><ul>
 <li>註冊：自然人所有 250 公克以上要註冊；政府機關（構）、學校、法人所有的一律註冊；註冊號碼標在機身顯著處，效期 2 年。<em class="s">管理規則 §6、§10</em></li>
 <li>操作證年齡：學習證 14 歲、普通證 18 歲、專業證 18 歲。<em class="s">管理規則 §20</em></li>
 <li>效期：113 年 12 月 1 日起取得的操作證效期 3 年；之前取得的維持原效期。<em class="s">管理規則 §23；專業講義 4</em></li>
@@ -546,7 +602,100 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 <div><b>個人，2 至未達 15 公斤</b>普通操作證</div>
 <div><b>個人，15 公斤以上</b>專業操作證</div>
 <div><b>政府、學校、法人所有</b>不論重量，專業操作證</div>
-</div><p>高級組別：<b>G1</b> 逾 400 呎、夜間、視距外；<b>G2</b> 投擲或噴灑；<b>G3</b> 人群聚集或集會遊行上空。</p></div></div></details>
+</div><p>高級組別：<b>G1</b> 逾 400 呎、夜間、視距外；<b>G2</b> 投擲或噴灑；<b>G3</b> 人群聚集或集會遊行上空。</p></div><div class="lab" style="grid-column:1/-1">
+<h4>操作證長什麼樣子？（樣張示意）</h4>
+<p class="tlbl">點卡片可以翻到背面。依民航局宣導簡報重繪，<b>僅為示意、非真實證件</b>；照片、印章、證號都只用框線表示。</p>
+<div class="cards">
+<button type="button" class="lcard c-l" aria-label="學習操作證樣張，點一下翻面"><span class="in">
+ <span class="fr"><span class="ch">中華民國 交通部民用航空局</span><span class="ti">遙控無人機 學習操作證</span><span class="en">DRONE STUDENT OPERATOR CERTIFICATE</span>
+  <span class="rows"><i>證號</i><i>姓名</i><i>出生日期</i><i>國籍</i><i>發證日期</i><i>有效期限</i></span><span class="ph">照片</span><span class="wm">示意・非真證</span></span>
+ <span class="bk"><span class="h">構造／重量／操作限制 Ratings</span><span class="tx">在持有普通或專業操作證的操作人在旁指導下，依其證上構造學習操作最大起飛重量未達 25 公斤的遙控無人機。</span><span class="h">教學資格／特定註記 Remarks</span><span class="tx">不具教學資格</span><span class="sg">持證人簽名 Signature of Holder</span><span class="wm">示意・非真證</span></span>
+</span><span class="cap">學習操作證（粉紅）<small>年滿 14 歲申請即發</small></span></button>
+<button type="button" class="lcard c-g" aria-label="普通操作證樣張，點一下翻面"><span class="in">
+ <span class="fr"><span class="ch">中華民國 交通部民用航空局</span><span class="ti">遙控無人機 普通操作證</span><span class="en">DRONE GENERAL OPERATOR CERTIFICATE</span>
+  <span class="rows"><i>證號</i><i>姓名</i><i>出生日期</i><i>國籍</i><i>發證日期</i><i>有效期限</i></span><span class="ph">照片</span><span class="wm">示意・非真證</span></span>
+ <span class="bk"><span class="h">構造／重量／操作限制 Ratings</span><span class="tx">無人飛機・無人直昇機・無人多旋翼機：操作最大起飛重量 2 公斤以上、未達 15 公斤的遙控無人機（自然人所有、裝導航設備）。</span><span class="h">教學資格／特定註記 Remarks</span><span class="tx">可對學習操作證持有人教學最大起飛重量未達 15 公斤的遙控無人機。</span><span class="sg">持證人簽名 Signature of Holder</span><span class="wm">示意・非真證</span></span>
+</span><span class="cap">普通操作證（綠）<small>年滿 18 歲・學科及格</small></span></button>
+<button type="button" class="lcard c-p" aria-label="專業操作證樣張，點一下翻面"><span class="in">
+ <span class="fr"><span class="ch">中華民國 交通部民用航空局</span><span class="ti">遙控無人機 專業操作證</span><span class="en">DRONE PROFESSIONAL OPERATOR CERTIFICATE</span>
+  <span class="rows"><i>證號</i><i>姓名</i><i>出生日期</i><i>國籍</i><i>發證日期</i><i>有效期限</i></span><span class="ph">照片</span><span class="wm">示意・非真證</span></span>
+ <span class="bk"><span class="gr"><span><b>構造／重量 Ratings</b><em>無人飛機：—</em><em>無人直昇機：—</em><em>無人多旋翼機：基本級 I、高級 Ia、Ib</em><em>Group 1：400 呎以上、夜間、視距外</em><em>Group 2：投擲或噴灑</em><em>Group 3：人群聚集或集會遊行上空</em></span><span><b>教學資格／特定註記 Remarks</b><em>例：農用</em><em>例：定位模式</em><em>例：僅能操作未達 2 公斤</em><em>教學：依證上重量級距、同構造同級別以下</em></span></span><span class="sg">持證人簽名 Signature of Holder</span><span class="wm">示意・非真證</span></span>
+</span><span class="cap">專業操作證（金黃）<small>年滿 18 歲・學術科＋體檢</small></span></button>
+</div>
+<ul>
+<li>看證要看<b>背面</b>：能飛哪種構造、哪個重量級距、可以做哪些組別（G1／G2／G3），以及「農用」「定位模式」「未達 2 公斤」等限制註記，都印在背面。</li>
+<li>操作證記載事項有變更，要在 15 日內申請換發。</li>
+<li>簡報上寫的「學習證 16 歲」「效期 2 年」是舊規定；現行為學習證 14 歲、113 年 12 月 1 日起取得的證效期 3 年。</li>
+</ul>
+</div>
+<div class="lab ltree" style="grid-column:1/-1">
+<h4>專業操作證技能樹（逐級報考）</h4>
+<p class="tlbl">點任一張證照，看它能飛什麼、怎麼考、要先有哪張證；考取它要走的路線會亮起來。</p>
+<div class="tbx"><svg id="ltSvg" viewBox="0 0 1075 430" role="img" aria-label="遙控無人機操作證逐級報考路線圖">
+<defs><marker id="ltA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g class="lte" fill="none" stroke-width="2.5">
+ <path data-e="xP-I2" d="M380 82 C250 110 150 120 135 148" marker-end="url(#ltA)"/>
+ <path data-e="xP-I" d="M440 82 L440 148" marker-end="url(#ltA)"/>
+ <path data-e="I2-Ia2" d="M135 222 L135 292" marker-end="url(#ltA)"/>
+ <path data-e="I-Ia" d="M440 222 L440 292" marker-end="url(#ltA)"/>
+ <path data-e="I-II" d="M545 185 L640 185" marker-end="url(#ltA)"/>
+ <path data-e="Ia-Ib" d="M545 330 L640 330" marker-end="url(#ltA)"/>
+ <path data-e="II-IIc" d="M850 185 C930 185 975 195 975 224" marker-end="url(#ltA)"/>
+ <path data-e="Ib-IIc" d="M850 330 C930 330 975 322 975 294" marker-end="url(#ltA)"/>
+</g>
+<g class="ltl" font-size="13">
+ <text x="250" y="112">報考</text><text x="450" y="120">報考</text>
+ <text x="145" y="262">持證 1 個月</text><text x="450" y="262">持證 1 個月</text>
+ <text x="548" y="176">持證 1 個月</text><text x="548" y="321">持證 1 個月</text>
+ <text x="975" y="140" text-anchor="middle">II 或 Ib 任一張</text><text x="975" y="158" text-anchor="middle">持證滿 3 個月</text>
+</g>
+<g class="ltn">
+ <g data-n="G" class="k-g" tabindex="0" role="button"><rect x="20" y="22" width="230" height="60" rx="10"/><text x="135" y="47" class="t">普通操作證</text><text x="135" y="69" class="m">只考學科 20 題（另一條路）</text></g>
+ <g data-n="xP" class="k-x" tabindex="0" role="button"><rect x="335" y="22" width="210" height="60" rx="10"/><text x="440" y="47" class="t">專業學科＋體檢</text><text x="440" y="69" class="m">學科 40 題・小客車體檢</text></g>
+ <g data-n="I2" class="k-b" tabindex="0" role="button"><rect x="30" y="150" width="210" height="72" rx="10"/><text x="135" y="176" class="t">基本級 I（未達 2 kg 註記）</text><text x="135" y="200" class="m">用 2 kg 以下任務機考</text></g>
+ <g data-n="I" class="k-b" tabindex="0" role="button"><rect x="335" y="150" width="210" height="72" rx="10"/><text x="440" y="176" class="t">基本級 I</text><text x="440" y="200" class="m">樣機或 Ib 規格工作機考</text></g>
+ <g data-n="II" class="k-b" tabindex="0" role="button"><rect x="640" y="150" width="210" height="72" rx="10"/><text x="745" y="176" class="t">基本級 II</text><text x="745" y="200" class="m">25～未達 150 kg 實機</text></g>
+ <g data-n="Ia2" class="k-a" tabindex="0" role="button"><rect x="30" y="294" width="210" height="72" rx="10"/><text x="135" y="320" class="t">高級 Ia（未達 2 kg 註記）</text><text x="135" y="344" class="m">只能用 2 kg 以下任務機考</text></g>
+ <g data-n="Ia" class="k-a" tabindex="0" role="button"><rect x="335" y="294" width="210" height="72" rx="10"/><text x="440" y="320" class="t">高級 Ia</text><text x="440" y="344" class="m">未達 15 kg 工作機</text></g>
+ <g data-n="Ib" class="k-a" tabindex="0" role="button"><rect x="640" y="294" width="210" height="72" rx="10"/><text x="745" y="320" class="t">高級 Ib</text><text x="745" y="344" class="m">15～未達 25 kg 工作機</text></g>
+ <g data-n="IIc" class="k-c" tabindex="0" role="button"><rect x="890" y="228" width="170" height="64" rx="10"/><text x="975" y="254" class="t">高級 IIc</text><text x="975" y="276" class="m">25～未達 150 kg</text></g>
+</g>
+<g class="ltlg" font-size="12.5"><rect x="20" y="398" width="14" height="14" rx="3" class="k-b"/><text x="40" y="410">基本級：不能做例外限制排除</text><rect x="250" y="398" width="14" height="14" rx="3" class="k-a"/><text x="270" y="410">高級：可依 G1／G2／G3 組別申請排除限制</text><text x="600" y="410">農噴（G2）一般走 I → Ia → Ib，再往 IIc</text></g>
+</svg></div>
+<div id="ltOut" class="ltout" aria-live="polite"></div>
+<p class="tlbl">依遙控無人機管理規則附件九、附件十二（113 年 11 月 14 日修正，113 年 12 月 1 日施行）與民航局〈操作證測驗與給證須知〉（1131201）整理。民航局 115 年起研議簡化操作證分類（如 Ia、Ib 合併），正式公告施行前仍以上圖現行規定為準。</p>
+</div>
+
+<div class="lab" style="grid-column:1/-1">
+<h4>操作證考試規範：學科</h4>
+<div class="tbl"><table><thead><tr><th></th><th>普通操作證</th><th>專業操作證</th><th>專業操作證屆期換證</th></tr></thead><tbody>
+<tr><td>題數／時間</td><td>20 題／30 分鐘</td><td>40 題／60 分鐘</td><td>40 題／60 分鐘（分一般、簡易兩種題庫）</td></tr>
+<tr><td>題型</td><td colspan="3">四選一單選題，答錯不倒扣</td></tr>
+<tr><td>及格</td><td colspan="3"><b>80 分</b>（滿分 100 分）；普通證最多錯 4 題、專業證最多錯 8 題</td></tr>
+<tr><td>方式</td><td colspan="3">在考場用電腦作答；題庫公開在民航局網站「無人機專區」</td></tr>
+<tr><td>範圍</td><td colspan="3">一、民用航空法及相關法規　二、基礎飛行原理　三、氣象　四、緊急處置與飛行決策</td></tr>
+<tr><td>之後</td><td>及格即可申請發證</td><td colspan="2">學科合格日起 <b>1 年內</b>要完成術科，逾期要重考學科；術科通過起 <b>30 日內</b>申請發證</td></tr>
+</tbody></table></div>
+<p>屆期換證：只有基本級、或高級都有「農用／漁釣」註記的，考<b>簡易</b>題庫；有任一無註記高級組別的，考<b>一般</b>題庫。</p>
+</div>
+
+<div class="lab" style="grid-column:1/-1">
+<h4>操作證考試規範：術科（專業操作證）</h4>
+<div class="tbl"><table><thead><tr><th>項目</th><th>基本級（多旋翼樣機）</th><th>基本級（未達 2 kg 任務機）</th><th>高級（G1／G2／G3）</th></tr></thead><tbody>
+<tr><td>測驗項目</td><td>① 飛行前、後檢查<br>② 定點起降及四面停懸<br>③ 側面停懸及前進、後退<br>④ 八字水平圓<br>⑤ 高度保持五邊飛行<br>⑥ 緊急程序處置</td><td>① 飛行前、後檢查<br>② 設定飛行任務<br>③ 執行飛行任務<br>④ 結束飛行任務<br>⑤ 緊急程序處置</td><td>① 飛行前、後檢查<br>② 設定飛行任務<br>③ 正常航線起飛<br>④ 執行飛行任務<br>⑤ 結束飛行任務<br>⑥ 緊急程序處置</td></tr>
+<tr><td>考試機</td><td>對角馬達軸心距 90～110 cm、起飛重量 ≥ 4 kg；或 15～未達 25 kg（Ib 規格）工作機</td><td>最大起飛重量未達 2 kg 的任務機；證照註記「僅能操作未達 2 kg」</td><td>依報考級距：Ia 未達 15 kg、Ib 15～未達 25 kg、IIc 25～未達 150 kg 工作機，要裝上任務酬載</td></tr>
+<tr><td>操作模式註記</td><td colspan="2">一般（姿態模式）或「定位模式」（全程 GPS）。定位模式通過的，以後加考高級只能考「農用」或「漁釣」</td><td>一般、「農用」、「漁釣」三種；有註記的證只能用在該用途</td></tr>
+</tbody></table></div>
+<ul>
+<li>流程：先交「系統知識填答表」，監評人員做任務提示、說明安全注意事項後開始測驗。</li>
+<li>考試機要能切換任務、定位、姿態、手動模式，起飛重量依原廠規格；應考的無人機要先完成註冊，25 kg 以上要先通過實體檢驗。</li>
+<li>現場平均風達 15 節（7.5 m/s）或陣風達 20 節（10 m/s）時，監評人員會做安全宣告，由應考人自行決定是否繼續。</li>
+<li>體檢：依普通小型車體檢標準，到公路監理機關指定的醫院檢查（150 kg 以上改用航空人員乙類體檢）。</li>
+<li>高級組別：<b>G1</b> 超過 400 呎、夜間、視距外；<b>G2</b> 投擲或噴灑；<b>G3</b> 人群聚集或集會遊行上空。農噴要考 <b>G2</b>。</li>
+<li>教學資格：普通證可教學習證者操作未達 15 kg；專業證依證上重量級距教同構造、同級別以下（2～未達 15 kg 證教未達 15 kg、15～未達 25 kg 證教未達 25 kg、25～未達 150 kg 證教未達 150 kg）。</li>
+</ul>
+</div>
+</div></details>
 
 <details class="it" id="i8"><summary><b>8</b><span><strong>飛行前檢查</strong><small>人、機、地，360 度繞機</small></span></summary><div class="body"><div><ul>
 <li><b>人</b>：持有對應操作證、身心專注，不酒駕不毒駕。</li>
@@ -627,18 +776,84 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 </div>
 </details>
 
-<details class="it" id="i10"><summary><b>10</b><span><strong>緊急處置</strong><small>穩定、分析、判斷</small></span></summary><div class="body"><div><ul>
+<details class="it" id="i10"><summary><b>10</b><span><strong>緊急處置</strong><small>穩定、分析、判斷・口語問答練習</small></span></summary><div class="body"><div><ul>
 <li>口訣：先穩住姿態並保持安全距離，再找原因，最後判斷有沒有剩餘動力。</li>
-<li>電力異常：關閉非必要用電，保留飛控與動力。</li>
+<li>電力異常：把電力保留給飛控與動力系統，返航時均速飛行。</li>
 <li>視距外無動力：遠離人車，用酬載影像找空地迫降。</li>
 <li>羅盤異常多因強磁設施（高壓電塔等），先返回或爬升遠離。</li>
 <li>迫降後：記錄座標、清理現場、必要時通報警消，並通報民航局。實際處置依機型手冊。</li>
 </ul></div>
-<div class="lab"><h4>易考陷阱：這時候看哪裡？</h4><div id="q10"></div></div></div></details>
+<div class="lab"><h4>易考陷阱：這時候看哪裡？</h4><div id="q10"></div></div><div class="lab" style="grid-column:1/-1">
+<h4>緊急程序處置：考官這樣問，你這樣答</h4>
+<div class="eqflow" aria-label="答題順序"><span>① 穩定姿態<small>先保持安全距離</small></span><i>→</i><span>② 分析原因<small>是哪個系統出問題</small></span><i>→</i><span>③ 排除故障<small>遠離干擾、停止介入</small></span><i>→</i><span>④ 判斷決策<small>安全返航 或 異地迫降</small></span></div>
+<p class="tlbl">像汽車爆胎一樣想：先把車穩住，查原因，能修就修；修不好再判斷能不能開回廠，不能開就叫拖吊。無人機也是同一套邏輯，不用死背，照順序講出來就好。</p>
+<div class="eqbar"><label class="eqpr"><input type="checkbox" id="eqPrac"> 練習模式（先自己講，再一句一句對答案）</label><button type="button" id="eqNext" class="on" hidden>看下一句</button><button type="button" id="eqSay">🔊 唸給我聽</button></div>
+<div id="eqa"></div>
+<div class="tbl"><table class="eqsum"><thead><tr><th>異常</th><th>先做什麼</th><th>視距外靠什麼</th><th>不能看什麼</th></tr></thead><tbody>
+<tr><td>動力系統</td><td>穩定 → 分析原因 → 判斷剩餘動力</td><td>酬載影像</td><td>—</td></tr>
+<tr><td>電力系統</td><td>穩定、電力保留給飛控及動力 → 判斷剩餘電力；返航要均速飛行</td><td>酬載影像＋地圖資訊（沒電時只剩最後的影像）</td><td>沒電後的即時影像</td></tr>
+<tr><td>姿態儀</td><td>停止姿態儀介入、切換模式</td><td>地圖資訊＋影像中地物水平、垂直線</td><td>—</td></tr>
+<tr><td>電子羅盤</td><td>遠離高壓電塔等強磁 → 停止介入、切換模式</td><td>酬載影像＋地圖資訊</td><td>—</td></tr>
+<tr><td>慣性導航</td><td>停止介入、切換模式；返航後校正</td><td>酬載影像＋地圖資訊</td><td>—</td></tr>
+<tr><td>影像鏈路</td><td>查地面導控站；遠離基地台、氣象站</td><td>姿態儀＋地圖資訊</td><td>酬載影像</td></tr>
+<tr><td>GPS</td><td>遠離高山、高樓、橋梁 → 停止介入、切換模式</td><td>酬載影像</td><td>地圖資訊</td></tr>
+</tbody></table></div>
+<p class="tlbl">依課程「緊急應變處置問答」與「緊急程序處置」講義整理。實際處置仍以機型操作手冊為準。</p>
+</div>
+</div></details>
 </div></section>
 
 <section class="band stage" style="--c:var(--mag)"><div class="wrap">
 <div class="sh"><span class="tag">04</span><h2>依用途選路線</h2><p>只有法人或商業作業才需要走下去。個人休閒在第 10 項之後持續練習即可。</p><div class="art" id="a4" aria-hidden="true"></div></div>
+<div class="lab drec">
+<h4>選哪一台？依路線推薦合適的無人機</h4>
+<p class="tlbl">先選你要走的路線，看適合的機型與要注意的證照級距。價格為 2026 年台灣通路參考價，會變動；這裡不是業配，買之前請再比價、確認公司貨與保固。</p>
+<div class="drtabs" role="tablist"><button type="button" class="on" data-d="0">🐣 新手入門</button><button type="button" data-d="1">📷 個人休閒空拍</button><button type="button" data-d="2">🎬 商業攝影（11）</button><button type="button" data-d="3">🏭 工業應用（12）</button><button type="button" data-d="4">🌾 農業應用（13）</button></div>
+
+<div class="drp" data-p="0">
+<div class="drg">
+<div class="drc"><b>DJI Neo 2</b><span class="drw">151 g・免註冊</span><p>掌上起降、手勢操控、全向避障、4K。單機約 NT$6,290，附遙控器的暢飛套裝約 NT$10,490。第一次買、先確定自己會不會常飛，最不心痛。</p></div>
+<div class="drc"><b>DJI Flip</b><span class="drw">249 g・免註冊</span><p>全包式可折疊槳葉保護罩，附 RC-N3 遙控器約 NT$10,390。想用搖桿正式練飛、拍風景，又不想辦註冊。</p></div>
+<div class="drc alt"><b>練「姿態模式」用的小練習機</b><span class="drw">無 GPS 的室內小機</span><p>考術科要會在沒有定位輔助下穩住機身。便宜的無 GPS 小機（或模擬器）適合在室內練停懸、四面停懸與 8 字，摔了也不心疼。考試用機請先問訓練單位，不必自己買。</p></div>
+</div>
+<p class="drn">新手挑機三原則：① 250 g 以下免註冊、2 kg 以下個人休閒免操作證；② 要有槳葉保護與避障；③ 先買便宜的練手感，確定路線再升級。</p>
+</div>
+
+<div class="drp" data-p="1" hidden>
+<div class="drg">
+<div class="drc"><b>DJI Mini 5 Pro</b><span class="drw">249.9 g ± 4 g・可能超過 250 g，當作要註冊</span><p>一英吋感光元件、夜景級全向避障、可直拍。單機約 NT$22,090。重畫質、常拍夜景，又想要小機身。</p></div>
+<div class="drc"><b>DJI Air 3S</b><span class="drw">738 g・要註冊</span><p>雙鏡頭（廣角＋中焦）、續航約 45 分鐘、抗風較好。很多人認為是價格與性能的甜蜜點。</p></div>
+</div>
+<p class="drn">個人休閒、未達 2 kg：免操作證，但 250 g 以上要註冊並標示號碼，一樣要遵守 400 呎、日間、目視、不在人群上空等限制（第 6 項）。</p>
+</div>
+
+<div class="drp" data-p="2" hidden>
+<div class="drg">
+<div class="drc"><b>DJI Air 3S</b><span class="drw">738 g・未達 2 kg</span><p>雙鏡頭、長續航、價格適中，適合小型製作團隊與活動、工程紀錄。</p></div>
+<div class="drc"><b>DJI Mavic 4 Pro</b><span class="drw">約 980 g・未達 2 kg</span><p>三鏡頭、1 億像素主相機、續航約 48 分鐘。商業拍攝、建築與風景細節。</p></div>
+</div>
+<p class="drn">法人所有的機體不論重量，操作人都要專業操作證。用未達 2 kg 任務機考的基本級證會註記「僅能操作未達 2 kg」，日後要換大機就要再考。夜間、逾 400 呎要 G1，人群上空要 G3。</p>
+</div>
+
+<div class="drp" data-p="3" hidden>
+<div class="drg">
+<div class="drc"><b>DJI Matrice 4E</b><span class="drw">測繪型</span><p>開啟 RTK 後支援精準測繪，適合高精度測繪、精細化表面巡檢、建模。</p></div>
+<div class="drc"><b>DJI Matrice 4T</b><span class="drw">熱像型</span><p>可見光＋熱像，適合電力巡檢、應急搶險、公共安全、水利林業監測。</p></div>
+<div class="drc tw"><b>國產「非紅供應鏈」機型（如雷虎）</b><span class="drw">政府機關、學校優先看</span><p>內政部委託臺灣銀行辦理的「無人機組」共同供應契約，涵蓋訓練、空拍、初階巡檢、高階巡檢、遠距監視、運輸等品項；公部門採購多走這條。</p></div>
+</div>
+<p class="drn">替政府機關（構）或學校執行任務、或使用機關的機體，要先確認單位的資安與「非紅供應鏈」規定，常常不能用中國品牌。視距外、夜間、逾 400 呎作業要 G1。</p>
+</div>
+
+<div class="drp" data-p="4" hidden>
+<div class="drg">
+<div class="drc"><b>巡視、測量（不噴不投）</b><span class="drw">同工業應用</span><p>Matrice 4E（RTK 測繪）、Mavic 4 Pro（高畫質巡田）即可，走專業基本級。</p></div>
+<div class="drc"><b>DJI Agras T25P 級</b><span class="drw">起飛重量約 50 kg 級・25 kg 以上</span><p>可折疊、單人可作業的中型植保機。以 T25 為例，噴灑載重 20 L／20 kg，最大起飛重量約 52 kg。</p></div>
+<div class="drc"><b>DJI Agras T70P／T100</b><span class="drw">大型・25 kg 以上</span><p>T70P 噴灑 70 L、T100 噴灑 100 L，適合大面積農田、甘蔗、果園；但機身含電池 50 kg 以上，要車輛運輸，對台灣小田區偏大。</p></div>
+</div>
+<p class="drn">市面上主流植保機起飛重量多在 25 kg 以上：操作人要考到高級 <b>IIc＋G2</b>（技能樹見第 7 項），機體要先通過<b>實體檢驗</b>，另要有農藥代噴技術人員證書。先依田區大小、地形、要不要播撒來挑機，別只看藥箱大小。</p>
+</div>
+</div>
+
 
 <details class="it" id="i11" style="--c:var(--blue)"><summary><b>11</b><span><strong>商業攝影路線</strong><small>空拍、活動與工程紀錄</small></span></summary><div class="body one"><div>
 <div class="pills"><span>專業基本級</span><span>視需要 G1、G3</span></div>
@@ -702,7 +917,8 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 </div></section>
 
 <footer class="band"><div class="wrap">
-階段一引用專案教材（P08、P11）與民用航空法並標頁碼；法規數字已對照遙控無人機管理規則（113 年 11 月 14 日修正）與農藥使用及農產品農藥殘留抽驗辦法（115 年 7 月 31 日修正）。橘色「待核對」是教材沒寫或還沒找到明文的地方。大樓清洗需 G2 是依法條判斷，不是官方專門規定。法規以民航局、農業部最新公告為準。更新：2026 年 12 月 1 日。
+階段一引用專案教材（P08、P11）與民用航空法並標頁碼；法規數字已對照遙控無人機管理規則（113 年 11 月 14 日修正）與農藥使用及農產品農藥殘留抽驗辦法（115 年 7 月 31 日修正）。橘色「待核對」是教材沒寫或還沒找到明文的地方。大樓清洗需 G2 是依法條判斷，不是官方專門規定。法規以民航局、農業部最新公告為準。更新：2026 年 12 月 3 日。
+<div class="credit">資料整理：曾義昌</div>
 </div></footer>
 
 <script>
@@ -1557,6 +1773,143 @@ load(0);
 }
 RUN(document.getElementById('simP'),S);RUN(document.getElementById('simG'),G);
 }
+document.querySelectorAll('.lcard').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('flip')));
+/* ===== 7 操作證技能樹 ===== */
+(function(){const svg=document.getElementById('ltSvg');if(!svg)return;const out=document.getElementById('ltOut');
+const P={G:[],xP:[],I2:['xP'],I:['xP'],II:['I','xP'],Ia2:['I2','xP'],Ia:['I','xP'],Ib:['Ia','I','xP'],IIc:['II','Ib','Ia','I','xP']};
+const D={
+G:['普通操作證','個人休閒娛樂：自然人所有、最大起飛重量 2～未達 15 kg 且裝導航設備的無人機。',['年滿 18 歲','只考學科：20 題、30 分鐘、80 分及格','不用體檢、不考術科'],'可教持學習操作證者操作未達 15 kg。要考專業證不必先有普通證，可直接報考專業學科。'],
+xP:['專業學科＋體檢','所有專業操作證的起點。',['年滿 18 歲','學科 40 題、60 分鐘、80 分及格','體檢：普通小型車體檢標準（監理機關指定醫院）','學科合格起 1 年內要考完術科'],'術科通過後 30 日內申請發證。'],
+I2:['基本級 I（未達 2 kg 註記）','可執行政府機關、學校、法人業務，限未達 2 kg；不能做例外限制排除（夜間、噴灑等）。',['用未達 2 kg 任務機考','項目：飛行前後檢查、設定任務、執行任務、結束任務、緊急程序處置','可選定位模式（證上註記）'],'持證 1 個月 → 高級 Ia（未達 2 kg 註記），且只能再用 2 kg 以下任務機考。'],
+I:['基本級 I','模擬未達 25 kg 無人機的操作技能，對應高級 Ia、Ib；不能做例外限制排除。',['考試機：對角馬達軸心距 90～110 cm、≥ 4 kg，或 15～未達 25 kg 工作機','項目：飛行前後檢查、定點起降及四面停懸、側面停懸及前進後退、八字水平圓、高度保持五邊飛行、緊急程序處置','可考一般（姿態）或定位模式；定位模式之後只能加考農用／漁釣'],'無註記且持證 1 個月 → 高級 Ia 或基本級 II。'],
+II:['基本級 II','操作 25～未達 150 kg 的無人機（基本級，不能做例外限制排除）。',['前置：基本級 I（無註記）持證 1 個月','用 25 kg 以上實機考','實機要先通過實體檢驗'],'持證滿 3 個月 → 高級 IIc。'],
+Ia2:['高級 Ia（未達 2 kg 註記）','可依 G1／G2／G3 組別執行例外限制排除，限未達 2 kg。',['前置：基本級 I（未達 2 kg）持證 1 個月','只能用 2 kg 以下任務機考','項目：飛行前後檢查、設定任務、正常航線起飛、執行任務、結束任務、緊急程序處置'],'證上註記「僅能操作最大起飛重量未達 2 kg」。'],
+Ia:['高級 Ia','未達 15 kg，可依 G1（400 呎以上／夜間／視距外）、G2（投擲噴灑）、G3（人群上空）申請排除限制。',['前置：基本級 I（無註記）持證 1 個月','用未達 15 kg 工作機、裝任務酬載考','可考一般、農用、漁釣註記'],'持證 1 個月 → 高級 Ib。可教學：未達 15 kg、同構造同級別以下。'],
+Ib:['高級 Ib','15～未達 25 kg 工作機，可依組別排除限制（農噴考 G2）。',['前置：高級 Ia（無註記）持證 1 個月','用 15～未達 25 kg 工作機、裝任務酬載考'],'持證滿 3 個月 → 高級 IIc。可教學：未達 25 kg、同構造同級別以下。'],
+IIc:['高級 IIc','25～未達 150 kg 工作機，可依組別排除限制。',['前置：基本級 II 或高級 Ib，任一張持證滿 3 個月','用 25～未達 150 kg 工作機考','機體要先通過實體檢驗（合格證效期 3 年）'],'可教學：未達 150 kg、同構造同級別以下。']};
+const E=[...svg.querySelectorAll('[data-e]')],N=[...svg.querySelectorAll('[data-n]')];
+function pick(k){const on=new Set([k,...P[k]]);
+ N.forEach(n=>{n.classList.toggle('sel',n.dataset.n===k);n.classList.toggle('dim',!on.has(n.dataset.n));n.classList.toggle('lit',on.has(n.dataset.n)&&n.dataset.n!==k);});
+ E.forEach(e=>{const [a,b]=e.dataset.e.split('-');const L=on.has(a)&&on.has(b);e.classList.toggle('lit',L);e.classList.toggle('dim',!L);});
+ const d=D[k];out.textContent='';const h=document.createElement('h5');h.textContent=d[0];const p=document.createElement('p');p.textContent=d[1];
+ const ul=document.createElement('ul');d[2].forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
+ const nx=document.createElement('p');nx.className='ltnx';nx.textContent='➜ '+d[3];
+ const R={I2:'學科＋體檢 → 基本級 I（2 kg）',I:'學科＋體檢 → 基本級 I',II:'學科 → 基本級 I → 基本級 II',Ia2:'學科 → 基本級 I（2 kg）→ 高級 Ia（2 kg）',Ia:'學科 → 基本級 I → 高級 Ia',Ib:'學科 → 基本級 I → 高級 Ia → 高級 Ib',IIc:'路線 A：學科 → I → II（滿 3 個月）→ IIc；路線 B：學科 → I → Ia → Ib（滿 3 個月）→ IIc'};
+ const path=document.createElement('p');path.className='ltpath';if(R[k])path.textContent='考取路線：'+R[k];
+ out.append(h,p,ul,nx);if(R[k])out.appendChild(path);}
+N.forEach(n=>{n.addEventListener('click',()=>pick(n.dataset.n));n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n.dataset.n);}});});
+pick('Ib');})();
+
+/* ===== 10 緊急處置：口語化問答 ===== */
+(function(){const root=document.getElementById('eqa');if(!root)return;
+const AFTER='迫降之後，我會先記下飛機最後的座標；在確定人員安全的前提下，到現場把殘骸清乾淨，避免造成二次傷害。必要時通報環保、警消單位，並且依規定通報民航局，走飛安事件的相關程序。';
+const S=[
+{k:'pw',t:'動力系統異常',tag:'必考',q:'飛行中，動力系統突然異常，你要怎麼處理？',
+ a:['第一步，我會先把無人機的姿態穩住，跟人、車、地物保持安全距離。','接著分析動力異常的原因，像是槳葉破損、馬達故障，或是電力出問題。','在空中我碰不到飛機，所以重點是判斷：它還有沒有剩餘動力可以飛回來。'],
+ b:{lb:['有剩餘動力','沒有剩餘動力'],
+  r:[{in:'在視距內，我用眼睛看，參考高度、距離、風速、風向，避開人、車、障礙物，執行安全返航。',out:'在視距外，我看酬載影像，參考高度、距離、風速、風向，避開人、車、障礙物，執行安全返航。'},
+     {in:'在視距內，我用眼睛看，參考高度、距離、風速、風向，找一塊空曠的地方，避開人、車、障礙物，執行異地迫降。',out:'在視距外，我利用酬載影像找空曠的地點，避開人、車、障礙物，執行異地迫降。',after:true}]},
+ kw:['穩定姿態','分析原因','剩餘動力','酬載影像','異地迫降','最終座標']},
+{k:'el',t:'電力系統異常',tag:'必考',q:'飛到一半發現電力系統異常，電量掉很快，怎麼辦？',
+ a:['我會先穩定無人機姿態，保持安全。','把電力保留給飛控和動力系統，讓飛機還能飛、還能控制。','然後判斷：剩下的電力夠不夠飛回來。'],
+ b:{lb:['有剩餘電力','沒有剩餘電力'],
+  r:[{in:'在視距內，我用眼睛看，參考高度、距離、風速、風向，避開人、車、障礙物，用均速飛行省電，執行安全返航。',out:'在視距外，我把電力留給酬載影像，靠酬載影像和地圖資訊，參考高度、距離、風速、風向，避開人、車、障礙物，均速飛行，執行安全返航。'},
+     {in:'在視距內，我用眼睛看，找空曠的地點，避開人、車、障礙物，執行異地迫降。',out:'在視距外，我用「沒電之前最後的」酬載影像和地圖資訊，找空曠的地點，避開人、車、障礙物，執行異地迫降。',warn:'特別注意：沒電就沒有即時的酬載影像了，只能參考沒電前最後那一張畫面。',after:true}]},
+ kw:['電力保留給飛控及動力','剩餘電力','均速飛行','最後的酬載影像']},
+{k:'att',t:'姿態儀異常',tag:'必考',q:'如果姿態儀異常，飛機開始晃、歪一邊，你怎麼處理？',
+ a:['先穩定無人機姿態，保持安全。','停止姿態儀介入飛行，切換到適當的飛行模式。'],
+ v:{in:'在視距內，我用眼睛看，機身往哪邊傾斜，我就反向打桿把它扶正；再參考高度、距離、風速、風向，避開人、車、障礙物，執行安全返航。',out:'在視距外，我利用地圖資訊，參考酬載影像裡面地物的水平線、垂直線，來穩定機身姿態；再參考高度、距離、風速、風向，避開人、車、障礙物，執行安全返航。'},
+ kw:['停止姿態儀介入','切換適當飛行模式','反向打桿','地物水平、垂直線']},
+{k:'cmp',t:'電子羅盤異常',tag:'必考',q:'電子羅盤異常，機頭方向亂飄，你要怎麼做？',
+ a:['先穩定無人機姿態，保持安全。','電子羅盤最怕強磁場，所以我會先返回或爬升，遠離高壓電塔這類強磁干擾源。','如果還是排除不了，就停止電子羅盤介入飛行，切換到適當的飛行模式。'],
+ v:{in:'在視距內，我用眼睛看，參考高度、距離、風速、風向，避開人、車、障礙物，執行安全返航。',out:'在視距外，我利用酬載影像和地圖資訊，參考高度、距離、風速、風向，避開人、車、障礙物，執行安全返航。'},
+ kw:['高壓電塔','強磁干擾源','返回或爬升','停止電子羅盤介入']},
+{k:'ins',t:'慣性導航異常',tag:'必考',q:'慣性導航（IMU）異常，你怎麼處理？',
+ a:['先穩定無人機姿態，保持安全。','停止慣性導航介入飛行，切換到適當的飛行模式。'],
+ v:{in:'在視距內，我用眼睛看，參考高度、距離、風速、風向，避開人、車、障礙物，執行安全返航。',out:'在視距外，我利用酬載影像和地圖資訊，參考高度、距離、風速、風向，避開人、車、障礙物，執行安全返航。'},
+ end:'飛機落地之後，一定要做相關的校正，才能再飛。',
+ kw:['停止慣性導航介入','切換適當飛行模式','返航後校正']},
+{k:'vid',t:'影像鏈路異常',q:'影像傳輸斷掉、畫面卡住，你會怎麼處理？',
+ a:['先穩定無人機姿態，保持安全。','先看我手上的地面導控站：調整天線、檢查線路，必要時換設備、重新開機，恢復連線。','如果是被干擾、遮蔽，或飛機發射端異常，我就移動設備排除遮蔽，或讓飛機返回、爬升，遠離基地台、氣象站這類干擾源。','還是排除不了的話——'],
+ v:{in:'在視距內，我用眼睛看，參考高度、距離、風速、風向，避開人、車、障礙物，執行安全返航。',out:'在視距外，我利用姿態儀和地圖資訊，參考高度、距離、風速、風向，避開人、車、障礙物，執行安全返航。',warn:'特別注意：影像鏈路壞了，就不能再參考酬載影像，要改看姿態儀和地圖資訊。'},
+ kw:['地面導控站','調整天線','基地台、氣象站','姿態儀及地圖資訊']},
+{k:'gps',t:'GPS 訊號異常',q:'GPS 訊號異常、定位跑掉，你怎麼處理？',
+ a:['先穩定無人機姿態，保持安全。','GPS 怕被擋住，所以我會返回或爬升，遠離高山、高樓、橋梁這些遮蔽物。','排除不了，就停止 GPS 介入飛行，切換到適當的飛行模式。'],
+ v:{in:'在視距內，我用眼睛看，參考高度、距離、風速、風向，避開人、車、障礙物，執行安全返航。',out:'在視距外，我利用酬載影像，參考高度、距離、風速、風向，避開人、車、障礙物，執行安全返航。',warn:'特別注意：GPS 異常時地圖上的位置也是錯的，所以不能參考地圖資訊。'},
+ kw:['高山、高樓、橋梁','停止 GPS 介入','不能看地圖資訊']},
+{k:'rpt',t:'飛安事件通報',q:'發生飛安相關事件，要怎麼通報？',
+ a:['用「人、時、地、物」來記：','人——由所有人或操作人回報。','時——24 小時內。','地——到民航局的遙控無人機管理資訊系統。','物——填寫飛安相關事件報告表。','如果飛機壞到沒辦法修，要在 15 日內向民航局申請註銷註冊。'],
+ kw:['所有人或操作人','24 小時內','管理資訊系統','報告表','15 日內註銷註冊']}];
+const tabs=document.createElement('div');tabs.className='eqtabs';tabs.setAttribute('role','tablist');
+const ctl=document.createElement('div');ctl.className='eqctl';
+const chat=document.createElement('div');chat.className='eqchat';chat.setAttribute('aria-live','polite');
+const kw=document.createElement('p');kw.className='eqkw';
+root.append(tabs,ctl,chat,kw);
+let cur=0,vis=0,br=0,prac=false,shown=0,lines=[];
+const pr=document.getElementById('eqPrac'),nx=document.getElementById('eqNext'),sp=document.getElementById('eqSay');
+function seg(name,opts,val,cb){const g=document.createElement('div');g.className='eqseg';g.setAttribute('role','radiogroup');g.setAttribute('aria-label',name);
+ opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o;b.setAttribute('role','radio');b.setAttribute('aria-checked',i===val);if(i===val)b.className='on';b.onclick=()=>cb(i);g.appendChild(b);});return g;}
+function bub(who,t,cls){const d=document.createElement('div');d.className='eqb '+(who==='q'?'eq-q':'eq-a')+(cls?' '+cls:'');const n=document.createElement('b');n.textContent=who==='q'?'考官':'我（考生）';const p=document.createElement('span');p.textContent=t;d.append(n,p);return d;}
+function build(){const s=S[cur];ctl.textContent='';chat.textContent='';
+ if(s.b)ctl.appendChild(seg('剩餘動力',s.b.lb,br,i=>{br=i;build();}));
+ if(s.b||s.v)ctl.appendChild(seg('視距',['視距內','視距外'],vis,i=>{vis=i;build();}));
+ lines=[];s.a.forEach(t=>lines.push(['a',t]));
+ if(s.b){const r=s.b.r[br];lines.push(['q','好，那如果判斷「'+s.b.lb[br]+'」呢？']);lines.push(['a',vis?r.out:r.in]);if(r.warn&&vis)lines.push(['a',r.warn,'eqw']);if(r.after){lines.push(['q','迫降之後呢？']);lines.push(['a',AFTER]);}}
+ if(s.v){lines.push(['q',vis?'那如果飛機在視距外呢？':'飛機在視距內的話呢？']);lines.push(['a',vis?s.v.out:s.v.in]);if(s.v.warn&&vis)lines.push(['a',s.v.warn,'eqw']);}
+ if(s.end)lines.push(['a',s.end]);
+ chat.appendChild(bub('q',s.q));shown=prac?0:lines.length;render();
+ kw.textContent='';const l=document.createElement('b');l.textContent='關鍵字要講到：';kw.appendChild(l);s.kw.forEach(w=>{const c=document.createElement('span');c.className='eqchip';c.textContent=w;kw.appendChild(c);});}
+function render(){[...chat.children].slice(1).forEach(c=>c.remove());lines.slice(0,shown).forEach(([w,t,c])=>chat.appendChild(bub(w,t,c)));
+ nx.hidden=!prac||shown>=lines.length;nx.textContent=shown===0?'我想好了，看第一句答案':'看下一句';
+ if(prac&&shown<lines.length){const h=document.createElement('div');h.className='eqhint';h.textContent='先自己用嘴巴講講看，再按「看下一句」對答案。（還有 '+(lines.length-shown)+' 句）';chat.appendChild(h);}}
+S.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=s.t;if(s.tag){const t=document.createElement('small');t.textContent=s.tag;b.appendChild(t);}
+ b.onclick=()=>{cur=i;br=0;[...tabs.children].forEach((c,j)=>{c.classList.toggle('on',j===i);c.setAttribute('aria-selected',j===i);});build();};tabs.appendChild(b);});
+pr.onchange=()=>{prac=pr.checked;build();};
+nx.onclick=()=>{shown++;render();};
+const syn=window.speechSynthesis;if(!syn||typeof SpeechSynthesisUtterance==='undefined')sp.hidden=true;
+sp.onclick=()=>{try{syn.cancel();const txt=[S[cur].q].concat(lines.slice(0,prac?shown:lines.length).map(x=>x[1])).join('。');const u=new SpeechSynthesisUtterance(txt);u.lang='zh-TW';u.rate=1;syn.speak(u);}catch(e){}};
+tabs.children[0].click();})();
+
+/* ===== 04 依路線推薦無人機 ===== */
+(function(){const t=document.querySelectorAll('.drtabs button'),p=document.querySelectorAll('.drp');
+t.forEach(b=>{b.setAttribute('role','tab');b.setAttribute('aria-selected',b.classList.contains('on'));b.onclick=()=>{t.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b);});p.forEach(x=>x.hidden=x.dataset.p!==b.dataset.d);};});})();
+/* ===== 2 應用領域影片 ===== */
+(function(){const box=document.querySelector('.vids');if(!box)return;
+const V=[
+['農業植保','8obTOZ6yY8M','植保無人機高空精準飛行，定點噴灑農藥','民視新聞・屏東高樹：四分地人工要 2 小時，無人機不到 15 分鐘'],
+['農業植保','nCziWrfUskU','科技農夫正夯！無人機結合農業成主流','鏡新聞・台中農友用無人機噴藥，中興大學用 AI 分析作物生長'],
+['農業植保','L9LOJrdSjmg','無人機施肥、噴藥 20 分鐘搞定','民視新聞・桃園農友用無人機取代人力'],
+['地理測繪','SmDpKEUrJPo','《航測台灣》勾勒國土的數據容顏','公視《我們的島》・航測及遙測分署如何從高空測繪國土'],
+['地理測繪','r0dEK9g_KRE','無人機空拍災區「3D 建模」協助搜救','華視新聞・地面解析度 3 公分的空照圖做成 3D 模型'],
+['地理測繪','WPE5L3B8EMM','無人機地形測量實例：土方空拍應用','工地航拍規劃到產出填挖量報告的流程'],
+['環境保護','wdLwNskSfCY','環境部用無人機空拍巡檢海岸垃圾','NOWnews・UAV 結合 AI 影像辨識，巡檢 15 處海岸'],
+['環境保護','Kur38LO0biM','彰化派無人機稽查露天燒稻草','環保局用無人機科技執法，查獲 32 件違規'],
+['環境保護','_1NizEUEWr0','高雄環保局以 AI、無人機揪出污染','空品不良時出動無人機巡查高雄港，揪出排黑煙貨船'],
+['搶救災害','uABmgKv6J80','山域搜救神器：AI 無人機夜間也能辨識','TVBS 新聞・消防署導入 AI 與熱顯像技術'],
+['搶救災害','5ZLRAQXhcLQ','消防署無人機助救災、熱顯像追蹤','防颱整備記者會展示大範圍搜救'],
+['物流運輸','WKWR94GhKNE','無人機商業物流：小琉球、屏科大試飛','客家新聞 2026・全臺四大測試廊道'],
+['物流運輸','5qBPosWcCBQ','無人機物流成趨勢，台灣如何發展與規範？','公視《獨立特派員》・尖石鄉送貨到新光部落'],
+['綜合介紹','9mln_U_ym98','無人機成為關鍵技術，台灣如何飛向未來？','《青春！咱的夢》・農噴、測繪、巡檢、物流、搜救一次看']];
+const C={農業植保:'#3f7d35',地理測繪:'#1f5fae',環境保護:'#0f8a7a',搶救災害:'#b0136f',物流運輸:'#a55a00',綜合介紹:'#566577'};
+const IC={農業植保:'🌾',地理測繪:'🗺️',環境保護:'🌿',搶救災害:'🚒',物流運輸:'📦',綜合介紹:'🚁'};
+const self=/(github\.io|web\.app|firebaseapp\.com|localhost|127\.0\.0\.1)$/.test(location.hostname);
+const tabs=box.querySelector('.vtabs'),grid=box.querySelector('.vgrid'),pl=box.querySelector('.vplay'),fr=box.querySelector('.vfr');
+const cats=['全部',...new Set(V.map(v=>v[0]))];
+function show(cat){grid.textContent='';V.filter(v=>cat==='全部'||v[0]===cat).forEach(([c,id,t,d])=>{
+ const a=document.createElement('a');a.className='vcard';a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.rel='noopener';a.style.setProperty('--vc',C[c]);
+ const th=document.createElement('span');th.className='vth';
+ if(self){const im=document.createElement('img');im.src='https://i.ytimg.com/vi/'+id+'/mqdefault.jpg';im.alt='';im.loading='lazy';th.appendChild(im);}else{th.classList.add('noimg');const ic=document.createElement('span');ic.className='vic';ic.textContent=IC[c];th.appendChild(ic);}
+ const pb=document.createElement('span');pb.className='vpb';pb.textContent='▶';th.appendChild(pb);
+ const tg=document.createElement('span');tg.className='vtg';tg.textContent=c;
+ const h=document.createElement('b');h.textContent=t;const p=document.createElement('small');p.textContent=d;
+ const lk=document.createElement('span');lk.className='vlk';lk.textContent=self?'點一下在頁面播放・或在 YouTube 開啟':'在 YouTube 觀看 ↗';
+ a.append(th,tg,h,p,lk);
+ if(self)a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();fr.textContent='';const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0';f.title=t;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;fr.appendChild(f);
+  const o=document.createElement('a');o.href=a.href;o.target='_blank';o.rel='noopener';o.className='vopen';o.textContent='在 YouTube 開啟 ↗';fr.appendChild(o);pl.hidden=false;pl.scrollIntoView({behavior:'smooth',block:'center'});});
+ grid.appendChild(a);});}
+cats.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=(IC[c]?IC[c]+' ':'')+c;b.setAttribute('role','tab');if(!i)b.className='on';b.onclick=()=>{[...tabs.children].forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b);});show(c);};tabs.appendChild(b);});
+box.querySelector('.vclose').onclick=()=>{fr.textContent='';pl.hidden=true;};
+show('全部');})();
 /* ===== 權限：由 auth.js（Firebase 登入）取得內容後呼叫 ===== */
 window.__uavUnlock=function(html){const slot=document.getElementById('subjSlot');if(slot.dataset.on)return;slot.dataset.on='1';
  slot.innerHTML=html;try{initSims();}catch(e){console.error(e);}try{initSims2();}catch(e){console.error(e);}try{fromHash();}catch(e){}};

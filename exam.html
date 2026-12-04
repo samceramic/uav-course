@@ -157,7 +157,8 @@ function finish(auto){clearInterval(timer);const T=TYPES[X.t],n=X.qs.length;let 
   if(X.ans[i]==null){const li=document.createElement('li');li.className='mine';li.textContent='（未作答）';ol.appendChild(li);}
   d.append(m,p,ol);W.appendChild(d);});
  show('res');window.scrollTo(0,0);
- try{document.dispatchEvent(new CustomEvent('uavmock',{detail:{type:X.t,score:sc,pass}}));}catch(e){}
+ const bk=X.t==='ren'?QB.ren:QB.pro,pre=X.t==='ren'?'r':'p',qs=X.qs.map((q,i)=>[pre+bk.indexOf(q),X.ans[i]===q[3]]);
+ try{document.dispatchEvent(new CustomEvent('uavmock',{detail:{type:X.t,score:sc,pass,byc,qs}}));}catch(e){}
  X=null;}
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>start(b.dataset.t));
 $('quit').onclick=()=>{$('conf').hidden=false;};$('quitNo').onclick=()=>{$('conf').hidden=true;};
@@ -170,13 +171,13 @@ document.addEventListener('keydown',e=>{if(!X||$('exam').hidden)return;const k='
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
 img,svg{-webkit-user-drag:none}
-#protMask{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(20,28,40,.96);color:#fff;font:700 20px/1.6 system-ui,sans-serif;text-align:center;padding:24px}
+#protMask{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(20,28,40,.35);cursor:pointer}
 body.prot-hide #protMask{display:flex}
 body.prot-hide>*:not(#protMask){filter:blur(18px)}
 #protWm{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.10;background-repeat:repeat}
-@media print{body>*{display:none!important}body::after{content:"本課程內容禁止列印";display:block;font:700 28px sans-serif;text-align:center;margin-top:40vh}}
+@media print{body>*{display:none!important}}
 </style>
-<div id="protMask" role="alert"><div>🔒 本課程內容受保護<br><small style="font-weight:400;font-size:15px">禁止複製、列印與截圖。點一下畫面繼續閱讀。</small></div></div>
+<div id="protMask" aria-hidden="true"></div>
 <script>
 (function(){
   var B=document.body,M=document.getElementById('protMask');

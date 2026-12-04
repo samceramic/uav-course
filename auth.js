@@ -3,7 +3,7 @@
 import { firebaseConfig, STUDENT_EMAIL_DOMAIN, TEACHER_EMAIL_DOMAIN } from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, updatePassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, Timestamp, writeBatch, increment, serverTimestamp, addDoc, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, Timestamp, writeBatch, increment, serverTimestamp, addDoc, query, orderBy, limit, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const $ = id => document.getElementById(id);
 const box = $('acc'), msg = $('accMsg'), act = $('accAct'), tMsg = $('tMsg');
@@ -278,6 +278,58 @@ function teacherUI() {
   unsubs.push(onSnapshot(collection(db, 'presence'), sn => { pres = sn.docs.map(d => d.data()); stat(); }, x => console.error(x)));
   unsubs.push(onSnapshot(query(collection(db, 'loginlog'), orderBy('at', 'desc'), limit(100)), sn => { logs = sn.docs.map(d => d.data()); stat(); }, x => console.error(x)));
   const stTick = setInterval(stat, 30000); unsubs.push(() => clearInterval(stTick));
+
+  /* ---------- 模擬考弱點分析 ---------- */
+  const MKN = { gen: '普通操作證學科', pro: '專業操作證學科', ren: '屆期換證學科' }, CHN = ['', '民用航空法及相關法規', '基礎飛行原理', '氣象', '緊急處置與飛行決策'];
+  let QB = null, qbP = null, waRows = [];
+  const loadQB = () => qbP || (qbP = fetch('qbank.json').then(r => r.json()).then(j => { QB = j; return j; }).catch(e => { qbP = null; throw e; }));
+  const pickRows = () => { const c = $('waCls').value; return rows.filter(g => !c || (g.cls || '') === c); };
+  function clsOpts() { const sel = $('waCls'), v = sel.value, cs = [...new Set(rows.map(g => g.cls || '').filter(Boolean))].sort(); sel.textContent = ''; [['', '全部梯次'], ...cs.map(c => [c, c])].forEach(([val, t]) => { const o = document.createElement('option'); o.value = val; o.textContent = t; sel.appendChild(o); }); sel.value = cs.includes(v) ? v : ''; }
+  function analyse() {
+    const t = $('waType').value, list = pickRows(), ch = { 1: [0, 0], 2: [0, 0], 3: [0, 0], 4: [0, 0] }, qn = {}, qw = {}; let ppl = 0, exams = 0;
+    list.forEach(g => { const P = prog[g.id] || {}; const m = P.mock && P.mock[t]; if (m && m.n) { ppl++; exams += m.n; }
+      const c = P.chs && P.chs[t]; if (c) for (const k of [1, 2, 3, 4]) { const x = c['c' + k]; if (x) { ch[k][0] += x.ok || 0; ch[k][1] += x.n || 0; } }
+      const a = P.qn && P.qn[t], w = (P.qw && P.qw[t]) || {}; if (a) for (const k in a) { qn[k] = (qn[k] || 0) + (a[k] || 0); qw[k] = (qw[k] || 0) + (w[k] || 0); } });
+    waRows = Object.keys(qn).filter(k => qn[k] >= 2 && qw[k] > 0).map(k => [k, qw[k], qn[k], qw[k] / qn[k]]).sort((a, b) => b[3] - a[3] || b[1] - a[1]);
+    $('waSum').textContent = list.length ? MKN[t] + '：' + ppl + ' 位學員考過，共 ' + exams + ' 次。' : '這個梯次還沒有學員。';
+    const C = $('waCh'); C.textContent = '';
+    for (const k of [1, 2, 3, 4]) { const [o, n] = ch[k], r = n ? o / n : null, d = document.createElement('div'); d.className = 'warow';
+      const b = document.createElement('b'); b.textContent = CHN[k]; const bar = document.createElement('span'); bar.className = 'wabarr'; const i = document.createElement('i'); i.style.width = (r == null ? 0 : Math.round(r * 100)) + '%'; i.className = r == null ? '' : r < .7 ? 'lo' : r < .85 ? 'mid' : 'hi'; bar.appendChild(i);
+      const s = document.createElement('span'); s.className = 'wapct'; s.textContent = r == null ? '尚無資料' : '答對率 ' + Math.round(r * 100) + '%（' + o + '／' + n + ' 題）'; d.append(b, bar, s); C.appendChild(d); }
+    const Q = $('waQ'); Q.textContent = '';
+    if (!waRows.length) { const li = document.createElement('li'); li.className = 'waempty'; li.textContent = '還沒有足夠的逐題紀錄。學員在新版考試頁考過之後就會出現。'; Q.appendChild(li); return; }
+    const draw = () => { Q.textContent = ''; waRows.slice(0, 15).forEach(([k, w, n, r]) => { const q = QB && (k[0] === 'r' ? QB.ren : QB.pro)[+k.slice(1)]; const li = document.createElement('li'); const det = document.createElement('details'); const sm = document.createElement('summary');
+      const tag = document.createElement('span'); tag.className = 'watag'; tag.textContent = '錯 ' + Math.round(r * 100) + '%（' + w + '／' + n + '）'; sm.append(tag, document.createTextNode(q ? '［' + CHN[q[0]].slice(0, 4) + '］' + q[1] : '題目 ' + k)); det.appendChild(sm);
+      if (q) { const ol = document.createElement('ol'); ol.className = 'waopt'; q[2].forEach((o, j) => { const x = document.createElement('li'); x.textContent = '(' + 'ABCD'[j] + ') ' + o + (j === q[3] ? '　✔ 正確答案' : ''); if (j === q[3]) x.className = 'ok'; ol.appendChild(x); }); det.appendChild(ol); }
+      li.appendChild(det); Q.appendChild(li); }); };
+    draw(); if (!QB) loadQB().then(draw).catch(() => {});
+  }
+  $('waType').onchange = analyse; $('waCls').onchange = analyse;
+  $('waBox').addEventListener('toggle', () => { if ($('waBox').open) { clsOpts(); analyse(); } });
+  const waTick = () => { if ($('waBox').open) { clsOpts(); analyse(); } };
+  unsubs.push(onSnapshot(collection(db, 'progress'), () => setTimeout(waTick, 50), () => {}));
+
+  /* ---------- 匯出 CSV（Excel 開啟不會亂碼；開頭是 = + - @ 的文字加 ' 防止被當公式） ---------- */
+  const cell = v => { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  function saveCsv(name, data) { const b = new Blob(['﻿' + data.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name + '_' + today() + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+  const exMsg = (t, ok_) => { $('exMsg').textContent = t; $('exMsg').className = 'gerr' + (ok_ ? ' ok' : ''); };
+  $('exStu').onclick = () => {
+    const H = ['學號', '姓名', '梯次', '使用期限', '狀態', '已讀項目', '最後登入', '普通學科最高', '普通學科最近', '普通學科次數', '專業學科最高', '專業學科最近', '專業學科次數', '換證學科最高', '換證學科最近', '換證學科次數', '未讀項目'];
+    const out = [H]; rows.slice().sort((a, b) => (a.sid || '').localeCompare(b.sid || '')).forEach(g => { const exp = expStr(g.exp), n = left(exp), P = prog[g.id] || {}, it = P.items || {}, mk = P.mock || {};
+      const m = t => mk[t] ? [mk[t].best, mk[t].last, mk[t].n] : ['', '', 0];
+      out.push([g.sid, g.name, g.cls, exp, n < 0 ? '已到期' : '有效', ITEMS.filter(k => it[k]).length + '/' + ITEMS.length, P.last && P.last.toDate ? P.last.toDate().toLocaleString('zh-TW', { hour12: false }) : '', ...m('gen'), ...m('pro'), ...m('ren'), ITEMS.map((k, i) => it[k] ? '' : (i + 1)).filter(Boolean).join(' ')]); });
+    saveCsv('學員名單與成績', out); exMsg('已下載 ' + (out.length - 1) + ' 位學員。', true);
+  };
+  $('exLog').onclick = async () => { exMsg('讀取登入紀錄中…');
+    try { const sn = await getDocs(query(collection(db, 'loginlog'), orderBy('at', 'desc'), limit(5000)));
+      const out = [['登入時間', '學號', '姓名', '身分', 'IP', '城市', '地區', '國家', '裝置']]; sn.docs.forEach(d => { const l = d.data(); out.push([l.at && l.at.toDate ? l.at.toDate().toLocaleString('zh-TW', { hour12: false }) : '', l.sid, l.name, l.role === 'teacher' ? '老師' : '學員', l.ip, l.city, l.region, l.country, /Mobi|Android|iPhone|iPad/.test(l.ua || '') ? '手機／平板' : '電腦']); });
+      saveCsv('登入紀錄', out); exMsg('已下載 ' + (out.length - 1) + ' 筆登入紀錄。', true); } catch (x) { console.error(x); exMsg('匯出失敗：' + errText(x)); } };
+  $('exWa').onclick = async () => { const t = $('waType').value; analyse(); try { await loadQB(); } catch (x) {}
+    const out = [['考試類別', MKN[t]], ['梯次', $('waCls').value || '全部'], [], ['章節', '答對', '題數', '答對率']];
+    $('waCh').querySelectorAll('.warow').forEach((d, i) => { const m = d.querySelector('.wapct').textContent.match(/(\d+)%（(\d+)／(\d+)/); out.push([CHN[i + 1], m ? m[2] : '', m ? m[3] : '', m ? m[1] + '%' : '']); });
+    out.push([], ['答錯率', '答錯次數', '被考次數', '章節', '題目', '正確答案']);
+    waRows.forEach(([k, w, n, r]) => { const q = QB && (k[0] === 'r' ? QB.ren : QB.pro)[+k.slice(1)]; out.push([Math.round(r * 100) + '%', w, n, q ? CHN[q[0]] : '', q ? q[1] : k, q ? '(' + 'ABCD'[q[3]] + ') ' + q[2][q[3]] : '']); });
+    saveCsv('模擬考弱點分析', out); exMsg('已下載弱點分析。', true); };
 
   /* 課程內容上傳：切成多段存（每段 ≤ 25 萬字，避開單筆 1 MiB 上限） */
   const info = () => getDoc(doc(db, 'content', 'meta')).then(m => { $('cInfo').textContent = m.exists() ? '（目前版本上傳於 ' + m.data().at.toDate().toLocaleString('zh-TW') + '）' : '（目前還沒有內容）'; }).catch(() => {});

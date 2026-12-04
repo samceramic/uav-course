@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>無人機空域查詢</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  practical pre-flight check, calm and clear
+   IDEA   the CAA airspace chart pinned beside the launch point
+   PICTURE the map itself, large, with red and yellow zones
+   COLOUR and TYPE  course palette, Noto Sans TC
+   LAYOUT  title row, search bar, big map, results below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1720);--panel:light-dark(#f3f6f9,#16212c);--ink:light-dark(#13212f,#e6edf3);--mut:light-dark(#566577,#9cacbb);--line:light-dark(#d5dde5,#2a3a4a);
+--mag:light-dark(#b0136f,#f062b4);--blue:light-dark(#1f5fae,#6aa7f0);--grn:light-dark(#3f7d35,#86c779);--amb:light-dark(#a55a00,#f0a443);--amb-bg:light-dark(#fff3e0,#2e2312)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--panel);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.top a{color:var(--blue);font-weight:700;text-decoration:none}
+h1{font-size:clamp(24px,4.6vw,34px);line-height:1.15;margin:0 0 4px;text-wrap:balance}
+.card{background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.airq .aqsub{font-size:14px;color:var(--mut);margin:2px 0 10px}
+.aqbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.aqbar input{flex:1 1 260px;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.aqbar button{font:inherit;font-size:15px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-height:44px}
+.aqbar button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.aqlg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;margin:0 0 8px;align-items:center}
+.aqlg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.aqlg i.r{background:rgba(220,38,38,.45);border:1.5px solid #dc2626}.aqlg i.y{background:rgba(234,179,8,.5);border:1.5px solid #ca8a04}
+.aqlg label{cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.aqwrap{position:relative}
+.aqmap{height:clamp(320px,62vh,560px);border-radius:12px;border:1px solid var(--line);background:#dfe9f2;overflow:hidden;z-index:0}
+.aqhint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(15,23,42,.78);color:#fff;font-size:13px;padding:5px 12px;border-radius:999px;pointer-events:none;z-index:500;white-space:nowrap}
+.aqlist{margin:8px 0;display:flex;flex-wrap:wrap;gap:6px}
+.aqlist button{font:inherit;font-size:13.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.aqlist button b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.aqres{margin-top:10px}
+.aqres .aqh{font-weight:700;font-size:16px;margin:0 0 8px;padding:10px 12px;border-radius:10px}
+.aqh.ok{background:rgba(22,163,74,.12);color:#15803d;border:1px solid rgba(22,163,74,.4)}
+.aqh.no{background:rgba(220,38,38,.1);color:#b91c1c;border:1px solid rgba(220,38,38,.4)}
+.aqh.lim{background:rgba(234,179,8,.14);color:#a16207;border:1px solid rgba(202,138,4,.45)}
+.aqz{border:1px solid var(--line);border-left:5px solid #dc2626;border-radius:10px;padding:10px 12px;margin:0 0 8px;background:var(--panel)}
+.aqz.y{border-left-color:#ca8a04}.aqz.o{border-left-color:#2563eb}
+.aqz h5{margin:0 0 4px;font-size:15.5px}.aqz h5 span{font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:6px;color:#fff;background:#dc2626}
+.aqz.y h5 span{background:#ca8a04}.aqz.o h5 span{background:#2563eb}
+.aqz dl{display:grid;grid-template-columns:6.5em 1fr;gap:3px 10px;margin:6px 0 0;font-size:14px}
+.aqz dt{color:var(--mut)}.aqz dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.aqdis{font-size:13px;color:var(--mut);margin:10px 0 0;line-height:1.6}
+.leaflet-container{font:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="index.html">← 回課程首頁</a><small style="color:var(--mut)">無人機初學者入門・第 6 項 法規與空域</small></div>
+<h1>🗺️ 無人機空域查詢</h1>
+<div class="card">
+<div class="airq" id="airQ">
+<p class="aqsub" id="aqInfo">載入民航局圖資中…</p>
+<form class="aqbar" id="aqForm" autocomplete="off">
+<input id="aqIn" type="text" inputmode="search" placeholder="地名（例：清泉崗、日月潭）或座標 24.1478, 120.6736" aria-label="輸入地名或座標">
+<button type="submit" class="on">查詢</button><button type="button" id="aqMe">📍 我的位置</button>
+</form>
+<div class="aqlg"><span><i class="r"></i>紅區・禁止</span><span><i class="y"></i>黃區・限制</span><label><input type="checkbox" id="aqPk"> 國家公園</label><label><input type="checkbox" id="aqPt"> 商港</label></div>
+<div class="aqwrap"><div id="aqMap" class="aqmap" role="application" aria-label="空域地圖：點任一位置查詢"></div><div class="aqhint" id="aqHint">點地圖上任一點，查那裡能不能飛</div></div>
+<div id="aqList" class="aqlist" hidden></div>
+<div id="aqRes" class="aqres" aria-live="polite"></div>
+<p class="aqdis">圖資取自民航局「遙控無人機管理資訊系統」空域圖台（含各縣市政府公告區域、機場四周、飛航情報區限航區），經簡化後供教學查詢，邊界附近可能有幾公尺誤差。<b>實際起飛前，仍以 DRONE MAP APP、民航局及各縣市政府最新公告為準</b>；國家公園、商港等其他法規另有規定，請洽各管理機關。查不到任何區域，代表不在公告的紅、黃區內，仍要遵守 400 呎、日間、目視範圍內等操作限制。</p>
+</div>
+</div>
+</div>
+<script>
+/* ===== 空域查詢：民航局禁限航區圖資（airspace.json） ===== */
+{
+const box=document.getElementById('airQ');
+if(box){
+const det=box.closest('details');let started=false;
+const $a=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function loadCss(){return new Promise(r=>{const l=document.createElement('link');l.rel='stylesheet';l.href='leaflet.css';l.onload=l.onerror=r;document.head.appendChild(l);});}
+function loadJs(){return window.L?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='leaflet.js';s.onload=r;s.onerror=j;document.head.appendChild(s);});}
+async function getData(){const res=await fetch('airspace.json');if(!res.ok)throw new Error('HTTP '+res.status);
+  const rd=res.body&&res.body.getReader?res.body.getReader():null;if(!rd)return res.json();
+  const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$a('aqInfo').textContent='載入民航局圖資中… '+Math.round(got/1024)+' KB';}
+  const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length;}return JSON.parse(new TextDecoder().decode(all));}
+/* 解碼：整數（1e-5 度）差分 → [lat,lng] */
+function dec(r){const out=[];let x=0,y=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];out.push([y/1e5,x/1e5]);}return out;}
+function inRing(px,py,r){let c=false,x=0,y=0;const n=r.length/2;const X=new Array(n),Y=new Array(n);for(let i=0;i<n;i++){x+=r[2*i];y+=r[2*i+1];X[i]=x;Y[i]=y;}
+  for(let i=0,j=n-1;i<n;j=i++){if(((Y[i]>py)!==(Y[j]>py))&&(px<(X[j]-X[i])*(py-Y[i])/(Y[j]-Y[i])+X[i]))c=!c;}return c;}
+function hit(f,px,py){const b=f[f.length-2];if(px<b[0]||px>b[2]||py<b[1]||py>b[3])return false;let c=false;for(const r of f[f.length-1])if(inRing(px,py,r))c=!c;return c;}
+async function start(){
+  if(started)return;started=true;
+  try{await Promise.all([loadCss(),loadJs()]);}catch(e){$a('aqInfo').textContent='地圖程式載入失敗，請重新整理頁面。';return;}
+  let D;try{D=await getData();}catch(e){$a('aqInfo').textContent='圖資載入失敗，請重新整理頁面。';started=false;return;}
+  const S=D.s,red=D.zone.filter(z=>z[1]===0).length;
+  $a('aqInfo').textContent='圖資日期：'+D.at+'｜共 '+D.zone.length+' 處（紅區 '+red+'、黃區 '+(D.zone.length-red)+'）'+(D.temp.length?'＋臨時公告 '+D.temp.length+' 處':'')+'。點地圖、輸入地名或座標查詢。';
+  const map=L.map('aqMap',{preferCanvas:true,zoomControl:true,attributionControl:true,minZoom:6,maxZoom:18}).setView([23.7,120.95],7);
+  const rend=L.canvas({padding:.3,tolerance:2});
+  /* 底圖：可以連 OpenStreetMap 就用；連不到（例如 claude.ai 版）就只畫縣市邊界 */
+  let tiles=false;const t=new Image();t.onload=()=>{tiles=true;L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map).bringToBack();};t.src='https://tile.openstreetmap.org/7/107/55.png';
+  map.attributionControl.setPrefix('').addAttribution('圖資：交通部民用航空局');
+  const cty=L.layerGroup().addTo(map);
+  D.county.forEach(c=>{L.polygon(c[c.length-1].map(dec),{renderer:rend,color:'#64748b',weight:1,fillColor:'#f8fafc',fillOpacity:.55,interactive:false}).addTo(cty);});
+  const zl=L.layerGroup().addTo(map),polys=[];
+  const sty=z=>z[1]?{color:'#ca8a04',weight:1,fillColor:'#eab308',fillOpacity:.38}:{color:'#dc2626',weight:1,fillColor:'#ef4444',fillOpacity:.32};
+  [...D.zone,...D.temp].forEach(z=>{const p=L.polygon(z[z.length-1].map(dec),Object.assign({renderer:rend,interactive:false},sty(z)));p.addTo(zl);polys.push([z,p]);});
+  const mk=(arr,col)=>{const g=L.layerGroup();arr.forEach(z=>L.polygon(z[z.length-1].map(dec),{renderer:rend,color:col,weight:1.2,dashArray:'4 3',fillColor:col,fillOpacity:.12,interactive:false}).addTo(g));return g;};
+  const pk=mk(D.park,'#16a34a'),pt=mk(D.port,'#2563eb');
+  $a('aqPk').onchange=e=>e.target.checked?pk.addTo(map):pk.remove();
+  $a('aqPt').onchange=e=>e.target.checked?pt.addTo(map):pt.remove();
+  let pin=null,hl=null;
+  function zcard(z,tmp){const k=S[z[2]],y=z[1]===1;const rows=[['類別',k+(tmp?'（臨時公告）':'')],['主管機關',S[z[3]]],['申請／會商',S[z[4]]],['說明',S[z[5]]],['有效期間',(z[6]||z[7])?((z[6]||'—')+' 起 至 '+(z[7]||'—')):''],['聯絡方式',S[z[8]]],['罰則',S[z[9]]]].filter(r=>r[1]);
+    return '<div class="aqz'+(y?' y':'')+'"><h5><span>'+(y?'黃區・限制':'紅區・禁止')+'</span>'+esc(z[0])+'</h5><dl>'+rows.map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl></div>';}
+  function query(lat,lng,fly){
+    const px=Math.round(lng*1e5),py=Math.round(lat*1e5);
+    const zs=D.zone.filter(f=>hit(f,px,py)).map(f=>[f,0]).concat(D.temp.filter(f=>hit(f,px,py)).map(f=>[f,1])).sort((a,b)=>a[0][1]-b[0][1]);
+    const parks=D.park.filter(f=>hit(f,px,py)),ports=D.port.filter(f=>hit(f,px,py)),c=D.county.find(f=>hit(f,px,py));
+    if(pin)pin.remove();pin=L.circleMarker([lat,lng],{radius:8,color:'#0f172a',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(map);
+    if(hl){hl.remove();hl=null;}
+    if(fly)map.setView([lat,lng],Math.max(map.getZoom(),tiles?15:12));
+    $a('aqHint').hidden=true;
+    const where=(c?c[0]+'，':'')+'座標 '+lat.toFixed(5)+', '+lng.toFixed(5);
+    let h;
+    if(!zs.length)h='<p class="aqh ok">✅ 不在公告的紅區、黃區內（'+esc(where)+'）<br><small style="font-weight:400">仍要遵守：400 呎（約 120 公尺）以下、日出後到日落前、目視範圍內、不在人群上空。</small></p>';
+    else if(zs.some(x=>x[0][1]===0))h='<p class="aqh no">⛔ 位於禁止區域（紅區），一般民眾不能飛（'+esc(where)+'）</p>';
+    else h='<p class="aqh lim">⚠️ 位於限制區域（黃區），請看下方說明的限制條件（'+esc(where)+'）</p>';
+    h+=zs.map(x=>zcard(x[0],x[1])).join('');
+    h+=parks.map(f=>'<div class="aqz o"><h5><span>國家公園</span>'+esc(f[0])+'</h5><dl><dt>注意</dt><dd>另受國家公園法規範，起飛前請洽管理處'+(f[1]?'：'+esc(f[1]):'')+'</dd></dl></div>').join('');
+    h+=ports.map(f=>'<div class="aqz o"><h5><span>商港</span>'+esc(f[0])+'</h5><dl><dt>管理機關</dt><dd>'+esc(S[f[1]])+'</dd><dt>說明</dt><dd>'+esc(S[f[2]])+'</dd><dt>聯絡方式</dt><dd>'+esc(S[f[3]])+'</dd></dl></div>').join('');
+    $a('aqRes').innerHTML=h;
+  }
+  map.on('click',e=>query(e.latlng.lat,e.latlng.lng,false));
+  function show(z){const pp=polys.find(p=>p[0]===z);if(!pp)return;if(hl)hl.remove();hl=L.polygon(pp[1].getLatLngs(),{renderer:rend,color:'#0f172a',weight:3,fill:false,interactive:false}).addTo(map);
+    map.fitBounds(pp[1].getBounds(),{maxZoom:tiles?16:13,padding:[20,20]});const ct=pp[1].getBounds().getCenter();
+    $a('aqHint').hidden=true;if(pin){pin.remove();pin=null;}
+    $a('aqRes').innerHTML=zcard(z,D.temp.includes(z))+'<p class="aqsub">想知道某一點能不能飛，直接點地圖上那個位置。</p>';void ct;}
+  $a('aqForm').addEventListener('submit',e=>{e.preventDefault();const v=$a('aqIn').value.trim();const L_=$a('aqList');L_.hidden=true;L_.textContent='';if(!v)return;
+    const m=v.match(/(-?\d{1,3}\.\d+)\s*[,，\s]\s*(-?\d{1,3}\.\d+)/);
+    if(m){let a=+m[1],b=+m[2];if(a>90){const t_=a;a=b;b=t_;}if(a<20||a>27||b<116||b>124){$a('aqRes').innerHTML='<p class="aqh lim">座標不在台灣範圍內。請輸入「緯度, 經度」，例如 24.1478, 120.6736。</p>';return;}query(a,b,true);return;}
+    const q=v.replace(/台/g,'臺'),q2=v.replace(/臺/g,'台');
+    const hits=[...D.zone,...D.temp].filter(z=>z[0].includes(v)||z[0].includes(q)||z[0].includes(q2)||S[z[4]].includes(v));
+    if(!hits.length){$a('aqRes').innerHTML='<p class="aqh lim">找不到名稱含「'+esc(v)+'」的禁限航區。可以改用座標查詢（Google 地圖長按位置就會顯示座標），或直接在地圖上點選。</p>';return;}
+    if(hits.length===1){show(hits[0]);return;}
+    $a('aqRes').innerHTML='<p class="aqsub">找到 '+hits.length+' 處'+(hits.length>40?'，先列出前 40 處，可以輸入更精確的名稱':'')+'，點名稱看位置與規定：</p>';
+    hits.slice(0,40).forEach(z=>{const b=document.createElement('button');b.type='button';b.innerHTML='<b style="background:'+(z[1]?'#ca8a04':'#dc2626')+'"></b>';b.appendChild(document.createTextNode(z[0]));b.onclick=()=>show(z);L_.appendChild(b);});L_.hidden=false;});
+  $a('aqMe').onclick=()=>{const fail=()=>{$a('aqRes').innerHTML='<p class="aqh lim">這個頁面無法取得你的位置（瀏覽器拒絕定位，或在 claude.ai 預覽中不支援）。請改輸入座標：在 Google 地圖長按目前位置，就會看到「緯度, 經度」。</p>';};
+    if(!navigator.geolocation){fail();return;}$a('aqRes').innerHTML='<p class="aqsub">定位中…</p>';
+    try{navigator.geolocation.getCurrentPosition(p=>query(p.coords.latitude,p.coords.longitude,true),fail,{enableHighAccuracy:true,timeout:10000});}catch(e){fail();}};
+  if(det&&!det.open)det.addEventListener('toggle',()=>map.invalidateSize(),{once:true});
+  setTimeout(()=>map.invalidateSize(),200);
+}
+if(det&&!det.open)det.addEventListener('toggle',()=>{if(det.open)start();});else start();
+}
+}
+</script>
+<style id="protCss">
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none}
+#protMask{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(20,28,40,.96);color:#fff;font:700 20px/1.6 system-ui,sans-serif;text-align:center;padding:24px}
+body.prot-hide #protMask{display:flex}
+body.prot-hide>*:not(#protMask){filter:blur(18px)}
+#protWm{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.10;background-repeat:repeat}
+@media print{body>*{display:none!important}body::after{content:"本課程內容禁止列印";display:block;font:700 28px sans-serif;text-align:center;margin-top:40vh}}
+</style>
+<div id="protMask" role="alert"><div>🔒 本課程內容受保護<br><small style="font-weight:400;font-size:15px">禁止複製、列印與截圖。點一下畫面繼續閱讀。</small></div></div>
+<script>
+(function(){
+  var B=document.body,M=document.getElementById('protMask');
+  function hide(){B.classList.add('prot-hide');}
+  function show(){B.classList.remove('prot-hide');}
+  M.addEventListener('click',show);
+  ['copy','cut','contextmenu','dragstart','selectstart'].forEach(function(ev){
+    document.addEventListener(ev,function(e){var t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;e.preventDefault();},true);
+  });
+  document.addEventListener('keydown',function(e){
+    var k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;
+    if(k==='printscreen'){hide();try{navigator.clipboard.writeText('本課程內容禁止截圖').catch(function(){});}catch(x){}e.preventDefault();return;}
+    if(c&&e.shiftKey&&(k==='s'||k==='3'||k==='4'||k==='5'||k==='i'||k==='c'||k==='j')){hide();e.preventDefault();return;}
+    if(c&&(k==='p'||k==='s'||k==='u'||(k==='c'||k==='x'||k==='a')&&!(e.target.closest&&e.target.closest('input,textarea')))){e.preventDefault();}
+    if(k==='f12'){e.preventDefault();}
+  },true);
+  document.addEventListener('keyup',function(e){if((e.key||'').toLowerCase()==='printscreen'){hide();try{navigator.clipboard.writeText('本課程內容禁止截圖').catch(function(){});}catch(x){}}},true);
+  window.addEventListener('beforeprint',hide);
+  /* 視窗失去焦點（例如切到截圖工具）時遮住內容；點進影片 iframe 不算 */
+  window.addEventListener('blur',function(){setTimeout(function(){var a=document.activeElement;if(a&&a.tagName==='IFRAME')return;hide();},60);});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)hide();});
+  /* 浮水印：GitHub 版登入後會填入學員姓名學號 */
+  window.__uavWatermark=function(txt){
+    var w=document.getElementById('protWm');if(!w){w=document.createElement('div');w.id='protWm';B.appendChild(w);}
+    var s='<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><text x="10" y="110" transform="rotate(-24 160 90)" font-size="18" font-family="sans-serif" fill="#000">'+String(txt).replace(/[<&>"]/g,'')+'</text></svg>';
+    w.style.backgroundImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)+'")';
+  };
+})();
+</script>
+
+</body>
+</html>

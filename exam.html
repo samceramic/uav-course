@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>學科模擬考</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  calm exam room: one question, nothing else competing
+   IDEA   the official computer-based test screen, made friendlier
+   PICTURE a single large question card with a progress rail and clock
+   COLOUR and TYPE  the course palette (blue, magenta accent), Noto Sans TC
+   LAYOUT  one centred column, max 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1720);--panel:light-dark(#f3f6f9,#16212c);--ink:light-dark(#13212f,#e6edf3);--mut:light-dark(#566577,#9cacbb);--line:light-dark(#d5dde5,#2a3a4a);
+--mag:light-dark(#b0136f,#f062b4);--blue:light-dark(#1f5fae,#6aa7f0);--grn:light-dark(#3f7d35,#86c779);--amb:light-dark(#a55a00,#f0a443);--amb-bg:light-dark(#fff3e0,#2e2312)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--panel);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.top a{color:var(--blue);font-weight:700;text-decoration:none}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
+.lead{margin:0 0 16px;color:var(--mut)}
+.card{background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:18px 18px 20px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin:14px 0}
+.types button{font:inherit;display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-height:44px;padding:16px;border-radius:14px;border:1.5px solid var(--line);border-top:5px solid var(--blue);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.types button:hover,.types button:focus-visible{border-color:var(--blue);outline:none}
+.types b{font-size:18px}.types span{font-weight:700;color:var(--blue)}.types small{color:var(--mut);font-size:13.5px}
+.note{font-size:13.5px;color:var(--mut);margin:8px 0 0}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.bar b{font-size:15px}.time{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;color:var(--blue);font-size:18px}.time.low{color:var(--mag)}
+.rail{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:16px}.rail i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.chap{display:inline-block;font-size:13px;font-weight:700;color:var(--mag);background:color-mix(in srgb,var(--mag) 10%,transparent);border-radius:999px;padding:1px 10px;margin-bottom:8px}
+.qn{font-size:14px;color:var(--mut);margin:0}
+.qt{font-size:19px;font-weight:700;line-height:1.6;margin:4px 0 14px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16.5px;text-align:left;cursor:pointer;line-height:1.55}
+.opt:hover{border-color:var(--blue)}.opt:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.opt.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--bg))}.opt.sel .k{background:var(--blue);border-color:var(--blue);color:#fff}
+.act{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:18px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:8px 22px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn.pri:disabled{opacity:.4;cursor:not-allowed}
+.btn.warn{background:var(--mag);border-color:var(--mag);color:#fff}
+.hint{font-size:13.5px;color:var(--mut)}
+.score{font-size:clamp(40px,10vw,64px);font-weight:900;line-height:1;margin:6px 0}.score.ok{color:var(--grn)}.score.bad{color:var(--mag)}
+.verd{font-size:18px;font-weight:700;margin:4px 0 12px}
+.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:8px;margin:10px 0 18px}
+.chs div{background:var(--panel);border-radius:10px;padding:8px 12px}.chs b{display:block;font-size:13px;color:var(--mut);font-weight:500}.chs span{font-size:20px;font-weight:800}
+h2{font-size:20px;margin:18px 0 8px}
+.wq{border:1.5px solid var(--line);border-left:5px solid var(--mag);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--bg)}
+.wq p{margin:0 0 8px;font-weight:700}.wq .meta{font-weight:500;font-size:13px;color:var(--mut);margin:0 0 4px}
+.wq ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.wq li{padding:5px 10px;border-radius:8px;font-size:15px}
+.wq li.mine{background:color-mix(in srgb,var(--mag) 12%,transparent);color:var(--mag);font-weight:700}
+.wq li.right{background:color-mix(in srgb,var(--grn) 14%,transparent);color:var(--grn);font-weight:700}
+.wq li em{font-style:normal;font-size:12.5px;margin-left:6px;padding:0 6px;border-radius:999px;border:1px solid currentColor}
+.allok{padding:14px;border-radius:12px;background:color-mix(in srgb,var(--grn) 12%,transparent);color:var(--grn);font-weight:700}
+.conf{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--amb-bg);border:1.5px solid var(--amb);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){.qt{font-size:17.5px}.opt{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.rail i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="index.html#i7">← 回到課程</a><span class="hint">民航局公開題庫・AC 107-004B 學科測驗規範</span></div>
+
+<section id="pick">
+<h1>學科模擬考</h1>
+<p class="lead">四大章節（民用航空法及相關法規、基礎飛行原理、氣象、緊急處置與飛行決策）各出 25%，四選一，80 分及格。一次一題，選好答案再按「下一題」，全部作答完才評分。</p>
+<div class="card">
+<div class="types">
+<button type="button" data-t="gen"><b>普通操作證學科</b><span>20 題・30 分鐘</span><small>每章 5 題</small></button>
+<button type="button" data-t="pro"><b>專業操作證學科</b><span>40 題・60 分鐘</span><small>每章 10 題</small></button>
+<button type="button" data-t="ren"><b>屆期換證學科</b><span>40 題・60 分鐘</span><small>每章 10 題</small></button>
+</div>
+<p id="msg" class="hint" role="status"></p>
+<p class="note">題庫版本：專業操作證 114.5.28、普通操作證 115.2.2、屆期換證 115.4.7。屆期換證題庫原本沒有分章，本頁依題目主題歸入四大章節出題。</p>
+</div>
+</section>
+
+<section id="exam" hidden>
+<div class="card">
+<div class="bar"><b id="title"></b><span id="time" class="time"></span></div>
+<div class="rail"><i id="rail"></i></div>
+<span id="chap" class="chap"></span>
+<p id="qn" class="qn"></p>
+<p id="qt" class="qt"></p>
+<div id="opts" class="opts" role="radiogroup" aria-labelledby="qt"></div>
+<div class="act"><button type="button" id="quit" class="btn">放棄</button><span id="need" class="hint">請先選一個答案</span><button type="button" id="next" class="btn pri" disabled>下一題</button></div>
+<div id="conf" class="conf" hidden><span>確定放棄這次考試？作答紀錄不會保留。</span><button type="button" id="quitYes" class="btn warn">放棄</button><button type="button" id="quitNo" class="btn">繼續作答</button></div>
+</div>
+</section>
+
+<section id="res" hidden>
+<div class="card">
+<p id="auto" class="hint" hidden>時間到，已自動交卷。</p>
+<b id="rTitle"></b>
+<div id="score" class="score"></div>
+<p id="verd" class="verd"></p>
+<div id="chs" class="chs"></div>
+<div class="act" style="margin-top:0"><button type="button" id="again" class="btn pri">再考一次</button><a class="btn" href="index.html#i7" style="text-decoration:none;display:inline-flex;align-items:center">回到課程</a></div>
+</div>
+<h2 id="wTitle"></h2>
+<div id="wrong"></div>
+</section>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const TYPES={gen:{t:'普通操作證學科',n:20,min:30},pro:{t:'專業操作證學科',n:40,min:60},ren:{t:'屆期換證學科',n:40,min:60}};
+const CHN=['','民用航空法及相關法規','基礎飛行原理','氣象','緊急處置與飛行決策'];
+const L='ABCD';
+let QB=null,X=null,timer=0;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const show=id=>['pick','exam','res'].forEach(k=>$(k).hidden=k!==id);
+async function bank(){if(QB)return QB;const r=await fetch('qbank.json');if(!r.ok)throw new Error(r.status);QB=await r.json();return QB;}
+function pool(t){return t==='pro'?QB.pro:t==='gen'?QB.gen.map(i=>QB.pro[i]):QB.ren;}
+function draw(t){const P=pool(t),per=TYPES[t].n/4,out=[];for(let c=1;c<=4;c++)out.push(...shuf(P.filter(q=>q[0]===c)).slice(0,per));return out;}
+async function start(t){$('msg').textContent='載入題庫中…';
+ try{await bank();}catch(e){$('msg').textContent='題庫載入失敗，請重新整理頁面再試。';return;}
+ $('msg').textContent='';const T=TYPES[t];X={t,qs:draw(t),ans:[],i:0,left:T.min*60};
+ $('title').textContent=T.t+'・'+T.n+' 題';$('conf').hidden=true;show('exam');render();
+ clearInterval(timer);tick();timer=setInterval(tick,1000);window.scrollTo(0,0);}
+function render(){const q=X.qs[X.i],n=X.qs.length;
+ $('rail').style.width=(X.i/n*100)+'%';
+ $('chap').textContent='第'+'一二三四'[q[0]-1]+'章　'+CHN[q[0]];
+ $('qn').textContent='第 '+(X.i+1)+' 題／共 '+n+' 題';$('qt').textContent=q[1];
+ const box=$('opts');box.textContent='';
+ q[2].forEach((o,k)=>{const b=document.createElement('button');b.type='button';b.className='opt'+(X.ans[X.i]===k?' sel':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',X.ans[X.i]===k);
+  const s=document.createElement('span');s.className='k';s.textContent=L[k];b.append(s,document.createTextNode(o));
+  b.onclick=()=>{X.ans[X.i]=k;render();$('next').focus();};box.appendChild(b);});
+ const has=X.ans[X.i]!=null;$('next').disabled=!has;$('need').hidden=has;
+ $('next').textContent=X.i===n-1?'交卷評分':'下一題';}
+function tick(){if(!X)return;$('time').textContent='⏱ '+fmt(X.left);$('time').classList.toggle('low',X.left<=300);if(X.left<=0){finish(true);return;}X.left--;}
+$('next').onclick=()=>{if(X.ans[X.i]==null)return;if(X.i<X.qs.length-1){X.i++;render();window.scrollTo(0,0);}else finish(false);};
+function finish(auto){clearInterval(timer);const T=TYPES[X.t],n=X.qs.length;let ok=0;const byc={1:[0,0],2:[0,0],3:[0,0],4:[0,0]};
+ X.qs.forEach((q,i)=>{const r=X.ans[i]===q[3];if(r)ok++;byc[q[0]][1]++;if(r)byc[q[0]][0]++;});
+ const sc=Math.round(ok/n*1000)/10,pass=sc>=80;
+ $('auto').hidden=!auto;$('rTitle').textContent=T.t+'　答對 '+ok+'／'+n+' 題';
+ $('score').textContent=sc+' 分';$('score').className='score '+(pass?'ok':'bad');$('verd').textContent=pass?'✅ 及格！':'❌ 未達 80 分，再加油。';
+ const ch=$('chs');ch.textContent='';for(let c=1;c<=4;c++){const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=CHN[c];s.textContent=byc[c][0]+'／'+byc[c][1];d.append(b,s);ch.appendChild(d);}
+ const W=$('wrong');W.textContent='';const wr=X.qs.map((q,i)=>[q,i]).filter(([q,i])=>X.ans[i]!==q[3]);
+ $('wTitle').textContent=wr.length?'答錯的題目（'+wr.length+' 題）':'';
+ if(!wr.length){const d=document.createElement('div');d.className='allok';d.textContent='全部答對，太厲害了！';W.appendChild(d);}
+ wr.forEach(([q,i])=>{const d=document.createElement('div');d.className='wq';
+  const m=document.createElement('p');m.className='meta';m.textContent='第 '+(i+1)+' 題・'+CHN[q[0]];
+  const p=document.createElement('p');p.textContent=q[1];const ol=document.createElement('ol');
+  q[2].forEach((o,k)=>{const li=document.createElement('li');li.textContent='('+L[k]+') '+o;
+   if(k===q[3]){li.className='right';const e=document.createElement('em');e.textContent='正確答案';li.appendChild(e);}
+   else if(k===X.ans[i]){li.className='mine';const e=document.createElement('em');e.textContent='你的答案';li.appendChild(e);}
+   ol.appendChild(li);});
+  if(X.ans[i]==null){const li=document.createElement('li');li.className='mine';li.textContent='（未作答）';ol.appendChild(li);}
+  d.append(m,p,ol);W.appendChild(d);});
+ show('res');window.scrollTo(0,0);
+ try{document.dispatchEvent(new CustomEvent('uavmock',{detail:{type:X.t,score:sc,pass}}));}catch(e){}
+ X=null;}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>start(b.dataset.t));
+$('quit').onclick=()=>{$('conf').hidden=false;};$('quitNo').onclick=()=>{$('conf').hidden=true;};
+$('quitYes').onclick=()=>{clearInterval(timer);X=null;show('pick');};
+$('again').onclick=()=>{show('pick');window.scrollTo(0,0);};
+document.addEventListener('keydown',e=>{if(!X||$('exam').hidden)return;const k='abcd1234'.indexOf(e.key.toLowerCase());if(k>=0&&!e.ctrlKey&&!e.metaKey){X.ans[X.i]=k%4;render();}else if(e.key==='Enter'&&X.ans[X.i]!=null&&document.activeElement.tagName!=='BUTTON'){$('next').click();}});
+}
+</script>
+<style id="protCss">
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none}
+#protMask{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(20,28,40,.96);color:#fff;font:700 20px/1.6 system-ui,sans-serif;text-align:center;padding:24px}
+body.prot-hide #protMask{display:flex}
+body.prot-hide>*:not(#protMask){filter:blur(18px)}
+#protWm{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.10;background-repeat:repeat}
+@media print{body>*{display:none!important}body::after{content:"本課程內容禁止列印";display:block;font:700 28px sans-serif;text-align:center;margin-top:40vh}}
+</style>
+<div id="protMask" role="alert"><div>🔒 本課程內容受保護<br><small style="font-weight:400;font-size:15px">禁止複製、列印與截圖。點一下畫面繼續閱讀。</small></div></div>
+<script>
+(function(){
+  var B=document.body,M=document.getElementById('protMask');
+  function hide(){B.classList.add('prot-hide');}
+  function show(){B.classList.remove('prot-hide');}
+  M.addEventListener('click',show);
+  ['copy','cut','contextmenu','dragstart','selectstart'].forEach(function(ev){
+    document.addEventListener(ev,function(e){var t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;e.preventDefault();},true);
+  });
+  document.addEventListener('keydown',function(e){
+    var k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;
+    if(k==='printscreen'){hide();try{navigator.clipboard.writeText('本課程內容禁止截圖').catch(function(){});}catch(x){}e.preventDefault();return;}
+    if(c&&e.shiftKey&&(k==='s'||k==='3'||k==='4'||k==='5'||k==='i'||k==='c'||k==='j')){hide();e.preventDefault();return;}
+    if(c&&(k==='p'||k==='s'||k==='u'||(k==='c'||k==='x'||k==='a')&&!(e.target.closest&&e.target.closest('input,textarea')))){e.preventDefault();}
+    if(k==='f12'){e.preventDefault();}
+  },true);
+  document.addEventListener('keyup',function(e){if((e.key||'').toLowerCase()==='printscreen'){hide();try{navigator.clipboard.writeText('本課程內容禁止截圖').catch(function(){});}catch(x){}}},true);
+  window.addEventListener('beforeprint',hide);
+  /* 視窗失去焦點（例如切到截圖工具）時遮住內容；點進影片 iframe 不算 */
+  window.addEventListener('blur',function(){setTimeout(function(){var a=document.activeElement;if(a&&a.tagName==='IFRAME')return;hide();},60);});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)hide();});
+  /* 浮水印：GitHub 版登入後會填入學員姓名學號 */
+  window.__uavWatermark=function(txt){
+    var w=document.getElementById('protWm');if(!w){w=document.createElement('div');w.id='protWm';B.appendChild(w);}
+    var s='<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><text x="10" y="110" transform="rotate(-24 160 90)" font-size="18" font-family="sans-serif" fill="#000">'+String(txt).replace(/[<&>"]/g,'')+'</text></svg>';
+    w.style.backgroundImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)+'")';
+  };
+})();
+</script>
+
+<script type="module" src="exam-auth.js"></script>
+</body>
+</html>

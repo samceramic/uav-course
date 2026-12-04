@@ -550,7 +550,7 @@ details[open] .mc .mi{animation:miPop .6s both;animation-delay:calc(var(--d) + .
 .mm-compass{animation:mmComp 1.2s ease-in-out infinite}@keyframes mmComp{0%{transform:rotate(-40deg)}30%{transform:rotate(70deg)}60%{transform:rotate(-80deg)}100%{transform:rotate(-40deg)}}
 .mm-sig{animation:mmFlow 1s linear infinite}
 @media(prefers-reduced-motion:reduce){.memo *{animation:none!important}}
-.lgin input{text-transform:none;letter-spacing:0;font-size:16px;width:13em}.lgin input[type=file]{border:0;width:auto;padding:0;background:none}.pcell{white-space:nowrap}.pbar{display:inline-block;width:60px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;margin-right:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--grn)}.plink{font:inherit;font-size:13px;margin-left:6px;padding:1px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--blue);cursor:pointer}.pdet td{background:var(--bg)}.pgrid{display:flex;flex-wrap:wrap;gap:4px 8px;margin:4px 0}.pgrid span{font-size:13px;padding:1px 8px;border-radius:999px;border:1px solid var(--line)}.pgrid .pok{border-color:var(--grn);color:var(--grn);font-weight:700}.pgrid .pno{color:var(--mut)}.pq{margin:4px 0;font-size:13.5px}.pbadge{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--grn);font-size:13.5px;font-weight:700}details.it.seen>summary>b::after{content:"\2713";margin-left:4px;font-size:.75em;color:var(--grn)}</style>
+#simP [data-k="pTimer"].big{font-size:22px;font-weight:900}#simP .ptabs .pall{border-color:var(--mag);color:var(--mag);font-weight:700}#simP .ptabs .pall[aria-selected="true"]{background:var(--mag);color:#fff}.lgin input{text-transform:none;letter-spacing:0;font-size:16px;width:13em}.lgin input[type=file]{border:0;width:auto;padding:0;background:none}.pcell{white-space:nowrap}.pbar{display:inline-block;width:60px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;margin-right:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--grn)}.plink{font:inherit;font-size:13px;margin-left:6px;padding:1px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--blue);cursor:pointer}.pdet td{background:var(--bg)}.pgrid{display:flex;flex-wrap:wrap;gap:4px 8px;margin:4px 0}.pgrid span{font-size:13px;padding:1px 8px;border-radius:999px;border:1px solid var(--line)}.pgrid .pok{border-color:var(--grn);color:var(--grn);font-weight:700}.pgrid .pno{color:var(--mut)}.pq{margin:4px 0;font-size:13.5px}.pbadge{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--grn);font-size:13.5px;font-weight:700}.stbox{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.stbox div{flex:1;min-width:110px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:center}.stbox b{display:block;font-size:26px;color:var(--blue)}.stbox span{font-size:13px;color:var(--mut)}.privnote{font-size:12.5px;color:var(--mut);margin:4px 0 0}details.it.seen>summary>b::after{content:"\2713";margin-left:4px;font-size:.75em;color:var(--grn)}</style>
 </head>
 <body>
 <header class="band"><div class="wrap">
@@ -869,7 +869,7 @@ details[open] .mc .mi{animation:miPop .6s both;animation-delay:calc(var(--d) + .
 <g data-k="pCd" style="display:none" pointer-events="none"><circle r="46" class="cdbg"/><text y="17" text-anchor="middle" class="cdt"></text></g>
 </svg>
 <p id="pCapP" data-k="pCap" class="pcap" aria-live="polite"></p>
-<div class="pctl"><button type="button" data-k="pPlay">暫停</button><button type="button" data-k="pRe">重播</button><small>俯視示意，紅色三角為機頭；流程依民航局 AC 107-005D 附錄 4（無人多旋翼機基本級），距離以級別 I 示意，實際以監評人員指示為準。</small></div>
+<div class="pctl"><button type="button" data-k="pPlay">暫停</button><button type="button" data-k="pRe">重播</button><button type="button" data-k="pSnd" aria-pressed="false">🔇 聲音：關</button><small>俯視示意，紅色三角為機頭；流程依民航局 AC 107-005D 附錄 4（無人多旋翼機基本級），距離以級別 I 示意，實際以監評人員指示為準。</small></div>
 </div>
 <div class="gexp"><h5 style="margin:16px 0 6px">專業高級：三組考什麼</h5><div class="tbl"><table><thead><tr><th>組別</th><th>開放的作業</th><th>主要術科</th></tr></thead><tbody>
 <tr><td><b>G1</b></td><td>400 呎以上、視距外、夜間飛行</td><td>設定飛行任務、矩形航線（燈號識別）、看畫面飛（儀表飛行）、自動飛航線</td></tr>
@@ -1042,6 +1042,7 @@ details[open] .mc .mi{animation:miPop .6s both;animation-delay:calc(var(--d) + .
 <h4 style="margin:18px 0 0">農藥代噴技術人員訓練科目（需額外權限）</h4>
 <div class="tlogin"><button type="button" id="sBtn" class="on">🎓 學生登入</button><button type="button" id="tBtn">👩‍🏫 老師登入</button><button type="button" id="pwBtn" hidden>🔑 修改密碼</button><button type="button" id="oBtn" hidden>登出</button><span id="tMsg" role="status"></span></div>
 <div id="acc" class="acc"><p id="accMsg" class="accmsg">連線中…</p><div id="accAct"></div></div>
+<p class="privnote">🔒 本課程內容受保護，禁止複製、列印與截圖。為了保護帳號安全，登入時會記錄登入時間、IP 位址與概略地區，只有老師看得到。</p>
 <div id="tch" class="tch" hidden>
  <h5>老師：學員管理</h5>
  <div id="gForm" class="gform">
@@ -1055,6 +1056,11 @@ details[open] .mc .mi{animation:miPop .6s both;animation-delay:calc(var(--d) + .
  </div>
  <p class="tlbl">新增後系統會產生一組「初始密碼」，只會顯示這一次，請抄給學員。學員用「學號＋密碼」登入，登入後可以自己修改密碼；期限到了自動不能看。學員忘記密碼時按「重設密碼」。「學習進度」顯示學員看過幾項（共 13 項）與最後登入日期，按「詳情」看哪幾項還沒讀、小測驗答對幾題。</p>
  <div class="tbl"><table class="roster"><thead><tr><th>學號</th><th>姓名</th><th>梯次</th><th>使用期限</th><th>學習進度</th><th>狀態</th><th></th></tr></thead><tbody id="gRows"><tr><td colspan="7">載入中…</td></tr></tbody></table></div>
+ <h5 style="margin-top:18px">瀏覽統計與登入紀錄</h5>
+ <div class="stbox"><div><b id="stV">—</b><span>總瀏覽次數</span></div><div><b id="stT">—</b><span>今日瀏覽</span></div><div><b id="stO">—</b><span>目前線上人數</span></div></div>
+ <p id="stOl" class="tlbl"></p>
+ <p class="tlbl">瀏覽次數：每開一次網頁算一次（同一分頁重新整理不重複算）。線上人數：已登入、且 2 分半內有動作的人。登入紀錄顯示最近 100 筆；IP 地區是概略位置（多半只到縣市，行動網路可能顯示電信機房所在地），僅供參考。</p>
+ <div class="tbl"><table class="roster"><thead><tr><th>登入時間</th><th>姓名（學號）</th><th>IP</th><th>概略地區</th><th>裝置</th></tr></thead><tbody id="lgRows"><tr><td colspan="5">載入中…</td></tr></tbody></table></div>
  <h5 style="margin-top:18px">課程內容檔</h5>
  <p class="tlbl">訓練科目的內容不放在網頁裡，而是存在資料庫，只有老師和期限內的學員讀得到。第一次設定或內容更新時，選取 <code>content.html</code> 上傳。<span id="cInfo"></span></p>
  <div class="codein lgin"><input type="file" id="cFile" accept=".html,text/html"><button type="button" id="cUp" class="on">上傳內容</button></div>
@@ -1757,15 +1763,15 @@ const S=[];
 S.push({n:'定點起降與四面停懸',f:A,max:3,seg:[
  {p:A.H,y:0,h:0,d:1.2,c:'起飛前：機頭朝外（遠離操作手），確認周遭淨空。'},
  {p:A.H,y:0,h:1.5,d:2,c:go321},
- {p:A.H,y:0,h:1.5,d:2.2,c:'朝外停懸。',t:'停懸 ≥ 5 秒'},
+ {p:A.H,y:0,h:1.5,d:5,c:'朝外停懸。',t:'停懸 ≥ 5 秒'},
  {p:A.H,y:90,h:1.5,d:1.2,c:'機頭順時針轉 90°。'},
- {p:A.H,y:90,h:1.5,d:2.2,c:'側面停懸（機頭朝右）。',t:'停懸 ≥ 5 秒'},
+ {p:A.H,y:90,h:1.5,d:5,c:'側面停懸（機頭朝右）。',t:'停懸 ≥ 5 秒'},
  {p:A.H,y:180,h:1.5,d:1.2,c:'再順時針轉 90°。'},
- {p:A.H,y:180,h:1.5,d:2.2,c:'朝內停懸：機頭對著自己，左右前後都要反過來想。',t:'停懸 ≥ 5 秒'},
+ {p:A.H,y:180,h:1.5,d:5,c:'朝內停懸：機頭對著自己，左右前後都要反過來想。',t:'停懸 ≥ 5 秒'},
  {p:A.H,y:270,h:1.5,d:1.2,c:'再順時針轉 90°。'},
- {p:A.H,y:270,h:1.5,d:2.2,c:'另一側停懸（機頭朝左）。',t:'停懸 ≥ 5 秒'},
+ {p:A.H,y:270,h:1.5,d:5,c:'另一側停懸（機頭朝左）。',t:'停懸 ≥ 5 秒'},
  {p:A.H,y:360,h:1.5,d:1.2,c:'轉回朝外。'},
- {p:A.H,y:360,h:1.5,d:2,c:'朝外停懸。',t:'停懸 ≥ 5 秒'},
+ {p:A.H,y:360,h:1.5,d:5,c:'朝外停懸。',t:'停懸 ≥ 5 秒'},
  {p:A.H,y:360,h:0,d:2.2,c:'朝外降回 H，腳架不得超出標示範圍，口誦「結束」。'}]});
 /* 2 側面懸停及前進、後退：機頭朝左、朝右各四段停懸 */
 {const h=1.5,F='前進 6 公尺',K='後退 12 公尺';
@@ -1773,26 +1779,26 @@ S.push({n:'側面懸停與前進後退',f:A,max:3,seg:[
  {p:A.H,y:0,h:0,d:1,c:'機頭朝外，準備起飛。'},
  {p:A.H,y:0,h,d:1.8,c:go321},
  {p:A.H,y:-90,h,d:1.2,c:'機頭轉向左，變成側面對著操作手。'},
- {p:A.H,y:-90,h,d:1.8,c:'H 上方側面定點停懸。',t:'① 停懸 ≥ 5 秒'},
+ {p:A.H,y:-90,h,d:5,c:'H 上方側面定點停懸。',t:'① 停懸 ≥ 5 秒'},
  {p:A.P3,y:-90,h,d:2.4,c:F+'（往機頭方向，看起來是往左）到 P3 上方。'},
- {p:A.P3,y:-90,h,d:1.8,c:'P3 上方側面停懸，不要衝過頭。',t:'② 停懸 ≥ 5 秒'},
+ {p:A.P3,y:-90,h,d:5,c:'P3 上方側面停懸，不要衝過頭。',t:'② 停懸 ≥ 5 秒'},
  {p:A.P7,y:-90,h,d:4,c:K+'到 P7 上方：機頭方向不變，等速倒退。'},
- {p:A.P7,y:-90,h,d:1.8,c:'P7 上方側面停懸。',t:'③ 停懸 ≥ 5 秒'},
+ {p:A.P7,y:-90,h,d:5,c:'P7 上方側面停懸。',t:'③ 停懸 ≥ 5 秒'},
  {p:A.H,y:-90,h,d:2.4,c:F+'回到 H 上方。'},
- {p:A.H,y:-90,h,d:1.8,c:'H 上方側面停懸。',t:'④ 停懸 ≥ 5 秒'},
+ {p:A.H,y:-90,h,d:5,c:'H 上方側面停懸。',t:'④ 停懸 ≥ 5 秒'},
  {p:A.H,y:0,h,d:1,c:'機頭轉回朝外……'},
  {p:A.H,y:90,h,d:1,c:'……再轉向右，換另一側練。'},
- {p:A.H,y:90,h,d:1.8,c:'H 上方側面停懸（機頭朝右）。',t:'⑤ 停懸 ≥ 5 秒'},
+ {p:A.H,y:90,h,d:5,c:'H 上方側面停懸（機頭朝右）。',t:'⑤ 停懸 ≥ 5 秒'},
  {p:A.P7,y:90,h,d:2.4,c:F+'（這次往右）到 P7 上方。'},
- {p:A.P7,y:90,h,d:1.8,c:'P7 上方側面停懸。',t:'⑥ 停懸 ≥ 5 秒'},
+ {p:A.P7,y:90,h,d:5,c:'P7 上方側面停懸。',t:'⑥ 停懸 ≥ 5 秒'},
  {p:A.P3,y:90,h,d:4,c:K+'到 P3 上方。'},
- {p:A.P3,y:90,h,d:1.8,c:'P3 上方側面停懸。',t:'⑦ 停懸 ≥ 5 秒'},
+ {p:A.P3,y:90,h,d:5,c:'P3 上方側面停懸。',t:'⑦ 停懸 ≥ 5 秒'},
  {p:A.H,y:90,h,d:2.4,c:F+'回到 H 上方。'},
- {p:A.H,y:90,h,d:1.8,c:'H 上方側面停懸。',t:'⑧ 停懸 ≥ 5 秒'},
+ {p:A.H,y:90,h,d:5,c:'H 上方側面停懸。',t:'⑧ 停懸 ≥ 5 秒'},
  {p:A.H,y:0,h,d:1.2,c:'機頭轉回朝外。'},
  {p:A.H,y:0,h:0,d:2,c:'朝外降回 H，腳架不得超出標示範圍，口誦「結束」。'}]});}
 /* 3 8 字水平圓 */
-{const sg=[{p:A.H,y:0,h:0,d:1,c:'機頭朝外，準備起飛。'},{p:A.H,y:0,h:1.5,d:1.8,c:go321},{p:A.H,y:0,h:1.5,d:1.8,c:'H 上方朝外停懸。',t:'停懸 ≥ 5 秒'},{p:A.P4,y:0,h:1.5,d:2,c:'前進到中央交叉點 P4。'}];
+{const sg=[{p:A.H,y:0,h:0,d:1,c:'機頭朝外，準備起飛。'},{p:A.H,y:0,h:1.5,d:1.8,c:go321},{p:A.H,y:0,h:1.5,d:5,c:'H 上方朝外停懸。',t:'停懸 ≥ 5 秒'},{p:A.P4,y:0,h:1.5,d:2,c:'前進到中央交叉點 P4。'}];
  const N=48;for(let i=1;i<=N;i++){const th=i/N*2*Math.PI;sg.push({p:[A.cl[0]+A.r*Math.cos(th),A.cl[1]-A.r*Math.sin(th)],y:-th*180/Math.PI,h:1.5,d:.16,c:'左圓逆時針：P4 → P1 → P2 → P3 → P4，機頭一律朝飛行方向。'});}
  for(let i=1;i<=N;i++){const th=Math.PI-i/N*2*Math.PI;sg.push({p:[A.cr[0]+A.r*Math.cos(th),A.cr[1]-A.r*Math.sin(th)],y:-360+Math.atan2(Math.sin(th),-Math.cos(th))*180/Math.PI,h:1.5,d:.16,c:'右圓順時針：P4 → P5 → P6 → P7 → P4，兩圓等高、等速、大小對稱。'});}
  sg.push({p:A.H,y:-360,h:1.5,d:2,c:'後退回到 H 上方。'},{p:A.H,y:-360,h:1.5,d:1.6,c:'機頭朝外停懸，口誦「結束」。',t:'停懸'});
@@ -1802,7 +1808,7 @@ const L=70,R=470,T=150,Y=250;
 const five=[
  {p:B.H,y:0,h:0,d:1,c:'機頭朝外，準備起飛。'},
  {p:B.H,y:0,h:1.5,d:1.6,c:go321},
- {p:B.H,y:0,h:1.5,d:1.6,c:'H 上方朝外停懸。',t:'停懸 ≥ 5 秒'},
+ {p:B.H,y:0,h:1.5,d:5,c:'H 上方朝外停懸。',t:'停懸 ≥ 5 秒'},
  {p:B.H,y:-90,h:1.5,d:1.2,c:'機頭轉向頂風方向（迎著風）。'},
  {p:[L,Y],y:-90,h:20,d:3.6,c:'第一邊：沿 P3–P7 延伸線迎風飛出，同時爬升到約 20 公尺。'},
  {p:[L,Y],y:0,h:20,d:1,c:'轉角：先轉機頭，再前進，姿態變化要和緩。'},
@@ -1880,7 +1886,12 @@ function RUN(el,S,O){O=O||{};const T0=O.count?-4:0,TAIL=O.count?3.2:1.5;const $=
 /* 角度連續化 */
 S.forEach(s=>{let prev=0;s.seg.forEach(g=>{let y=g.y;while(y-prev>180)y-=360;while(y-prev<-180)y+=360;g.y=y;prev=y;});});
 const tabs=el.querySelector('.ptabs');let cur=0,t=0,last=0,playing=!rm,raf=0,trail=[],seen=false;
-S.forEach((s,i)=>{const B_=document.createElement('button');B_.type='button';B_.setAttribute('role','tab');B_.textContent=(i+1)+'. '+s.n;B_.onclick=()=>load(i);tabs.appendChild(B_);});
+S.forEach((s,i)=>{const B_=document.createElement('button');B_.type='button';B_.setAttribute('role','tab');B_.textContent=(i+1)+'. '+s.n;B_.onclick=()=>{seq=false;load(i);};tabs.appendChild(B_);});
+if(O.count){const B_=document.createElement('button');B_.type='button';B_.setAttribute('role','tab');B_.className='pall';B_.textContent='▶ 1～5 連續考';B_.onclick=()=>{seq=true;playing=true;$('pPlay').textContent='暫停';el.classList.remove('off');load(0);};tabs.appendChild(B_);}
+let seq=false,ac=null,snd=false,lastCue='';
+function beep(f,d,v){if(!snd||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(v||.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+function say(w){if(!snd||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='zh-TW';u.rate=1.3;speechSynthesis.speak(u);}catch(e){}}
+function cue(key,w,kind){if(key===lastCue)return;lastCue=key;if(kind==='go'){beep(1320,.45,.3);say('Go');}else if(kind==='end'){beep(880,.18,.25);setTimeout(()=>beep(1175,.35,.25),180);say(w);}else if(kind==='cd'){beep(880,.15,.25);say(String(w));}else{beep(660,.08,.15);say(String(w));}}
 function cone(g,[x,y],l,big){g.append(mk('path',{d:`M${x-5} ${y+5} L${x} ${y-8} L${x+5} ${y+5}Z`,fill:'var(--amb)'}));if(l&&big)g.append(mk('text',{x:x,y:y+20,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'var(--amb)'},l));}
 function marks(s){const g=$('pMarks'),f=s.f,big=f===A;g.textContent='';el.classList.toggle('lights',!!s.lights);$('pPilotT').textContent=s.pilot||'操作手';
  if(!s.noFig)[f.cl,f.cr].forEach(c=>{g.append(mk('circle',{cx:c[0],cy:c[1],r:f.r,fill:'none',stroke:'var(--line)','stroke-width':big?2:1.5}),mk('circle',{cx:c[0],cy:c[1],r:f.ri,fill:'color-mix(in srgb,var(--mag) 8%,transparent)',stroke:'var(--mag)','stroke-width':1.5,'stroke-dasharray':'4 3'}));});
@@ -1896,27 +1907,28 @@ function marks(s){const g=$('pMarks'),f=s.f,big=f===A;g.textContent='';el.classL
  const by=v=>240-v/s.max*240;const bd=s.band||[1,2];$('pBand').setAttribute('y',by(bd[1]));$('pBand').setAttribute('height',by(bd[0])-by(bd[1]));
  if(s.ref){$('pRef').setAttribute('y1',by(s.ref));$('pRef').setAttribute('y2',by(s.ref));$('pRefT').setAttribute('y',by(s.ref)+4);$('pRefT').textContent='約 '+s.ref;$('pRef').style.display='';}else{$('pRef').style.display='none';$('pRefT').textContent='';}}
 const tot=s=>s.seg.reduce((a,g)=>a+g.d,0);
-function at(s,tt){let acc=0,prev=s.seg[0];for(const g of s.seg){if(tt<=acc+g.d){const f=g===s.seg[0]?1:Math.min(1,(tt-acc)/g.d),e=g.d<.3?f:(f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2);
-  const Lp=(a,b)=>a+(b-a)*e;return{x:Lp(prev.p[0],g.p[0]),y:Lp(prev.p[1],g.p[1]),yaw:Lp(prev.y,g.y),h:Lp(prev.h,g.h),g};}acc+=g.d;prev=g;}
+function at(s,tt){let acc=0,prev=s.seg[0];for(const g of s.seg){if(tt<=acc+g.d){const el=tt-acc,f=g===s.seg[0]?1:Math.min(1,(tt-acc)/g.d),e=g.d<.3?f:(f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2);
+  const Lp=(a,b)=>a+(b-a)*e;return{x:Lp(prev.p[0],g.p[0]),y:Lp(prev.p[1],g.p[1]),yaw:Lp(prev.y,g.y),h:Lp(prev.h,g.h),g,el};}acc+=g.d;prev=g;}
  const g=s.seg[s.seg.length-1];return{x:g.p[0],y:g.p[1],yaw:g.y,h:g.h,g};}
 function draw(){const s=S[cur],o=at(s,t),big=s.f===A;
  const sc=(big?1:.62)*(1+o.h/s.max*.35);$('pBody').setAttribute('transform',`rotate(${o.yaw}) scale(${sc})`);
  const sh=Math.min(o.h,3)*(big?5:2);$('pShadow').setAttribute('transform',`translate(${sh} ${sh}) scale(${big?1:.62})`);$('pDrone').setAttribute('transform',`translate(${o.x} ${o.y})`);
  const H=Math.max(0,o.h)/s.max*240;$('pAlt').setAttribute('y',240-H);$('pAlt').setAttribute('height',H);$('pAltT').textContent=o.h.toFixed(1)+' m';
  $('pAlert').setAttribute('opacity',o.g.alert?(0.4+0.6*Math.abs(Math.sin(t*6))):0);
- $('pTimer').textContent=o.g.t||'';
+ {const tm=$('pTimer');let tx=o.g.t||'';if(O.count&&tx.indexOf('停懸 ≥ 5 秒')>=0&&t>=0&&o.el!=null){const n=Math.max(1,5-Math.floor(o.el));tx=tx.replace('停懸 ≥ 5 秒','停懸')+'　'+n;cue('h'+o.g.p+o.g.y+n,n,'tick');tm.classList.add('big');}else tm.classList.remove('big');tm.textContent=tx;}
  {const sp=$('pSpray');sp.textContent='';if(o.g.spray)for(let k=0;k<10;k++){const a=((t*3)+k/10)%1;sp.append(mk('circle',{cx:o.x+(k%5-2)*7,cy:o.y+8+a*26,r:2.4,fill:'var(--blue)',opacity:1-a}));}}
- {const cd=$('pCd'),end=O.count&&t>tot(s)+0.2,last=cur===S.length-1;if(cd&&end){cd.style.display='';cd.classList.remove('go');cd.classList.add('end');cd.querySelector('text').textContent=last?'完成':'結束';cd.setAttribute('transform','translate(270 150)');cd.setAttribute('opacity','1');}else if(cd){cd.classList.remove('end');if(t<-0.2){const n=Math.floor(t),fr=t-n,lb=n<=-4?'3':n===-3?'2':n===-2?'1':'GO!';cd.style.display='';cd.querySelector('text').textContent=lb;cd.setAttribute('transform','translate(270 150) scale('+(1.35-0.35*Math.min(1,fr*2)).toFixed(3)+')');cd.setAttribute('opacity',(1-Math.max(0,fr-0.6)*1.6).toFixed(2));cd.classList.toggle('go',lb==='GO!');}else cd.style.display='none';}}
+ {const cd=$('pCd'),end=O.count&&t>tot(s)+0.2,last=cur===S.length-1;if(cd&&end){cd.style.display='';cd.classList.remove('go');cd.classList.add('end');cd.querySelector('text').textContent=last?'完成':'結束';cue('e'+cur,(seq||last)&&last?'結束，完成測驗':'結束','end');cd.setAttribute('transform','translate(270 150)');cd.setAttribute('opacity','1');}else if(cd){cd.classList.remove('end');if(t<-0.2){const n=Math.floor(t),fr=t-n,lb=n<=-4?'3':n===-3?'2':n===-2?'1':'GO!';cd.style.display='';cd.querySelector('text').textContent=lb;cue('c'+cur+lb,lb,lb==='GO!'?'go':'cd');cd.setAttribute('transform','translate(270 150) scale('+(1.35-0.35*Math.min(1,fr*2)).toFixed(3)+')');cd.setAttribute('opacity',(1-Math.max(0,fr-0.6)*1.6).toFixed(2));cd.classList.toggle('go',lb==='GO!');}else cd.style.display='none';}}
  const fin=O.count&&t>tot(s)+0.2;
- const cap=fin?(cur===S.length-1?'口誦「結束」——五個項目全部完成，測驗結束！✅':'口誦「結束」——「'+s.n+'」完成，準備下一項。'):t<0?(t<-1?'準備：起飛前口誦「3、2、1……」':'GO！開始「'+s.n+'」'):o.g.c;
+ const cap=fin?(cur===S.length-1?'口誦「結束」——五個項目全部完成，測驗結束！✅':'口誦「結束」——「'+s.n+'」完成，'+(seq?'馬上接下一項。':'準備下一項。')):t<0?(t<-1?'準備：起飛前口誦「3、2、1……」':'GO！開始「'+s.n+'」'):o.g.c;
  if($('pCap').textContent!==cap)$('pCap').textContent=cap;
  if(o.h>0.05){trail.push(o.x.toFixed(1)+' '+o.y.toFixed(1));if(trail.length>400)trail.shift();}
  $('pTrail').setAttribute('d',trail.length>1?'M'+trail.join('L'):'');}
 function loop(ts){if(!last)last=ts;const dt=Math.min(.05,(ts-last)/1000);last=ts;
- if(playing){t+=dt;if(t>tot(S[cur])+TAIL){t=T0;trail=[];}}draw();raf=playing&&seen?requestAnimationFrame(loop):0;}
+ if(playing){t+=dt;if(t>tot(S[cur])+TAIL){if(seq&&cur<S.length-1){load(cur+1);}else if(seq){seq=false;playing=false;t=tot(S[cur])+TAIL;$('pPlay').textContent='播放';el.classList.add('off');}else{t=T0;trail=[];}}}draw();raf=playing&&seen?requestAnimationFrame(loop):0;}
 function go(){cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(loop);}
-function load(i){cur=i;t=T0;trail=[];[...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));marks(S[i]);
+function load(i){cur=i;t=T0;trail=[];lastCue='';[...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',seq?b.classList.contains('pall'):j===i));marks(S[i]);
  if(rm){t=tot(S[i]);trail=S[i].seg.map(g=>g.p.join(' '));draw();$('pCap').textContent=S[i].n+'：按「播放」觀看動畫。';}else go();}
+{const sb=$('pSnd');if(sb)sb.onclick=()=>{snd=!snd;try{if(snd){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();beep(880,.12,.2);}}catch(e){snd=false;}sb.textContent=snd?'🔊 聲音：開':'🔇 聲音：關';sb.setAttribute('aria-pressed',snd);};}
 $('pPlay').onclick=()=>{playing=!playing;$('pPlay').textContent=playing?'暫停':'播放';el.classList.toggle('off',!playing);if(playing)go();};
 $('pRe').onclick=()=>{t=T0;trail=[];playing=true;$('pPlay').textContent='暫停';el.classList.remove('off');go();};
 if(rm){$('pPlay').textContent='播放';el.classList.add('off');}
@@ -2099,6 +2111,47 @@ show(1);})();
 window.__uavUnlock=function(html){const slot=document.getElementById('subjSlot');if(slot.dataset.on)return;slot.dataset.on='1';
  slot.innerHTML=html;try{initSims();}catch(e){console.error(e);}try{initSims2();}catch(e){console.error(e);}try{fromHash();}catch(e){}};
 </script>
+<style id="protCss">
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none}
+#protMask{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(20,28,40,.96);color:#fff;font:700 20px/1.6 system-ui,sans-serif;text-align:center;padding:24px}
+body.prot-hide #protMask{display:flex}
+body.prot-hide>*:not(#protMask){filter:blur(18px)}
+#protWm{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.10;background-repeat:repeat}
+@media print{body>*{display:none!important}body::after{content:"本課程內容禁止列印";display:block;font:700 28px sans-serif;text-align:center;margin-top:40vh}}
+</style>
+<div id="protMask" role="alert"><div>🔒 本課程內容受保護<br><small style="font-weight:400;font-size:15px">禁止複製、列印與截圖。點一下畫面繼續閱讀。</small></div></div>
+<script>
+(function(){
+  var B=document.body,M=document.getElementById('protMask');
+  function hide(){B.classList.add('prot-hide');}
+  function show(){B.classList.remove('prot-hide');}
+  M.addEventListener('click',show);
+  ['copy','cut','contextmenu','dragstart','selectstart'].forEach(function(ev){
+    document.addEventListener(ev,function(e){var t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;e.preventDefault();},true);
+  });
+  document.addEventListener('keydown',function(e){
+    var k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;
+    if(k==='printscreen'){hide();try{navigator.clipboard.writeText('本課程內容禁止截圖').catch(function(){});}catch(x){}e.preventDefault();return;}
+    if(c&&e.shiftKey&&(k==='s'||k==='3'||k==='4'||k==='5'||k==='i'||k==='c'||k==='j')){hide();e.preventDefault();return;}
+    if(c&&(k==='p'||k==='s'||k==='u'||(k==='c'||k==='x'||k==='a')&&!(e.target.closest&&e.target.closest('input,textarea')))){e.preventDefault();}
+    if(k==='f12'){e.preventDefault();}
+  },true);
+  document.addEventListener('keyup',function(e){if((e.key||'').toLowerCase()==='printscreen'){hide();try{navigator.clipboard.writeText('本課程內容禁止截圖').catch(function(){});}catch(x){}}},true);
+  window.addEventListener('beforeprint',hide);
+  /* 視窗失去焦點（例如切到截圖工具）時遮住內容；點進影片 iframe 不算 */
+  window.addEventListener('blur',function(){setTimeout(function(){var a=document.activeElement;if(a&&a.tagName==='IFRAME')return;hide();},60);});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)hide();});
+  /* 浮水印：GitHub 版登入後會填入學員姓名學號 */
+  window.__uavWatermark=function(txt){
+    var w=document.getElementById('protWm');if(!w){w=document.createElement('div');w.id='protWm';B.appendChild(w);}
+    var s='<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><text x="10" y="110" transform="rotate(-24 160 90)" font-size="18" font-family="sans-serif" fill="#000">'+String(txt).replace(/[<&>"]/g,'')+'</text></svg>';
+    w.style.backgroundImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)+'")';
+  };
+})();
+</script>
+
 <script type="module" src="auth.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 import { firebaseConfig, STUDENT_EMAIL_DOMAIN, TEACHER_EMAIL_DOMAIN } from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, updatePassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, Timestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, Timestamp, writeBatch, increment, serverTimestamp, addDoc, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const $ = id => document.getElementById(id);
 const box = $('acc'), msg = $('accMsg'), act = $('accAct'), tMsg = $('tMsg');
@@ -42,6 +42,32 @@ let maker = null;
 const makerAuth = () => (maker || (maker = getAuth(initializeApp(firebaseConfig, 'creator'))));
 
 let mode = 's', role = null, teacherReady = false, unsubs = [];
+
+/* ---------- 瀏覽次數：每個瀏覽器分頁階段算一次（總數＋當日） ---------- */
+(function countView() {
+  try { if (sessionStorage.getItem('uavV')) return; sessionStorage.setItem('uavV', '1'); } catch (x) {}
+  const d = 'd' + today().replace(/-/g, '');
+  setDoc(doc(db, 'stats', 'views'), { n: increment(1) }, { merge: true }).catch(() => {});
+  setDoc(doc(db, 'stats', d), { n: increment(1) }, { merge: true }).catch(() => {});
+})();
+
+/* ---------- 線上人數：登入後每 60 秒回報一次 ---------- */
+let beat = null;
+function presence(user, info) {
+  clearInterval(beat);
+  const ping = () => { if (document.hidden) return; setDoc(doc(db, 'presence', user.uid), { name: info.name || '', sid: info.sid || '', role: info.role, at: serverTimestamp() }).catch(() => {}); };
+  ping(); beat = setInterval(ping, 60000);
+  document.addEventListener('visibilitychange', ping);
+}
+
+/* ---------- 登入紀錄：IP 與概略地區（由 ipwho.is 查詢；查不到就只記時間與裝置） ---------- */
+async function logLogin(user, info) {
+  try { if (sessionStorage.getItem('uavL') === user.uid) return; sessionStorage.setItem('uavL', user.uid); } catch (x) {}
+  let g = {};
+  try { const r = await fetch('https://ipwho.is/?fields=ip,success,country,region,city', { cache: 'no-store' }); const j = await r.json(); if (j && j.success !== false) g = j; } catch (x) {}
+  const cut = (v, n) => String(v || '').slice(0, n);
+  addDoc(collection(db, 'loginlog'), { uid: user.uid, sid: cut(info.sid, 20), name: cut(info.name, 40), role: info.role, at: serverTimestamp(), ip: cut(g.ip, 45), country: cut(g.country, 40), region: cut(g.region, 60), city: cut(g.city, 60), ua: cut(navigator.userAgent, 200) }).catch(() => {});
+}
 
 /* ---------- 登入表單 ---------- */
 function loginForm(m) {
@@ -119,7 +145,7 @@ async function openContent() {
 /* ---------- 登入狀態 ---------- */
 onAuthStateChanged(auth, async user => {
   unsubs.forEach(u => u()); unsubs = [];
-  if (!user) { role = null; $('oBtn').hidden = true; $('pwBtn').hidden = true; $('sBtn').hidden = false; $('tBtn').textContent = '👩‍🏫 老師登入'; loginForm(mode); return; }
+  if (!user) { clearInterval(beat); role = null; $('oBtn').hidden = true; $('pwBtn').hidden = true; $('sBtn').hidden = false; $('tBtn').textContent = '👩‍🏫 老師登入'; loginForm(mode); return; }
   act.textContent = ''; say('確認權限中…');
   try {
     const a = await getDoc(doc(db, 'admins', user.uid));
@@ -128,6 +154,7 @@ onAuthStateChanged(auth, async user => {
       role = 'teacher'; $('tBtn').textContent = '👩‍🏫 學員管理'; $('tBtn').classList.add('on');
       say('已用老師身分登入（' + String(user.email || '').replace('@' + TEACHER_EMAIL_DOMAIN, '') + '），可以查看全部內容；按「學員管理」新增、修改、刪除學員。', 'ok');
       if (!teacherReady) { teacherReady = true; teacherUI(); }
+      { const tn = String(user.email || '').replace('@' + TEACHER_EMAIL_DOMAIN, ''); presence(user, { name: tn, sid: '', role: 'teacher' }); logLogin(user, { name: tn, sid: '', role: 'teacher' }); }
       openContent(); return;
     }
     const s = await getDoc(doc(db, 'students', user.uid));
@@ -136,13 +163,15 @@ onAuthStateChanged(auth, async user => {
     role = 'student'; $('tBtn').hidden = true;
     if (!exp || n < 0) { say('你的使用期限已於 ' + (exp || '—') + ' 到期，請洽老師延長。', 'warn'); return; }
     say('已用學生身分登入：' + (d.name || d.sid) + '（學號 ' + d.sid + '），使用期限至 ' + exp + '，還有 ' + n + ' 天。', 'ok');
-    openContent();
+    openContent(); track(user, d);
+    presence(user, { name: d.name, sid: d.sid, role: 'student' }); logLogin(user, { name: d.name, sid: d.sid, role: 'student' });
+    if (window.__uavWatermark) window.__uavWatermark((d.name || '') + ' ' + d.sid + ' ' + today());
   } catch (x) { console.error(x); say('確認權限失敗：' + errText(x), 'warn'); }
 });
 
 /* ---------- 老師：學員管理 ---------- */
 function teacherUI() {
-  let rows = [], edit = null;
+  let rows = [], edit = null, prog = {}; const open = {};
   $('gExp').value = addDays(90);
   document.querySelectorAll('.gquick button').forEach(b => b.onclick = () => { $('gExp').value = addDays(+b.dataset.d); });
   const E = $('gErr');
@@ -190,6 +219,7 @@ function teacherUI() {
       b.set(doc(db, 'students', a.uid), { sid: g.sid, name: g.name || '', cls: g.cls || '', exp: g.exp, email: a.email, createdAt: g.createdAt || Timestamp.now(), by: auth.currentUser.uid });
       b.set(doc(db, 'logins', g.sid), { email: a.email, uid: a.uid });
       b.delete(doc(db, 'students', g.id));
+      const op = prog[g.id]; if (op) { const cp = Object.assign({}, op); delete cp.id; b.set(doc(db, 'progress', a.uid), cp); b.delete(doc(db, 'progress', g.id)); }
       await b.commit();
       ok('學號 ' + g.sid + ' 的新密碼：' + a.pw + '（只顯示這一次，舊密碼已失效）');
     } catch (x) { console.error(x); bad(errText(x)); btn.disabled = false; }
@@ -198,11 +228,16 @@ function teacherUI() {
   function render() {
     const T = $('gRows'); T.textContent = '';
     const list = rows.slice().sort((a, b) => (a.sid || '').localeCompare(b.sid || ''));
-    if (!list.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 6; td.textContent = '還沒有學員，用上面的表單新增。'; tr.appendChild(td); T.appendChild(tr); return; }
+    if (!list.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 7; td.textContent = '還沒有學員，用上面的表單新增。'; tr.appendChild(td); T.appendChild(tr); return; }
     list.forEach(g => {
       const tr = document.createElement('tr'), exp = expStr(g.exp), n = left(exp);
       const c = t => { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); return td; };
       c(g.sid || '—'); c(g.name || '—'); c(g.cls || '—'); c(exp || '—');
+      const P = prog[g.id] || {}, seen = ITEMS.filter(k => P.items && P.items[k]).length;
+      const pc = c(''); pc.className = 'pcell'; const bar = document.createElement('span'); bar.className = 'pbar'; const fill = document.createElement('i'); fill.style.width = Math.round(seen / ITEMS.length * 100) + '%'; bar.appendChild(fill);
+      const pt = document.createElement('span'); pt.textContent = seen + '/' + ITEMS.length + ' 項' + (P.last && P.last.toDate ? '・' + P.last.toDate().toLocaleDateString('zh-TW') : '・尚未登入');
+      const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'plink'; pb.textContent = open[g.id] ? '收起' : '詳情'; pb.onclick = () => { open[g.id] = !open[g.id]; render(); };
+      pc.append(bar, pt, pb);
       const st = c(n < 0 ? '已到期' : n <= 14 ? '剩 ' + n + ' 天' : '有效（剩 ' + n + ' 天）'); st.className = n < 0 ? 'st-x' : n <= 14 ? 'st-soon' : 'st-ok';
       const a = document.createElement('td'); a.className = 'act';
       const eb = document.createElement('button'); eb.type = 'button'; eb.textContent = '修改';
@@ -213,13 +248,32 @@ function teacherUI() {
         a.textContent = ''; const q = document.createElement('span'); q.textContent = '確定刪除？';
         const y = document.createElement('button'); y.type = 'button'; y.textContent = '刪除'; y.className = 'del';
         const nn = document.createElement('button'); nn.type = 'button'; nn.textContent = '取消';
-        y.onclick = async () => { y.disabled = true; try { const b = writeBatch(db); b.delete(doc(db, 'students', g.id)); b.delete(doc(db, 'logins', g.sid)); await b.commit(); if (edit === g.id) reset(); ok('已刪除學號 ' + g.sid + '。'); } catch (x) { bad(errText(x)); render(); } };
+        y.onclick = async () => { y.disabled = true; try { const b = writeBatch(db); b.delete(doc(db, 'students', g.id)); b.delete(doc(db, 'logins', g.sid)); if (prog[g.id]) b.delete(doc(db, 'progress', g.id)); await b.commit(); if (edit === g.id) reset(); ok('已刪除學號 ' + g.sid + '。'); } catch (x) { bad(errText(x)); render(); } };
         nn.onclick = render; a.append(q, y, nn);
       };
       a.append(eb, rb, db_); tr.appendChild(a); T.appendChild(tr);
+      if (open[g.id]) { const r2 = document.createElement('tr'); r2.className = 'pdet'; const td = document.createElement('td'); td.colSpan = 7; detail(td, P); r2.appendChild(td); T.appendChild(r2); }
     });
   }
-  unsubs.push(onSnapshot(collection(db, 'students'), sn => { rows = sn.docs.map(d => Object.assign({ id: d.id }, d.data())); render(); }, x => { $('gRows').innerHTML = '<tr><td colspan="6">無法讀取學員名單。</td></tr>'; console.error(x); }));
+  unsubs.push(onSnapshot(collection(db, 'students'), sn => { rows = sn.docs.map(d => Object.assign({ id: d.id }, d.data())); render(); }, x => { $('gRows').innerHTML = '<tr><td colspan="7">無法讀取學員名單。</td></tr>'; console.error(x); }));
+  unsubs.push(onSnapshot(collection(db, 'progress'), sn => { prog = {}; sn.docs.forEach(d => { prog[d.id] = d.data(); }); render(); }, x => console.error(x)));
+
+  /* 瀏覽統計、線上人數、登入紀錄 */
+  let views = 0, todayV = 0, pres = [], logs = [];
+  const fmt = ts => ts && ts.toDate ? ts.toDate().toLocaleString('zh-TW', { hour12: false }) : '—';
+  const stat = () => {
+    const now = Date.now(), seenK = new Set(), on = pres.filter(p => p.at && p.at.toDate && now - p.at.toDate().getTime() < 150000).filter(p => { const k = p.role + (p.sid || p.name); if (seenK.has(k)) return false; seenK.add(k); return true; });
+    $('stV').textContent = views; $('stT').textContent = todayV; $('stO').textContent = on.length;
+    $('stOl').textContent = on.length ? '線上：' + on.map(p => (p.role === 'teacher' ? '👩‍🏫' : '') + (p.name || p.sid) + (p.sid ? '（' + p.sid + '）' : '')).join('、') : '目前沒有人在線上。';
+    const T = $('lgRows'); T.textContent = '';
+    if (!logs.length) { T.innerHTML = '<tr><td colspan="5">還沒有登入紀錄。</td></tr>'; return; }
+    logs.forEach(l => { const tr = document.createElement('tr'); [fmt(l.at), (l.name || '') + (l.sid ? '（' + l.sid + '）' : l.role === 'teacher' ? '（老師）' : ''), l.ip || '—', [l.city, l.region, l.country].filter(Boolean).join('，') || '—', /Mobi|Android|iPhone|iPad/.test(l.ua || '') ? '手機／平板' : '電腦'].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }); T.appendChild(tr); });
+  };
+  unsubs.push(onSnapshot(doc(db, 'stats', 'views'), d => { views = d.exists() ? d.data().n || 0 : 0; stat(); }, x => console.error(x)));
+  unsubs.push(onSnapshot(doc(db, 'stats', 'd' + today().replace(/-/g, '')), d => { todayV = d.exists() ? d.data().n || 0 : 0; stat(); }, x => console.error(x)));
+  unsubs.push(onSnapshot(collection(db, 'presence'), sn => { pres = sn.docs.map(d => d.data()); stat(); }, x => console.error(x)));
+  unsubs.push(onSnapshot(query(collection(db, 'loginlog'), orderBy('at', 'desc'), limit(100)), sn => { logs = sn.docs.map(d => d.data()); stat(); }, x => console.error(x)));
+  const stTick = setInterval(stat, 30000); unsubs.push(() => clearInterval(stTick));
 
   /* 課程內容上傳：切成多段存（每段 ≤ 25 萬字，避開單筆 1 MiB 上限） */
   const info = () => getDoc(doc(db, 'content', 'meta')).then(m => { $('cInfo').textContent = m.exists() ? '（目前版本上傳於 ' + m.data().at.toDate().toLocaleString('zh-TW') + '）' : '（目前還沒有內容）'; }).catch(() => {});
@@ -242,4 +296,48 @@ function teacherUI() {
     } catch (x) { console.error(x); M.textContent = '上傳失敗：' + errText(x); }
     $('cUp').disabled = false;
   };
+}
+
+/* ---------- 學習進度 ---------- */
+const ITEMS = ['i1','i2','i3','i4','i5','i6','i7','i8','i9','i10','i11','i12','i13'];
+const QUIZ = { q5: '第 5 項 開關機順序', q10: '第 10 項 緊急處置' };
+const itemName = k => { const el = document.querySelector('#' + k + ' > summary strong'); return el ? el.textContent : k; };
+function detail(td, P) {
+  const it = P.items || {}, qz = P.quiz || {};
+  const h = document.createElement('div'); h.className = 'pgrid';
+  ITEMS.forEach((k, n) => { const s = document.createElement('span'); s.className = it[k] ? 'pok' : 'pno'; s.textContent = (it[k] ? '✓ ' : '・') + (n + 1) + ' ' + itemName(k); s.title = it[k] && it[k].toDate ? '第一次看：' + it[k].toDate().toLocaleString('zh-TW') : '還沒看'; h.appendChild(s); });
+  const q = document.createElement('p'); q.className = 'pq';
+  const parts = Object.keys(QUIZ).map(id => { const r = Object.keys(qz).filter(k => k.indexOf(id + '_') === 0); if (!r.length) return QUIZ[id] + '：未作答'; const okN = r.filter(k => qz[k]).length; return QUIZ[id] + '：第一次作答答對 ' + okN + '/' + r.length + ' 題'; });
+  q.textContent = '小測驗　' + parts.join('　｜　');
+  const sv = document.createElement('p'); sv.className = 'pq'; const sc = P.sim || {}; const sk = Object.keys(sc);
+  sv.textContent = '術科流程打勾　' + (sk.length ? sk.map(k => k + ' ' + sc[k]).join('　｜　') : '尚未打勾');
+  const MK = { gen: '普通', pro: '專業', ren: '屆期換證' }, mk = P.mock || {}, mp = document.createElement('p'); mp.className = 'pq';
+  mp.textContent = '學科模擬考　' + (Object.keys(mk).length ? Object.keys(MK).filter(k => mk[k]).map(k => MK[k] + '：最高 ' + mk[k].best + ' 分、最近 ' + mk[k].last + ' 分（考 ' + mk[k].n + ' 次）').join('　｜　') : '尚未考過');
+  td.append(h, q, sv, mp);
+}
+function track(user, d) {
+  const ref = doc(db, 'progress', user.uid);
+  let pend = {}, tm = 0, data = { items: {}, quiz: {}, sim: {}, mock: {} };
+  const flush = () => { tm = 0; const p = pend; pend = {}; p.last = Timestamp.now(); p.sid = d.sid || ''; p.name = d.name || '';
+    setDoc(ref, p, { merge: true }).catch(x => console.warn('進度儲存失敗', x)); };
+  const queue = (path, val) => { const [a, b] = path; pend[a] = pend[a] || {}; pend[a][b] = val; if (!tm) tm = setTimeout(flush, 1500); };
+  const mark = () => { ITEMS.forEach(k => { const el = document.getElementById(k); if (el) el.classList.toggle('seen', !!data.items[k]); });
+    const n = ITEMS.filter(k => data.items[k]).length; let b = document.getElementById('pBadge');
+    if (!b) { b = document.createElement('span'); b.id = 'pBadge'; b.className = 'pbadge'; $('tMsg').after(b); }
+    b.textContent = '📘 學習進度 ' + n + '/' + ITEMS.length + ' 項'; };
+  getDoc(ref).then(x => { if (x.exists()) { const v = x.data(); data.items = v.items || {}; data.quiz = v.quiz || {}; data.sim = v.sim || {}; data.mock = v.mock || {}; } mark();
+    ITEMS.forEach(k => { const el = document.getElementById(k); if (el && el.open && !data.items[k]) { data.items[k] = Timestamp.now(); queue(['items', k], data.items[k]); } }); mark();
+  }).catch(x => console.warn(x));
+  document.addEventListener('toggle', e => { const el = e.target; if (!(el instanceof HTMLDetailsElement) || !el.open || ITEMS.indexOf(el.id) < 0 || data.items[el.id]) return;
+    data.items[el.id] = Timestamp.now(); queue(['items', el.id], data.items[el.id]); mark(); }, true);
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#q5 button, #q10 button'); if (!b) return;
+    const box = b.closest('#q5, #q10'), qd = b.closest('#q5 > div, #q10 > div'), idx = [...box.children].indexOf(qd), key = box.id + '_' + idx;
+    if (key in data.quiz) return; setTimeout(() => { const r = qd.querySelector('p:last-child'); data.quiz[key] = !!(r && r.className === 'ok'); queue(['quiz', key], data.quiz[key]); }, 0); }, true);
+  document.addEventListener('change', e => { const cb = e.target; if (!cb.matches || !cb.matches('#flowT .fsteps input[type=checkbox]')) return;
+    const tab = document.querySelector('#flowT .ftabs .on'), name = tab ? tab.textContent : '術科';
+    const all = document.querySelectorAll('#flowT .fsteps input'), done = [...all].filter(x => x.checked).length;
+    const v = done + '/' + all.length; if ((data.sim[name] || '0/1').split('/')[0] * 1 >= done) return; data.sim[name] = v; queue(['sim', name], v); }, true);
+  document.addEventListener('uavmock', e => { const t = e.detail.type, sc = e.detail.score, m = data.mock[t] || { best: 0, n: 0 };
+    m.n = (m.n || 0) + 1; m.best = Math.max(m.best || 0, sc); m.last = sc; data.mock[t] = m; queue(['mock', t], m); });
+  window.addEventListener('pagehide', () => { if (tm) { clearTimeout(tm); flush(); } });
 }

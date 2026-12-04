@@ -162,13 +162,13 @@ if(det&&!det.open)det.addEventListener('toggle',()=>{if(det.open)start();});else
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
 img,svg{-webkit-user-drag:none}
-#protMask{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(20,28,40,.96);color:#fff;font:700 20px/1.6 system-ui,sans-serif;text-align:center;padding:24px}
+#protMask{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(20,28,40,.35);cursor:pointer}
 body.prot-hide #protMask{display:flex}
 body.prot-hide>*:not(#protMask){filter:blur(18px)}
 #protWm{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.10;background-repeat:repeat}
-@media print{body>*{display:none!important}body::after{content:"本課程內容禁止列印";display:block;font:700 28px sans-serif;text-align:center;margin-top:40vh}}
+@media print{body>*{display:none!important}}
 </style>
-<div id="protMask" role="alert"><div>🔒 本課程內容受保護<br><small style="font-weight:400;font-size:15px">禁止複製、列印與截圖。點一下畫面繼續閱讀。</small></div></div>
+<div id="protMask" aria-hidden="true"></div>
 <script>
 (function(){
   var B=document.body,M=document.getElementById('protMask');
@@ -187,9 +187,6 @@ body.prot-hide>*:not(#protMask){filter:blur(18px)}
   },true);
   document.addEventListener('keyup',function(e){if((e.key||'').toLowerCase()==='printscreen'){hide();try{navigator.clipboard.writeText('本課程內容禁止截圖').catch(function(){});}catch(x){}}},true);
   window.addEventListener('beforeprint',hide);
-  /* 視窗失去焦點（例如切到截圖工具）時遮住內容；點進影片 iframe 不算 */
-  window.addEventListener('blur',function(){setTimeout(function(){var a=document.activeElement;if(a&&a.tagName==='IFRAME')return;hide();},60);});
-  document.addEventListener('visibilitychange',function(){if(document.hidden)hide();});
   /* 浮水印：GitHub 版登入後會填入學員姓名學號 */
   window.__uavWatermark=function(txt){
     var w=document.getElementById('protWm');if(!w){w=document.createElement('div');w.id='protWm';B.appendChild(w);}

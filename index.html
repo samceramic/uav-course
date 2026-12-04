@@ -951,6 +951,7 @@ details[open] .mc .mi{animation:miPop .6s both;animation-delay:calc(var(--d) + .
 <div class="drg">
 <div class="drc"><b>DJI Neo 2</b><span class="drw">151 g・免註冊</span><p>掌上起降、手勢操控、全向避障、4K。單機約 NT$6,290，附遙控器的暢飛套裝約 NT$10,490。第一次買、先確定自己會不會常飛，最不心痛。</p></div>
 <div class="drc"><b>DJI Flip</b><span class="drw">249 g・免註冊</span><p>全包式可折疊槳葉保護罩，附 RC-N3 遙控器約 NT$10,390。想用搖桿正式練飛、拍風景，又不想辦註冊。</p></div>
+<div class="drc"><b>DJI Lito X1／Lito 1</b><span class="drw">249 g 以下・免註冊</span><p>2026 年 DJI 專為新手推出的系列，全向避障，續航約 36 分鐘。X1 多了前視光達、1/1.3 吋感光元件與 4K/60 HDR，夜晚和樹林邊更安心；單機約 NT$11,990，附 RC-N3 的暢飛套裝約 NT$16,290。Lito 1 單機約 NT$9,590。想要正式機的畫質，又不想辦註冊。</p></div>
 <div class="drc alt"><b>練「姿態模式」用的小練習機</b><span class="drw">無 GPS 的室內小機</span><p>考術科要會在沒有定位輔助下穩住機身。便宜的無 GPS 小機（或模擬器）適合在室內練停懸、四面停懸與 8 字，摔了也不心疼。考試用機請先問訓練單位，不必自己買。</p></div>
 </div>
 <p class="drn">新手挑機三原則：① 250 g 以下免註冊、2 kg 以下個人休閒免操作證；② 要有槳葉保護與避障；③ 先買便宜的練手感，確定路線再升級。</p>
@@ -958,6 +959,7 @@ details[open] .mc .mi{animation:miPop .6s both;animation-delay:calc(var(--d) + .
 
 <div class="drp" data-p="1" hidden>
 <div class="drg">
+<div class="drc"><b>DJI Lito X1</b><span class="drw">249 g 以下・免註冊</span><p>1/1.3 吋感光元件、4K/60 HDR、全向避障加前視光達。暢飛套裝約 NT$16,290，比 Mini 5 Pro 便宜不少；預算有限、旅遊隨身帶的第一台空拍機。</p></div>
 <div class="drc"><b>DJI Mini 5 Pro</b><span class="drw">249.9 g ± 4 g・需註冊</span><p>一英吋感光元件、夜景級全向避障、可直拍。單機約 NT$22,090。重畫質、常拍夜景，又想要小機身。</p></div>
 <div class="drc"><b>DJI Air 3S</b><span class="drw">738 g・要註冊</span><p>雙鏡頭（廣角＋中焦）、續航約 45 分鐘、抗風較好。很多人認為是價格與性能的甜蜜點。</p></div>
 </div>
@@ -1044,7 +1046,7 @@ details[open] .mc .mi{animation:miPop .6s both;animation-delay:calc(var(--d) + .
 <h4 style="margin:18px 0 0">農藥代噴技術人員訓練科目（需額外權限）</h4>
 <div class="tlogin"><button type="button" id="sBtn" class="on">🎓 學生登入</button><button type="button" id="tBtn">👩‍🏫 老師登入</button><button type="button" id="pwBtn" hidden>🔑 修改密碼</button><button type="button" id="oBtn" hidden>登出</button><span id="tMsg" role="status"></span></div>
 <div id="acc" class="acc"><p id="accMsg" class="accmsg">連線中…</p><div id="accAct"></div></div>
-<p class="privnote">🔒 本課程內容受保護，禁止複製、列印與截圖。為了保護帳號安全，登入時會記錄登入時間、IP 位址與概略地區，只有老師看得到。</p>
+<p class="privnote">為了保護帳號安全，登入時會記錄登入時間、IP 位址與概略地區，只有老師看得到。</p>
 <div id="tch" class="tch" hidden>
  <h5>老師：學員管理</h5>
  <details class="stdet" open><summary>📊 瀏覽統計與登入紀錄</summary>
@@ -2122,13 +2124,13 @@ window.__uavUnlock=function(html){const slot=document.getElementById('subjSlot')
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
 img,svg{-webkit-user-drag:none}
-#protMask{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(20,28,40,.96);color:#fff;font:700 20px/1.6 system-ui,sans-serif;text-align:center;padding:24px}
+#protMask{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(20,28,40,.35);cursor:pointer}
 body.prot-hide #protMask{display:flex}
 body.prot-hide>*:not(#protMask){filter:blur(18px)}
 #protWm{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.10;background-repeat:repeat}
-@media print{body>*{display:none!important}body::after{content:"本課程內容禁止列印";display:block;font:700 28px sans-serif;text-align:center;margin-top:40vh}}
+@media print{body>*{display:none!important}}
 </style>
-<div id="protMask" role="alert"><div>🔒 本課程內容受保護<br><small style="font-weight:400;font-size:15px">禁止複製、列印與截圖。點一下畫面繼續閱讀。</small></div></div>
+<div id="protMask" aria-hidden="true"></div>
 <script>
 (function(){
   var B=document.body,M=document.getElementById('protMask');

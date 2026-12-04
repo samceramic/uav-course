@@ -550,7 +550,7 @@ details[open] .mc .mi{animation:miPop .6s both;animation-delay:calc(var(--d) + .
 .mm-compass{animation:mmComp 1.2s ease-in-out infinite}@keyframes mmComp{0%{transform:rotate(-40deg)}30%{transform:rotate(70deg)}60%{transform:rotate(-80deg)}100%{transform:rotate(-40deg)}}
 .mm-sig{animation:mmFlow 1s linear infinite}
 @media(prefers-reduced-motion:reduce){.memo *{animation:none!important}}
-#simP [data-k="pTimer"].big{font-size:22px;font-weight:900}#simP .ptabs .pall{border-color:var(--mag);color:var(--mag);font-weight:700}#simP .ptabs .pall[aria-selected="true"]{background:var(--mag);color:#fff}.lgin input{text-transform:none;letter-spacing:0;font-size:16px;width:13em}.lgin input[type=file]{border:0;width:auto;padding:0;background:none}.pcell{white-space:nowrap}.pbar{display:inline-block;width:60px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;margin-right:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--grn)}.plink{font:inherit;font-size:13px;margin-left:6px;padding:1px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--blue);cursor:pointer}.pdet td{background:var(--bg)}.pgrid{display:flex;flex-wrap:wrap;gap:4px 8px;margin:4px 0}.pgrid span{font-size:13px;padding:1px 8px;border-radius:999px;border:1px solid var(--line)}.pgrid .pok{border-color:var(--grn);color:var(--grn);font-weight:700}.pgrid .pno{color:var(--mut)}.pq{margin:4px 0;font-size:13.5px}.pbadge{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--grn);font-size:13.5px;font-weight:700}.stbox{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.stbox div{flex:1;min-width:110px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:center}.stbox b{display:block;font-size:26px;color:var(--blue)}.stbox span{font-size:13px;color:var(--mut)}.privnote{font-size:12.5px;color:var(--mut);margin:4px 0 0}details.it.seen>summary>b::after{content:"\2713";margin-left:4px;font-size:.75em;color:var(--grn)}</style>
+#simP [data-k="pTimer"].big{font-size:22px;font-weight:900}#simP .ptabs .pall{border-color:var(--mag);color:var(--mag);font-weight:700}#simP .ptabs .pall[aria-selected="true"]{background:var(--mag);color:#fff}.lgin input{text-transform:none;letter-spacing:0;font-size:16px;width:13em}.lgin input[type=file]{border:0;width:auto;padding:0;background:none}.pcell{white-space:nowrap}.pbar{display:inline-block;width:60px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;margin-right:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--grn)}.plink{font:inherit;font-size:13px;margin-left:6px;padding:1px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--blue);cursor:pointer}.pdet td{background:var(--bg)}.pgrid{display:flex;flex-wrap:wrap;gap:4px 8px;margin:4px 0}.pgrid span{font-size:13px;padding:1px 8px;border-radius:999px;border:1px solid var(--line)}.pgrid .pok{border-color:var(--grn);color:var(--grn);font-weight:700}.pgrid .pno{color:var(--mut)}.pq{margin:4px 0;font-size:13.5px}.pbadge{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--grn);font-size:13.5px;font-weight:700}.stbox{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.stbox div{flex:1;min-width:110px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:center}.stbox b{display:block;font-size:26px;color:var(--blue)}.stbox span{font-size:13px;color:var(--mut)}.stdet,.lgdet{margin:8px 0 14px}.stdet>summary{font-weight:700;font-size:16px;cursor:pointer;padding:4px 0}.lgdet>summary{font-weight:700;font-size:14px;cursor:pointer;margin:6px 0}.lgtbl td{white-space:nowrap}.lgtbl td.ipc{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--mut);cursor:help}.privnote{font-size:12.5px;color:var(--mut);margin:4px 0 0}details.it.seen>summary>b::after{content:"\2713";margin-left:4px;font-size:.75em;color:var(--grn)}</style>
 </head>
 <body>
 <header class="band"><div class="wrap">
@@ -1045,6 +1045,15 @@ details[open] .mc .mi{animation:miPop .6s both;animation-delay:calc(var(--d) + .
 <p class="privnote">🔒 本課程內容受保護，禁止複製、列印與截圖。為了保護帳號安全，登入時會記錄登入時間、IP 位址與概略地區，只有老師看得到。</p>
 <div id="tch" class="tch" hidden>
  <h5>老師：學員管理</h5>
+ <details class="stdet" open><summary>📊 瀏覽統計與登入紀錄</summary>
+ <div class="stbox"><div><b id="stV">—</b><span>總瀏覽次數</span></div><div><b id="stT">—</b><span>今日瀏覽</span></div><div><b id="stO">—</b><span>目前線上人數</span></div></div>
+ <p id="stOl" class="tlbl"></p>
+ <p class="tlbl">瀏覽次數：每開一次網頁算一次（同一分頁重新整理不重複算）。線上人數：已登入、且 2 分半內有動作的人。登入紀錄顯示最近 100 筆；IP 地區是概略位置（多半只到縣市，行動網路可能顯示電信機房所在地），僅供參考。</p>
+ <details class="lgdet"><summary>登入紀錄（最近 100 筆，點開查看）</summary>
+ <div class="tbl"><table class="roster lgtbl"><thead><tr><th>登入時間</th><th>姓名（學號）</th><th>IP</th><th>概略地區</th><th>裝置</th></tr></thead><tbody id="lgRows"><tr><td colspan="5">載入中…</td></tr></tbody></table></div>
+ </details>
+ </details>
+ <h5 style="margin-top:6px">新增／管理學員</h5>
  <div id="gForm" class="gform">
   <label for="gSid">學號（英數字）<input id="gSid" maxlength="20" placeholder="例如：A001" autocomplete="off"></label>
   <label for="gName">學員姓名<input id="gName" maxlength="40" placeholder="例如：王小明" autocomplete="off"></label>
@@ -1056,11 +1065,6 @@ details[open] .mc .mi{animation:miPop .6s both;animation-delay:calc(var(--d) + .
  </div>
  <p class="tlbl">新增後系統會產生一組「初始密碼」，只會顯示這一次，請抄給學員。學員用「學號＋密碼」登入，登入後可以自己修改密碼；期限到了自動不能看。學員忘記密碼時按「重設密碼」。「學習進度」顯示學員看過幾項（共 13 項）與最後登入日期，按「詳情」看哪幾項還沒讀、小測驗答對幾題。</p>
  <div class="tbl"><table class="roster"><thead><tr><th>學號</th><th>姓名</th><th>梯次</th><th>使用期限</th><th>學習進度</th><th>狀態</th><th></th></tr></thead><tbody id="gRows"><tr><td colspan="7">載入中…</td></tr></tbody></table></div>
- <h5 style="margin-top:18px">瀏覽統計與登入紀錄</h5>
- <div class="stbox"><div><b id="stV">—</b><span>總瀏覽次數</span></div><div><b id="stT">—</b><span>今日瀏覽</span></div><div><b id="stO">—</b><span>目前線上人數</span></div></div>
- <p id="stOl" class="tlbl"></p>
- <p class="tlbl">瀏覽次數：每開一次網頁算一次（同一分頁重新整理不重複算）。線上人數：已登入、且 2 分半內有動作的人。登入紀錄顯示最近 100 筆；IP 地區是概略位置（多半只到縣市，行動網路可能顯示電信機房所在地），僅供參考。</p>
- <div class="tbl"><table class="roster"><thead><tr><th>登入時間</th><th>姓名（學號）</th><th>IP</th><th>概略地區</th><th>裝置</th></tr></thead><tbody id="lgRows"><tr><td colspan="5">載入中…</td></tr></tbody></table></div>
  <h5 style="margin-top:18px">課程內容檔</h5>
  <p class="tlbl">訓練科目的內容不放在網頁裡，而是存在資料庫，只有老師和期限內的學員讀得到。第一次設定或內容更新時，選取 <code>content.html</code> 上傳。<span id="cInfo"></span></p>
  <div class="codein lgin"><input type="file" id="cFile" accept=".html,text/html"><button type="button" id="cUp" class="on">上傳內容</button></div>

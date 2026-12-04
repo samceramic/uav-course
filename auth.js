@@ -260,6 +260,10 @@ function teacherUI() {
 
   /* 瀏覽統計、線上人數、登入紀錄 */
   let views = 0, todayV = 0, pres = [], logs = [];
+  const TW = { taipei: '台北市', 'new taipei': '新北市', taoyuan: '桃園市', taichung: '台中市', tainan: '台南市', kaohsiung: '高雄市', keelung: '基隆市', hsinchu: '新竹', miaoli: '苗栗縣', changhua: '彰化縣', nantou: '南投縣', yunlin: '雲林縣', chiayi: '嘉義', pingtung: '屏東縣', yilan: '宜蘭縣', hualien: '花蓮縣', taitung: '台東縣', penghu: '澎湖縣', kinmen: '金門縣', lienchiang: '連江縣', matsu: '連江縣', taiwan: '台灣', japan: '日本', china: '中國', 'hong kong': '香港', macao: '澳門', 'united states': '美國', singapore: '新加坡', 'south korea': '韓國', vietnam: '越南', thailand: '泰國', malaysia: '馬來西亞', philippines: '菲律賓', indonesia: '印尼' };
+  const zh = v => { const k = String(v || '').toLowerCase().replace(/\b(city|county|district)\b/g, '').replace(/\s+/g, ' ').trim(); return TW[k] || String(v || '').trim(); };
+  const place = l => { const out = []; [l.city, l.region, l.country].map(zh).forEach(v => { if (v && !out.includes(v)) out.push(v); }); return out.join('，') || '—'; };
+  const shortIp = ip => { ip = String(ip || ''); if (!ip) return '—'; if (ip.indexOf(':') < 0) return ip; const p = ip.split(':'); return p.length > 4 ? p.slice(0, 4).join(':') + ':…' : ip; };
   const fmt = ts => ts && ts.toDate ? ts.toDate().toLocaleString('zh-TW', { hour12: false }) : '—';
   const stat = () => {
     const now = Date.now(), seenK = new Set(), on = pres.filter(p => p.at && p.at.toDate && now - p.at.toDate().getTime() < 150000).filter(p => { const k = p.role + (p.sid || p.name); if (seenK.has(k)) return false; seenK.add(k); return true; });
@@ -267,7 +271,7 @@ function teacherUI() {
     $('stOl').textContent = on.length ? '線上：' + on.map(p => (p.role === 'teacher' ? '👩‍🏫' : '') + (p.name || p.sid) + (p.sid ? '（' + p.sid + '）' : '')).join('、') : '目前沒有人在線上。';
     const T = $('lgRows'); T.textContent = '';
     if (!logs.length) { T.innerHTML = '<tr><td colspan="5">還沒有登入紀錄。</td></tr>'; return; }
-    logs.forEach(l => { const tr = document.createElement('tr'); [fmt(l.at), (l.name || '') + (l.sid ? '（' + l.sid + '）' : l.role === 'teacher' ? '（老師）' : ''), l.ip || '—', [l.city, l.region, l.country].filter(Boolean).join('，') || '—', /Mobi|Android|iPhone|iPad/.test(l.ua || '') ? '手機／平板' : '電腦'].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }); T.appendChild(tr); });
+    logs.forEach(l => { const tr = document.createElement('tr'); [fmt(l.at), (l.name || '') + (l.sid ? '（' + l.sid + '）' : l.role === 'teacher' ? '（老師）' : ''), shortIp(l.ip), place(l), /Mobi|Android|iPhone|iPad/.test(l.ua || '') ? '手機／平板' : '電腦'].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i === 2) { td.className = 'ipc'; if (l.ip) td.title = l.ip; } tr.appendChild(td); }); T.appendChild(tr); });
   };
   unsubs.push(onSnapshot(doc(db, 'stats', 'views'), d => { views = d.exists() ? d.data().n || 0 : 0; stat(); }, x => console.error(x)));
   unsubs.push(onSnapshot(doc(db, 'stats', 'd' + today().replace(/-/g, '')), d => { todayV = d.exists() ? d.data().n || 0 : 0; stat(); }, x => console.error(x)));

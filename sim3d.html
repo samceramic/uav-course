@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>術科 3D 檢視</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a calm flight-school practice range, plain words, nothing decorative
+   IDEA   the real exam field laid out on grass, watched from where the examinee stands
+   PICTURE the 3D field itself filling the screen, drone flying the exact exam route
+   COLOUR and TYPE  grass green field, course blue and magenta accents; Noto Sans TC
+   LAYOUT  thin top bar, item tabs, full-bleed 3D view with HUD, controls and caption below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141a22);--panel:light-dark(#f3f6fa,#0e1319);--ink:light-dark(#16202c,#e8eef5);--mut:light-dark(#5a6878,#9aa8b8);--line:light-dark(#d5dde7,#2a3542);--blue:light-dark(#1f6fd1,#5aa2ff);--mag:light-dark(#c2185b,#ff6fa5);--amb:light-dark(#b26a00,#ffb547);--grn:light-dark(#1f8a4c,#4cd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--panel);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button,select{font:inherit}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px max(3vw,14px) 6px;max-width:1240px;margin:0 auto}
+.top a{color:var(--blue);font-weight:700;text-decoration:none}
+.top small{color:var(--mut)}
+h1{font-size:clamp(22px,4vw,32px);line-height:1.15;margin:0;padding:0 max(3vw,14px);max-width:1240px;margin:0 auto;text-wrap:balance}
+.sub{max-width:1240px;margin:4px auto 10px;padding:0 max(3vw,14px);color:var(--mut);font-size:14.5px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;max-width:1240px;margin:0 auto 10px;padding:0 max(3vw,14px)}
+.tabs button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:40px;font-size:14.5px}
+.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.tabs .all{border-color:var(--mag);color:var(--mag);font-weight:700}
+.tabs .all[aria-selected=true]{background:var(--mag);color:#fff}
+</style>
+<div class="top"><a href="index.html">← 回課程首頁</a><small>無人機初學者入門・第 9 項 基本操控練習</small></div>
+<h1>術科 3D 檢視：基本級五個項目</h1>
+<p class="sub">用 3D 場地看同一套考試航線。可以切換「操作手視角」，練習從考生站的位置判斷機頭方向與距離。機體為 DJI Mini 5 Pro 等級的輕型空拍機示意模型。</p>
+<div class="tabs" id="tabs" role="tablist" aria-label="術科項目"></div>
+
+<style>
+.stage{position:relative;max-width:1240px;margin:0 auto;padding:0 max(3vw,14px)}
+.view{position:relative;height:clamp(360px,64vh,680px);border-radius:16px;overflow:hidden;background:#cfe3f3;border:1px solid var(--line);touch-action:none}
+.view canvas{display:block;width:100%;height:100%;cursor:grab}
+.view canvas:active{cursor:grabbing}
+.hud{position:absolute;pointer-events:none;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.tmr{left:14px;top:12px;font-size:17px;color:#ffd27a}
+.tmr.big{font-size:30px}
+.alt{right:12px;top:14px;bottom:14px;width:58px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px}
+.alt .bar{position:relative;flex:1;width:18px;border-radius:9px;background:rgba(255,255,255,.35);border:1.5px solid rgba(255,255,255,.8);overflow:hidden}
+.alt .bar i{position:absolute;left:0;right:0;bottom:0;background:var(--blue)}
+.alt .bar b{position:absolute;left:0;right:0;height:0;border-top:3px dashed #ffd27a;z-index:1}
+.alt span{font-size:14px}
+.cd{left:50%;top:50%;transform:translate(-50%,-50%);width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:rgba(15,23,42,.62);font-size:60px;color:#fff}
+.cd.go{background:rgba(31,138,76,.85);font-size:44px}
+.cd.end{background:rgba(31,111,209,.88);font-size:36px}
+.lbl{left:14px;bottom:12px;font-size:13px;font-weight:700;background:rgba(15,23,42,.55);padding:3px 10px;border-radius:999px}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--bg);color:var(--ink);font-size:16px}
+</style>
+<div class="stage">
+<div class="view" id="view">
+<div class="hud tmr" id="tmr"></div>
+<div class="hud alt" aria-hidden="true"><span>高度</span><div class="bar"><i id="altI"></i><b id="altR"></b></div><span id="altT">0.0 m</span></div>
+<div class="hud cd" id="cd" hidden></div>
+<div class="hud lbl" id="camL">自由旋轉</div>
+<div class="nogl" id="nogl" hidden>這台裝置或瀏覽器無法顯示 3D 畫面（WebGL 未開啟）。<br>請改用課程首頁第 9 項的平面動畫。</div>
+</div>
+</div>
+
+<style>
+.ctl{max-width:1240px;margin:10px auto 0;padding:0 max(3vw,14px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button,.ctl select{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 12px;min-height:42px;cursor:pointer;font-size:14.5px}
+.ctl button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.ctl .grp{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.ctl .grp>span{font-size:13px;color:var(--mut);margin-right:2px}
+.ctl .grp button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.cap{max-width:1240px;margin:10px auto 0;padding:0 max(3vw,14px)}
+.cap p{margin:0;background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:10px;padding:10px 14px;font-size:16px;min-height:52px}
+.info{max-width:1240px;margin:14px auto 40px;padding:0 max(3vw,14px)}
+.info details{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.info summary{cursor:pointer;font-weight:700}
+.info ul{margin:8px 0 2px;padding-left:20px;font-size:15px}
+.info small{color:var(--mut)}
+</style>
+<div class="ctl">
+<button type="button" id="play" class="on">暫停</button><button type="button" id="re">重播</button><button type="button" id="snd" aria-pressed="false">🔇 聲音：關</button>
+<label class="grp"><span>速度</span><select id="spd"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+<div class="grp" role="group" aria-label="視角"><span>視角</span><button type="button" data-cam="free" aria-pressed="true">自由旋轉</button><button type="button" data-cam="pilot" aria-pressed="false">操作手視角</button><button type="button" data-cam="chase" aria-pressed="false">跟隨</button><button type="button" data-cam="top" aria-pressed="false">俯視</button></div>
+<div class="grp" role="group" aria-label="機體大小"><span>機體</span><button type="button" data-sz="0" aria-pressed="true">放大顯示</button><button type="button" data-sz="1" aria-pressed="false">實際大小</button></div>
+</div>
+<div class="cap"><p id="cap" aria-live="polite">載入中…</p></div>
+<div class="info">
+<details open><summary>怎麼看</summary><ul>
+<li>「自由旋轉」：拖曳畫面轉動視角，滾輪或兩指縮放。</li>
+<li>「操作手視角」：從考生站的位置（眼睛高約 1.6 公尺）看飛機。朝內停懸、機頭對著自己時，左右操作是相反的，用這個視角最容易體會。</li>
+<li>機頭有洋紅色箭頭；前方左側紅燈、右側綠燈，後方白色閃燈。地上的灰色虛線是預定航線，藍線是已飛過的軌跡。</li>
+<li>「放大顯示」會把機體放大（四面停懸等近距離項目 3 倍、五邊飛行與緊急處置 8 倍），方便看清機頭方向；想體會實際看起來多小，切換「實際大小」再用操作手視角看。五邊空域約 80 × 20 公尺、高 20 公尺。</li>
+</ul></details>
+<details><summary>機型：DJI Mini 5 Pro 等級（示意模型）</summary><ul>
+<li>1 吋 5000 萬像素感光元件，前視光達加全向視覺避障，最大抗風 12 m/s。</li>
+<li>官方標示重量約 249.9 公克（±4 公克），可能超過 250 公克門檻，在台灣請以實機重量判斷是否要註冊。</li>
+<li>DJI Mini 系列沒有可手動切換的姿態模式；用這類機型應考，屬「定位模式」註記的考法，報名前請先向考場確認。</li>
+</ul><small>模型是簡化示意，不是原廠外型；流程依民航局 AC 107-005D 附錄 4（無人多旋翼機基本級），距離以級別 I 示意，實際以監評人員指示為準。</small></details>
+</div>
+
+<script src="three.min.js"></script>
+<script>
+{
+/* ===== 考試航線資料（與課程首頁平面動畫相同） ===== */
+const {A,B,S}=(()=>{
+const A={H:[270,240],P3:[180,240],P7:[360,240],P4:[270,150],P1:[180,60],P2:[90,150],P5:[360,60],P6:[450,150],cl:[180,150],cr:[360,150],r:90,ri:34};
+const B={H:[270,250],P3:[240,250],P7:[300,250],cl:[240,220],cr:[300,220],r:30,ri:12};
+const go321='口誦「3、2、1、Go」，機頭朝外從 H 起飛，升到約 1～2 公尺。';
+const S=[];
+/* 1 定點起降及四面停懸 */
+S.push({n:'定點起降與四面停懸',f:A,max:3,seg:[
+ {p:A.H,y:0,h:0,d:1.2,c:'起飛前：機頭朝外（遠離操作手），確認周遭淨空。'},
+ {p:A.H,y:0,h:1.5,d:2,c:go321},
+ {p:A.H,y:0,h:1.5,d:5,c:'朝外停懸。',t:'停懸 ≥ 5 秒'},
+ {p:A.H,y:90,h:1.5,d:1.2,c:'機頭順時針轉 90°。'},
+ {p:A.H,y:90,h:1.5,d:5,c:'側面停懸（機頭朝右）。',t:'停懸 ≥ 5 秒'},
+ {p:A.H,y:180,h:1.5,d:1.2,c:'再順時針轉 90°。'},
+ {p:A.H,y:180,h:1.5,d:5,c:'朝內停懸：機頭對著自己，左右前後都要反過來想。',t:'停懸 ≥ 5 秒'},
+ {p:A.H,y:270,h:1.5,d:1.2,c:'再順時針轉 90°。'},
+ {p:A.H,y:270,h:1.5,d:5,c:'另一側停懸（機頭朝左）。',t:'停懸 ≥ 5 秒'},
+ {p:A.H,y:360,h:1.5,d:1.2,c:'轉回朝外。'},
+ {p:A.H,y:360,h:1.5,d:5,c:'朝外停懸。',t:'停懸 ≥ 5 秒'},
+ {p:A.H,y:360,h:0,d:2.2,c:'朝外降回 H，腳架不得超出標示範圍，口誦「結束」。'}]});
+/* 2 側面懸停及前進、後退：機頭朝左、朝右各四段停懸 */
+{const h=1.5,F='前進 6 公尺',K='後退 12 公尺';
+S.push({n:'側面懸停與前進後退',f:A,max:3,seg:[
+ {p:A.H,y:0,h:0,d:1,c:'機頭朝外，準備起飛。'},
+ {p:A.H,y:0,h,d:1.8,c:go321},
+ {p:A.H,y:-90,h,d:1.2,c:'機頭轉向左，變成側面對著操作手。'},
+ {p:A.H,y:-90,h,d:5,c:'H 上方側面定點停懸。',t:'① 停懸 ≥ 5 秒'},
+ {p:A.P3,y:-90,h,d:2.4,c:F+'（往機頭方向，看起來是往左）到 P3 上方。'},
+ {p:A.P3,y:-90,h,d:5,c:'P3 上方側面停懸，不要衝過頭。',t:'② 停懸 ≥ 5 秒'},
+ {p:A.P7,y:-90,h,d:4,c:K+'到 P7 上方：機頭方向不變，等速倒退。'},
+ {p:A.P7,y:-90,h,d:5,c:'P7 上方側面停懸。',t:'③ 停懸 ≥ 5 秒'},
+ {p:A.H,y:-90,h,d:2.4,c:F+'回到 H 上方。'},
+ {p:A.H,y:-90,h,d:5,c:'H 上方側面停懸。',t:'④ 停懸 ≥ 5 秒'},
+ {p:A.H,y:0,h,d:1,c:'機頭轉回朝外……'},
+ {p:A.H,y:90,h,d:1,c:'……再轉向右，換另一側練。'},
+ {p:A.H,y:90,h,d:5,c:'H 上方側面停懸（機頭朝右）。',t:'⑤ 停懸 ≥ 5 秒'},
+ {p:A.P7,y:90,h,d:2.4,c:F+'（這次往右）到 P7 上方。'},
+ {p:A.P7,y:90,h,d:5,c:'P7 上方側面停懸。',t:'⑥ 停懸 ≥ 5 秒'},
+ {p:A.P3,y:90,h,d:4,c:K+'到 P3 上方。'},
+ {p:A.P3,y:90,h,d:5,c:'P3 上方側面停懸。',t:'⑦ 停懸 ≥ 5 秒'},
+ {p:A.H,y:90,h,d:2.4,c:F+'回到 H 上方。'},
+ {p:A.H,y:90,h,d:5,c:'H 上方側面停懸。',t:'⑧ 停懸 ≥ 5 秒'},
+ {p:A.H,y:0,h,d:1.2,c:'機頭轉回朝外。'},
+ {p:A.H,y:0,h:0,d:2,c:'朝外降回 H，腳架不得超出標示範圍，口誦「結束」。'}]});}
+/* 3 8 字水平圓 */
+{const sg=[{p:A.H,y:0,h:0,d:1,c:'機頭朝外，準備起飛。'},{p:A.H,y:0,h:1.5,d:1.8,c:go321},{p:A.H,y:0,h:1.5,d:5,c:'H 上方朝外停懸。',t:'停懸 ≥ 5 秒'},{p:A.P4,y:0,h:1.5,d:2,c:'前進到中央交叉點 P4。'}];
+ const N=48;for(let i=1;i<=N;i++){const th=i/N*2*Math.PI;sg.push({p:[A.cl[0]+A.r*Math.cos(th),A.cl[1]-A.r*Math.sin(th)],y:-th*180/Math.PI,h:1.5,d:.16,c:'左圓逆時針：P4 → P1 → P2 → P3 → P4，機頭一律朝飛行方向。'});}
+ for(let i=1;i<=N;i++){const th=Math.PI-i/N*2*Math.PI;sg.push({p:[A.cr[0]+A.r*Math.cos(th),A.cr[1]-A.r*Math.sin(th)],y:-360+Math.atan2(Math.sin(th),-Math.cos(th))*180/Math.PI,h:1.5,d:.16,c:'右圓順時針：P4 → P5 → P6 → P7 → P4，兩圓等高、等速、大小對稱。'});}
+ sg.push({p:A.H,y:-360,h:1.5,d:2,c:'後退回到 H 上方。'},{p:A.H,y:-360,h:1.5,d:1.6,c:'機頭朝外停懸，口誦「結束」。',t:'停懸'});
+ S.push({n:'8 字水平圓',f:A,max:3,seg:sg});}
+/* 4 高度保持五邊飛行（遠看場地 B，空域約 80×20 公尺） */
+const L=70,R=470,T=150,Y=250;
+const five=[
+ {p:B.H,y:0,h:0,d:1,c:'機頭朝外，準備起飛。'},
+ {p:B.H,y:0,h:1.5,d:1.6,c:go321},
+ {p:B.H,y:0,h:1.5,d:5,c:'H 上方朝外停懸。',t:'停懸 ≥ 5 秒'},
+ {p:B.H,y:-90,h:1.5,d:1.2,c:'機頭轉向頂風方向（迎著風）。'},
+ {p:[L,Y],y:-90,h:20,d:3.6,c:'第一邊：沿 P3–P7 延伸線迎風飛出，同時爬升到約 20 公尺。'},
+ {p:[L,Y],y:0,h:20,d:1,c:'轉角：先轉機頭，再前進，姿態變化要和緩。'},
+ {p:[L,T],y:0,h:20,d:2.2,c:'第二邊：往外側飛。高度條要一直停在同一格。'},
+ {p:[L,T],y:90,h:20,d:1,c:'轉角：機頭轉向右。'},
+ {p:[R,T],y:90,h:20,d:4.6,c:'第三邊：順風長邊，等高、等速。'},
+ {p:[R,T],y:180,h:20,d:1,c:'轉角：機頭轉向自己。'},
+ {p:[R,Y],y:180,h:20,d:2.2,c:'第四邊：機頭朝內飛回延伸線，左右操作相反，不可飛到操作手後方。'},
+ {p:[R,Y],y:270,h:20,d:1,c:'轉角：機頭再轉向頂風方向。'}];
+S.push({n:'高度保持五邊飛行',f:B,max:25,ref:20,wind:1,seg:five.concat([
+ {p:B.H,y:270,h:1.5,d:4.2,c:'第五邊：迎風進場，通過 P3–P7 連線上方，逐步下降。'},
+ {p:B.H,y:360,h:1.5,d:1.2,c:'機頭轉回朝外。'},
+ {p:B.H,y:360,h:1.5,d:2,c:'H 上方約 1～2 公尺停懸，口誦「結束」，待命做緊急處置。',t:'停懸'}])});
+/* 5 緊急處置程序（005D：降落於較近一側八字內圈） */
+const E=[380,T];
+S.push({n:'緊急處置程序',f:B,max:25,ref:20,wind:1,seg:five.slice(0,9).map((g,i)=>i===8?Object.assign({},g,{p:E,d:2.6,c:'照五邊航線飛行，隨時待命。'}):g).concat([
+ {p:E,y:90,h:20,d:2,c:'監評人員喊「緊急返航」：口誦「3、2、1、Go」，立即原處停懸。',alert:1,t:'原處停懸'},
+ {p:E,y:90,h:20,d:2,c:'判斷較近的一側：飛機在中線右半邊 → 選右側八字內圈。',alert:1,t:'判斷'},
+ {p:B.cr,y:90,h:1.5,d:5,c:'以合理下滑角穩定進場到內圈上方約 1～2 公尺；機頭不必朝前進方向，也不用停懸 5 秒。'},
+ {p:B.cr,y:90,h:0,d:2.4,c:'調整下降率降落在內圈裡，不得壓到標線或撞到角錐，口誦「結束」。'}])});
+[S[1],S[2]]=[S[2],S[1]];
+return {A,B,S};})();
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+S.forEach(s=>{let prev=0;s.seg.forEach(g=>{let y=g.y;while(y-prev>180)y-=360;while(y-prev<-180)y+=360;g.y=y;prev=y;});});
+const W=(f,p)=>{const sc=f===A?15:5,H=f.H;return[(p[0]-H[0])/sc,(p[1]-H[1])/sc];};
+const tot=s=>s.seg.reduce((a,g)=>a+g.d,0);
+function at(s,tt){let acc=0,prev=s.seg[0];for(const g of s.seg){if(tt<=acc+g.d){const el=tt-acc,f=g===s.seg[0]?1:Math.min(1,(tt-acc)/g.d),e=g.d<.3?f:(f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2);
+  const Lp=(a,b)=>a+(b-a)*e;return{x:Lp(prev.p[0],g.p[0]),y:Lp(prev.p[1],g.p[1]),yaw:Lp(prev.y,g.y),h:Lp(prev.h,g.h),g,el};}acc+=g.d;prev=g;}
+ const g=s.seg[s.seg.length-1];return{x:g.p[0],y:g.p[1],yaw:g.y,h:g.h,g};}
+
+/* ===== 3D 場景 ===== */
+const view=$('view');let R;
+try{R=new THREE.WebGLRenderer({antialias:true});}catch(e){R=null;}
+if(!R||!window.THREE){$('nogl').hidden=false;$('cap').textContent='無法顯示 3D 畫面。';}
+else{
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;view.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xcfe3f3);scene.fog=new THREE.Fog(0xcfe3f3,90,260);
+const cam=new THREE.PerspectiveCamera(50,1,.05,600);
+scene.add(new THREE.HemisphereLight(0xffffff,0x5d7a45,.75));
+const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(-30,60,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-55,right:55,top:40,bottom:-40,near:1,far:160});scene.add(sun);
+/* 地面 */
+const gtex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#6f9a52';x.fillRect(0,0,256,256);for(let i=0;i<2600;i++){x.fillStyle=Math.random()<.5?'rgba(255,255,255,.05)':'rgba(0,40,0,.07)';x.fillRect(Math.random()*256,Math.random()*256,2,2);}x.strokeStyle='rgba(255,255,255,.10)';x.lineWidth=2;x.strokeRect(0,0,256,256);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(60,60);t.anisotropy=4;return t;})();
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshLambertMaterial({map:gtex}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const white=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85});
+function ring(x,z,r,w,mat){const m=new THREE.Mesh(new THREE.RingGeometry(r-w/2,r+w/2,96),mat||white);m.rotation.x=-Math.PI/2;m.position.set(x,.012,z);scene.add(m);return m;}
+function label(txt,col){const c=document.createElement('canvas');c.width=256;c.height=96;const x=c.getContext('2d');x.font='900 54px "Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=10;x.strokeStyle='rgba(0,0,0,.55)';x.strokeText(txt,128,48);x.fillStyle=col||'#fff';x.fillText(txt,128,48);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false}));sp.scale.set(2.2,.82,1);return sp;}
+/* H 起降區 */
+{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#f4f4f4';x.fillRect(0,0,128,128);x.fillStyle='#1f6fd1';x.font='900 96px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('H',64,70);x.strokeStyle='#1f6fd1';x.lineWidth=8;x.strokeRect(4,4,120,120);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}));m.rotation.x=-Math.PI/2;m.position.set(0,.015,0);m.receiveShadow=true;scene.add(m);}
+/* 角錐 */
+const coneG=new THREE.ConeGeometry(.22,.6,20),coneM=new THREE.MeshLambertMaterial({color:0xff7a1a}),stripeM=new THREE.MeshLambertMaterial({color:0xffffff});
+function cone(n,p){const [x,z]=W(A,p),g=new THREE.Group();const c=new THREE.Mesh(coneG,coneM);c.position.y=.3;c.castShadow=true;const s=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.1,20),stripeM);s.position.y=.34;g.add(c,s);const l=label(n,'#ffd27a');l.position.y=1.15;g.add(l);g.position.set(x,0,z);scene.add(g);}
+['P1','P2','P3','P4','P5','P6','P7'].forEach(n=>cone(n,A[n]));
+/* 8 字圈與降落內圈 */
+const pinkM=new THREE.MeshBasicMaterial({color:0xff6fa5,transparent:true,opacity:.9});
+[A.cl,A.cr].forEach(c=>{const [x,z]=W(A,c);ring(x,z,A.r/15,.08);ring(x,z,A.ri/15,.06,pinkM);});
+/* 五邊航線範圍（地面投影） */
+{const pts=[[-40,0],[-40,-20],[40,-20],[40,0]].map(([x,z])=>new THREE.Vector3(x,.02,z));const g=new THREE.BufferGeometry().setFromPoints(pts);const l=new THREE.Line(g,new THREE.LineDashedMaterial({color:0xffffff,dashSize:1.2,gapSize:1,transparent:true,opacity:.55}));l.computeLineDistances();scene.add(l);}
+/* 操作手 */
+const PZ=5;{const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0x243447});const b=new THREE.Mesh(new THREE.CylinderGeometry(.2,.24,1.1,16),m);b.position.y=.75;const h=new THREE.Mesh(new THREE.SphereGeometry(.17,16,12),new THREE.MeshLambertMaterial({color:0xe0b994}));h.position.y=1.5;const rc=new THREE.Mesh(new THREE.BoxGeometry(.22,.04,.14),new THREE.MeshLambertMaterial({color:0x222222}));rc.position.set(0,1.05,-.25);b.castShadow=h.castShadow=true;g.add(b,h,rc);const l=label('操作手');l.position.y=2.05;g.add(l);g.position.set(0,0,PZ);scene.add(g);}
+/* 風向袋（五邊、緊急處置才顯示）：頂風飛出是機頭朝左，風從左邊吹來 */
+const sock=new THREE.Group();{const p=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,4,8),new THREE.MeshLambertMaterial({color:0xdddddd}));p.position.y=2;const s=new THREE.Mesh(new THREE.ConeGeometry(.35,1.6,16,1,true),new THREE.MeshLambertMaterial({color:0xff5a1f,side:THREE.DoubleSide}));s.rotation.z=Math.PI/2;s.position.set(.8,3.8,0);sock.add(p,s);const l=label('風向','#fff');l.position.set(0,4.7,0);sock.add(l);sock.position.set(-16,0,4);scene.add(sock);}
+/* ===== 示意機體：輕型折疊空拍機 ===== */
+const drone=new THREE.Group(),body=new THREE.Group();drone.add(body);scene.add(drone);
+{const gm=new THREE.MeshStandardMaterial({color:0x7d848c,roughness:.55,metalness:.15}),dm=new THREE.MeshStandardMaterial({color:0x3a3f45,roughness:.6});
+ const b=new THREE.Mesh(new THREE.BoxGeometry(.09,.055,.2),gm);b.castShadow=true;const top=new THREE.Mesh(new THREE.BoxGeometry(.075,.02,.15),dm);top.position.set(0,.036,.01);body.add(b,top);
+ const cam_=new THREE.Mesh(new THREE.BoxGeometry(.05,.045,.045),dm);cam_.position.set(0,-.005,-.12);const lens=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.012,16),new THREE.MeshStandardMaterial({color:0x111a2a,roughness:.2,metalness:.6}));lens.rotation.x=Math.PI/2;lens.position.set(0,-.005,-.147);body.add(cam_,lens);
+ const rotors=[];[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz],i)=>{const ax=sx*.13,az=sz*.12;const arm=new THREE.Mesh(new THREE.BoxGeometry(.016,.014,Math.hypot(ax,az)),gm);arm.position.set(ax/2,.005,az/2);arm.rotation.y=Math.atan2(ax,az);arm.castShadow=true;
+  const mot=new THREE.Mesh(new THREE.CylinderGeometry(.014,.016,.028,12),dm);mot.position.set(ax,.018,az);
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(.075,32),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.position.set(ax,.034,az);
+  const prop=new THREE.Group();prop.position.set(ax,.034,az);[0,Math.PI].forEach(r=>{const bl=new THREE.Mesh(new THREE.BoxGeometry(.07,.003,.012),dm);bl.position.x=.035;const w=new THREE.Group();w.rotation.y=r;w.add(bl);prop.add(w);});
+  rotors.push([prop,i%3===0?1:-1]);body.add(arm,mot,disc,prop);});
+ body.userData.rotors=rotors;
+ const lit=(c,x,y,z)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.012,10,8),new THREE.MeshBasicMaterial({color:c}));m.position.set(x,y,z);body.add(m);return m;};
+ lit(0xff2a2a,-.13,.0,-.12);lit(0x22ff55,.13,.0,-.12);body.userData.strobe=lit(0xffffff,0,.02,.11);
+ const arr=new THREE.Mesh(new THREE.ConeGeometry(.035,.09,3),new THREE.MeshBasicMaterial({color:0xe91e63}));arr.rotation.x=-Math.PI/2;arr.position.set(0,.06,-.06);body.add(arr);}
+const shadowDot=new THREE.Mesh(new THREE.CircleGeometry(.5,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.18,depthWrite:false}));shadowDot.rotation.x=-Math.PI/2;shadowDot.position.y=.018;scene.add(shadowDot);
+/* 航線與軌跡 */
+let pathLine=null;const trailG=new THREE.BufferGeometry(),trailN=4000,trailP=new Float32Array(trailN*3);trailG.setAttribute('position',new THREE.BufferAttribute(trailP,3));trailG.setDrawRange(0,0);
+const trail=new THREE.Line(trailG,new THREE.LineBasicMaterial({color:0x1f6fd1}));scene.add(trail);let tn=0;
+function setPath(s){if(pathLine){scene.remove(pathLine);pathLine.geometry.dispose();}const pts=s.seg.map(g=>{const [x,z]=W(s.f,g.p);return new THREE.Vector3(x,Math.max(g.h,.02),z);});const geo=new THREE.BufferGeometry().setFromPoints(pts);pathLine=new THREE.Line(geo,new THREE.LineDashedMaterial({color:0x444444,dashSize:.5,gapSize:.35,transparent:true,opacity:.7}));pathLine.computeLineDistances();scene.add(pathLine);}
+
+/* ===== 視角 ===== */
+let mode='free',szSel=0,sz=3,orb={th:0,ph:1.05,r:22,tx:0,ty:1,tz:-5};const big=s=>s.f===A;
+function home(s){orb=big(s)?{th:.25,ph:1.12,r:19,tx:0,ty:1,tz:-5}:{th:.3,ph:1.15,r:62,tx:0,ty:8,tz:-10};}
+const camLbl={free:'自由旋轉',pilot:'操作手視角（眼高 1.6 m）',chase:'跟隨',top:'俯視'};
+document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>{mode=b.dataset.cam;document.querySelectorAll('[data-cam]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('camL').textContent=camLbl[mode];});
+document.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{szSel=+b.dataset.sz;document.querySelectorAll('[data-sz]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+{const cv=R.domElement,pts=new Map();let pd=0;
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(mode!=='free'){mode='free';document.querySelectorAll('[data-cam]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cam==='free'));$('camL').textContent=camLbl.free;}});
+ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const [px,py]=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===1){orb.th-=(e.clientX-px)*.008;orb.ph=Math.min(1.5,Math.max(.12,orb.ph-(e.clientY-py)*.006));}
+  else if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)orb.r=Math.min(180,Math.max(3,orb.r*pd/d));pd=d;}});
+ const up=e=>{pts.delete(e.pointerId);pd=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{e.preventDefault();orb.r=Math.min(180,Math.max(3,orb.r*Math.exp(e.deltaY*.001)));},{passive:false});}
+const look=new THREE.Vector3(),camPos=new THREE.Vector3();
+function placeCam(dp,dt){const s=S[cur];
+ if(mode==='free'){camPos.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.position.copy(camPos);cam.lookAt(orb.tx,orb.ty,orb.tz);cam.fov=50;}
+ else if(mode==='pilot'){cam.position.set(0,1.6,PZ);look.lerp(dp,Math.min(1,dt*6));cam.lookAt(look);cam.fov=big(s)?55:40;}
+ else if(mode==='chase'){const k=big(s)?3.2:9;camPos.set(dp.x,dp.y+k*.55,dp.z+k);cam.position.lerp(camPos,Math.min(1,dt*3));cam.lookAt(dp);cam.fov=55;}
+ else{cam.position.set(big(s)?0:0,big(s)?30:95,big(s)?-4.5:-9);cam.lookAt(big(s)?0:0,0,big(s)?-5:-10);cam.fov=50;}
+ cam.updateProjectionMatrix();}
+function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+new ResizeObserver(size).observe(view);size();
+
+/* ===== 播放 ===== */
+const T0=-4,TAIL=3.2;let cur=0,t=T0,playing=!rm,seq=false,last=performance.now(),spd=1,lastCue='',ac=null,snd=false;
+const tabs=$('tabs');
+S.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=(i+1)+'. '+s.n;b.onclick=()=>{seq=false;load(i);};tabs.appendChild(b);});
+{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.className='all';b.textContent='▶ 1～5 連續考';b.onclick=()=>{seq=true;setPlay(true);load(0);};tabs.appendChild(b);}
+function beep(f,d,v){if(!snd||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(v||.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+function say(w){if(!snd||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='zh-TW';u.rate=1.3;speechSynthesis.speak(u);}catch(e){}}
+function cue(key,w,kind){if(key===lastCue)return;lastCue=key;if(kind==='go'){beep(1320,.45,.3);say('Go');}else if(kind==='end'){beep(880,.18,.25);setTimeout(()=>beep(1175,.35,.25),180);say(w);}else if(kind==='cd'){beep(880,.15,.25);say(String(w));}else{beep(660,.08,.15);say(String(w));}}
+$('snd').onclick=()=>{snd=!snd;try{if(snd){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();beep(880,.12,.2);}}catch(e){snd=false;}$('snd').textContent=snd?'🔊 聲音：開':'🔇 聲音：關';$('snd').setAttribute('aria-pressed',snd);};
+$('spd').onchange=e=>{spd=+e.target.value;};
+function setPlay(v){playing=v;$('play').textContent=v?'暫停':'播放';$('play').classList.toggle('on',v);}
+$('play').onclick=()=>{if(!playing&&t>tot(S[cur])+TAIL-.01){seq=false;load(cur);}setPlay(!playing);};
+$('re').onclick=()=>{load(cur);setPlay(true);};
+function load(i){cur=i;t=T0;tn=0;trailG.setDrawRange(0,0);lastCue='';const s=S[i];[...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',seq?b.classList.contains('all'):j===i));setPath(s);sock.visible=!!s.wind;
+ const ref=s.ref;$('altR').style.display=ref?'':'none';if(ref)$('altR').style.bottom=(ref/s.max*100)+'%';if(!seq||i===0)home(s);if(seq&&i>0&&big(S[i-1])!==big(s))home(s);}
+const dp=new THREE.Vector3();let clock=0;
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;clock+=dt;const s=S[cur],T=tot(s);
+ if(playing){t+=dt*spd;if(t>T+TAIL){if(seq&&cur<S.length-1)load(cur+1);else if(seq){seq=false;setPlay(false);t=T+TAIL;}else{t=T0;tn=0;trailG.setDrawRange(0,0);lastCue='';}}}
+ sz=szSel||(big(s)?3:8);const o=at(s,Math.max(0,t)),[x,z]=W(s.f,[o.x,o.y]);dp.set(x,o.h+.03*sz,z);
+ drone.position.copy(dp);drone.rotation.y=-o.yaw*Math.PI/180;body.scale.setScalar(sz);
+ const flying=o.h>.05||(t>=0&&t<T);body.userData.rotors.forEach(([p,d])=>p.rotation.y+=d*(flying?dt*90:dt*6));
+ body.userData.strobe.visible=Math.floor(clock*2.5)%3===0;
+ shadowDot.position.set(x,.018,z);shadowDot.scale.setScalar(.25*sz*(1+o.h*.04));shadowDot.material.opacity=Math.max(.06,.22-o.h*.008);
+ if(t>=0&&t<=T){const n=tn;if(n<trailN&&(n===0||Math.hypot(trailP[(n-1)*3]-x,trailP[(n-1)*3+1]-o.h,trailP[(n-1)*3+2]-z)>.08)){trailP.set([x,Math.max(o.h,.03),z],n*3);tn++;trailG.setDrawRange(0,tn);trailG.attributes.position.needsUpdate=true;}}
+ /* HUD */
+ $('altI').style.height=Math.min(100,o.h/s.max*100)+'%';$('altT').textContent=o.h.toFixed(1)+' m';
+ let tx=o.g.t||'';const tm=$('tmr');if(tx.indexOf('停懸 ≥ 5 秒')>=0&&t>=0&&o.el!=null){const n=Math.max(1,5-Math.floor(o.el));tx=tx.replace('停懸 ≥ 5 秒','停懸')+'　'+n;cue('h'+o.g.p+o.g.y+n,n,'tick');tm.classList.add('big');}else tm.classList.remove('big');if(tm.textContent!==tx)tm.textContent=tx;
+ const cd=$('cd'),fin=t>T+.2,lastI=cur===S.length-1;
+ if(fin){cd.hidden=false;cd.className='hud cd end';cd.textContent=lastI?'完成':'結束';cue('e'+cur,lastI?'結束，完成測驗':'結束','end');}
+ else if(t<-.2){const n=Math.floor(t),lb=n<=-4?'3':n===-3?'2':n===-2?'1':'GO!';cd.hidden=false;cd.className='hud cd'+(lb==='GO!'?' go':'');cd.textContent=lb;cue('c'+cur+lb,lb,lb==='GO!'?'go':'cd');}
+ else cd.hidden=true;
+ const cap=fin?(lastI?'口誦「結束」——五個項目全部完成，測驗結束！✅':'口誦「結束」——「'+s.n+'」完成，'+(seq?'馬上接下一項。':'準備下一項。')):t<0?(t<-1?'準備：起飛前口誦「3、2、1……」':'GO！開始「'+s.n+'」'):o.g.c;
+ if($('cap').textContent!==cap)$('cap').textContent=cap;
+ placeCam(dp,dt);R.render(scene,cam);requestAnimationFrame(frame);}
+look.set(0,1,0);load(0);setPlay(playing);requestAnimationFrame(frame);
+}
+}
+</script>
+<style id="protCss">
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none}
+#protMask{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(20,28,40,.35);cursor:pointer}
+body.prot-hide #protMask{display:flex}
+body.prot-hide>*:not(#protMask){filter:blur(18px)}
+#protWm{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.10;background-repeat:repeat}
+@media print{body>*{display:none!important}}
+</style>
+<div id="protMask" aria-hidden="true"></div>
+<script>
+(function(){
+  var B=document.body,M=document.getElementById('protMask');
+  function hide(){B.classList.add('prot-hide');}
+  function show(){B.classList.remove('prot-hide');}
+  M.addEventListener('click',show);
+  ['copy','cut','contextmenu','dragstart','selectstart'].forEach(function(ev){
+    document.addEventListener(ev,function(e){var t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;e.preventDefault();},true);
+  });
+  document.addEventListener('keydown',function(e){
+    var k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;
+    if(k==='printscreen'){hide();try{navigator.clipboard.writeText('本課程內容禁止截圖').catch(function(){});}catch(x){}e.preventDefault();return;}
+    if(c&&e.shiftKey&&(k==='s'||k==='3'||k==='4'||k==='5'||k==='i'||k==='c'||k==='j')){hide();e.preventDefault();return;}
+    if(c&&(k==='p'||k==='s'||k==='u'||(k==='c'||k==='x'||k==='a')&&!(e.target.closest&&e.target.closest('input,textarea')))){e.preventDefault();}
+    if(k==='f12'){e.preventDefault();}
+  },true);
+  document.addEventListener('keyup',function(e){if((e.key||'').toLowerCase()==='printscreen'){hide();try{navigator.clipboard.writeText('本課程內容禁止截圖').catch(function(){});}catch(x){}}},true);
+  window.addEventListener('beforeprint',hide);
+  /* 浮水印：GitHub 版登入後會填入學員姓名學號 */
+  window.__uavWatermark=function(txt){
+    var w=document.getElementById('protWm');if(!w){w=document.createElement('div');w.id='protWm';B.appendChild(w);}
+    var s='<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><text x="10" y="110" transform="rotate(-24 160 90)" font-size="18" font-family="sans-serif" fill="#000">'+String(txt).replace(/[<&>"]/g,'')+'</text></svg>';
+    w.style.backgroundImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)+'")';
+  };
+})();
+</script>
+
+
+</body>
+</html>

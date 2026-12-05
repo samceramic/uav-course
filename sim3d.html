@@ -54,7 +54,7 @@ h1{font-size:clamp(22px,4vw,32px);line-height:1.15;margin:0;padding:0 max(3vw,14
 .alt span{font-size:14px}
 .cd{left:50%;top:50%;transform:translate(-50%,-50%);width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:rgba(15,23,42,.62);font-size:60px;color:#fff}
 .cd.go{background:rgba(31,138,76,.85);font-size:44px}
-.cd.end{background:rgba(31,111,209,.88);font-size:36px}
+.cd.alert,.cd.alert.go{top:92px;transform:translateX(-50%);width:96px;height:96px;font-size:46px}.cd.alert{background:rgba(198,40,40,.9)}.cd.alert.go{background:rgba(31,138,76,.88);font-size:34px}.cd.alert::before{content:'緊急返航';position:absolute;top:-34px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:20px;background:rgba(198,40,40,.92);padding:2px 12px;border-radius:999px}.cd.end{background:rgba(31,111,209,.88);font-size:36px}
 .lbl{left:14px;bottom:12px;font-size:13px;font-weight:700;background:rgba(15,23,42,.55);padding:3px 10px;border-radius:999px}
 .nogl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--bg);color:var(--ink);font-size:16px}
 </style>
@@ -187,6 +187,11 @@ S.push({n:'緊急處置程序',f:B,max:25,ref:20,wind:1,seg:five.slice(0,9).map(
 return {A,B,S};})();
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=id=>document.getElementById(id);
+/* 3D 版第 5 項：考官喊「緊急返航」→ 口誦 3、2、1、Go → 直接降落 */
+{const s=S.find(x=>x.n==='緊急處置程序'),i=s.seg.findIndex(g=>g.alert),E_=s.seg[i];
+ s.seg.splice(i,s.seg.length-i,
+  {p:E_.p,y:E_.y,h:E_.h,d:4,alert:1,cd:1,c:'監評人員下達「緊急返航」！立即原處停住，口誦「3、2、1、Go」。'},
+  {p:B.cr,y:E_.y,h:0,d:7,c:'GO！直接降落：以合理下滑角穩定進場，降落在較近一側（右側）的八字內圈，不得壓線或撞角錐；機頭方向不限、免停懸 5 秒。'});}
 S.forEach(s=>{let prev=0;s.seg.forEach(g=>{let y=g.y;while(y-prev>180)y-=360;while(y-prev<-180)y+=360;g.y=y;prev=y;});});
 const W=(f,p)=>{const sc=f===A?15:5,H=f.H;return[(p[0]-H[0])/sc,(p[1]-H[1])/sc];};
 const tot=s=>s.seg.reduce((a,g)=>a+g.d,0);
@@ -298,6 +303,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;clock+=dt;con
  let tx=o.g.t||'';const tm=$('tmr');if(tx.indexOf('停懸 ≥ 5 秒')>=0&&t>=0&&o.el!=null){const n=Math.max(1,5-Math.floor(o.el));tx=tx.replace('停懸 ≥ 5 秒','停懸')+'　'+n;cue('h'+o.g.p+o.g.y+n,n,'tick');tm.classList.add('big');}else tm.classList.remove('big');if(tm.textContent!==tx)tm.textContent=tx;
  const cd=$('cd'),fin=t>T+.2,lastI=cur===S.length-1;
  if(fin){cd.hidden=false;cd.className='hud cd end';cd.textContent=lastI?'完成':'結束';cue('e'+cur,lastI?'結束，完成測驗':'結束','end');}
+ else if(o.g.cd&&t>=0&&t<=T&&o.el!=null){const n=Math.floor(o.el),lb=n<=0?'3':n===1?'2':n===2?'1':'GO!';cd.hidden=false;cd.className='hud cd alert'+(lb==='GO!'?' go':'');cd.textContent=lb;cue('x'+cur+lb,lb,lb==='GO!'?'go':'cd');}
  else if(t<-.2){const n=Math.floor(t),lb=n<=-4?'3':n===-3?'2':n===-2?'1':'GO!';cd.hidden=false;cd.className='hud cd'+(lb==='GO!'?' go':'');cd.textContent=lb;cue('c'+cur+lb,lb,lb==='GO!'?'go':'cd');}
  else cd.hidden=true;
  const cap=fin?(lastI?'口誦「結束」——五個項目全部完成，測驗結束！✅':'口誦「結束」——「'+s.n+'」完成，'+(seq?'馬上接下一項。':'準備下一項。')):t<0?(t<-1?'準備：起飛前口誦「3、2、1……」':'GO！開始「'+s.n+'」'):o.g.c;
